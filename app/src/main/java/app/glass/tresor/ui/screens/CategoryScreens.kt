@@ -1,5 +1,6 @@
 package app.glass.tresor.ui.screens
 
+import app.glass.tresor.ui.tl
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -48,11 +49,11 @@ fun BoxScope.CategoryUnlockSheet(vault: Vault, kind: FolderKind?, onDismiss: () 
     fun bio() {
         val k = kind ?: return
         val c = vault.categorySysCipher(k)
-        if (c == null) { err = "Systemsperre geht nicht mehr – bitte den Tresor-Code eingeben."; return }
-        Auth.prompt(activity, "„$title“ öffnen", null, c, onSuccess = { ok ->
+        if (c == null) { err = tl("Systemsperre geht nicht mehr – bitte den Tresor-Code eingeben."); return }
+        Auth.prompt(activity, tl("„%1\$s“ öffnen", title), null, c, onSuccess = { ok ->
             scope.launch {
                 val done = withContext(Dispatchers.Default) { vault.unlockCategorySys(k, ok) }
-                if (done) onUnlocked(k) else err = "Hat nicht geklappt."
+                if (done) onUnlocked(k) else err = tl("Hat nicht geklappt.")
             }
         }, onFail = {})
     }
@@ -64,16 +65,16 @@ fun BoxScope.CategoryUnlockSheet(vault: Vault, kind: FolderKind?, onDismiss: () 
     Sheet(kind != null, onDismiss) {
         val k = kind ?: return@Sheet
         SheetHeader(
-            Ic.lock, "„$title“ ist geschützt",
+            Ic.lock, tl("„%1\$s“ ist geschützt", title),
             err ?: when (prot) {
-                Protection.PASSWORD -> "Passwort des Containers eingeben."
-                Protection.SYSTEM -> "Fingerabdruck / Gesicht – oder den Tresor-Code."
-                else -> "Tresor-Code eingeben."
+                Protection.PASSWORD -> tl("Passwort des Containers eingeben.")
+                Protection.SYSTEM -> tl("Fingerabdruck / Gesicht – oder den Tresor-Code.")
+                else -> tl("Tresor-Code eingeben.")
             }
         )
         GlassField(
             code, { code = it; err = null },
-            if (prot == Protection.PASSWORD) "Passwort" else "Tresor-Code",
+            if (prot == Protection.PASSWORD) tl("Passwort") else tl("Tresor-Code"),
             password = true, numeric = prot != Protection.PASSWORD, autoFocus = prot != Protection.SYSTEM,
             onDone = {
                 if (code.isNotEmpty() && !busy) {
@@ -82,7 +83,7 @@ fun BoxScope.CategoryUnlockSheet(vault: Vault, kind: FolderKind?, onDismiss: () 
                     scope.launch {
                         val ok = withContext(Dispatchers.Default) { vault.unlockCategory(k, c.toCharArray()) }
                         busy = false
-                        if (ok) onUnlocked(k) else { err = "Falsch. Nochmal versuchen."; code = "" }
+                        if (ok) onUnlocked(k) else { err = tl("Falsch. Nochmal versuchen."); code = "" }
                     }
                 }
             }
@@ -90,19 +91,19 @@ fun BoxScope.CategoryUnlockSheet(vault: Vault, kind: FolderKind?, onDismiss: () 
         Spacer(Modifier.height(12.dp))
         Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.Center) {
             if (busy) CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(26.dp))
-            else PillButton("Öffnen", primary = true, enabled = code.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
+            else PillButton(tl("Öffnen"), primary = true, enabled = code.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
                 busy = true
                 val c = code
                 scope.launch {
                     val ok = withContext(Dispatchers.Default) { vault.unlockCategory(k, c.toCharArray()) }
                     busy = false
-                    if (ok) onUnlocked(k) else { err = "Falsch. Nochmal versuchen."; code = "" }
+                    if (ok) onUnlocked(k) else { err = tl("Falsch. Nochmal versuchen."); code = "" }
                 }
             }
         }
         if (prot == Protection.SYSTEM && Auth.available(activity)) {
             Spacer(Modifier.height(10.dp))
-            PillButton("Mit Fingerabdruck / Gesicht", icon = Ic.fingerprint, modifier = Modifier.fillMaxWidth()) { bio() }
+            PillButton(tl("Mit Fingerabdruck / Gesicht"), icon = Ic.fingerprint, modifier = Modifier.fillMaxWidth()) { bio() }
         }
         Spacer(Modifier.navigationBarsPadding())
     }

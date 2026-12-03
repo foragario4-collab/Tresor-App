@@ -397,7 +397,7 @@ fun TopBar(
             .height(44.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (onBack != null) GlassIconButton(Ic.back, "Zurück", onClick = onBack)
+        if (onBack != null) GlassIconButton(Ic.back, tl("Zurück"), onClick = onBack)
         Spacer(Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             trailing()
@@ -487,7 +487,7 @@ fun AppTile(icon: ImageVector, color: Color, size: Dp = 40.dp, radius: Int = 12,
 
 fun formatSize(bytes: Long): String = when {
     bytes < 0 -> ""
-    bytes < 1024 -> "$bytes B"
+    bytes < 1024 -> tl("%1\$s B", bytes)
     bytes < 1024 * 1024 -> "%.0f KB".format(bytes / 1024.0)
     bytes < 1024L * 1024 * 1024 -> "%.1f MB".format(bytes / 1024.0 / 1024.0).replace('.', ',')
     else -> "%.2f GB".format(bytes / 1024.0 / 1024.0 / 1024.0).replace('.', ',')

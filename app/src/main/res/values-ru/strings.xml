@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_tresor">Сейф</string>
+    <string name="label_rechner">Калькулятор</string>
+    <string name="label_kalender">Календарь</string>
+    <string name="label_checkliste">Список дел</string>
+    <string name="label_news">Новости</string>
+    <string name="label_musik">Музыка</string>
+    <string name="label_notizen">Заметки</string>
+    <string name="label_wetter">Погода</string>
+    <string name="label_browser">Браузер</string>
+    <string name="widget_weather">Текущая погода</string>
+</resources>

@@ -34,6 +34,16 @@ Nach dem Entsperren sieht der Tresor aus wie ein eigenes Handy:
 - **Sprachmemos:** bis zu 30 Minuten, Pegel-Anzeige, Abspielen, Umbenennen, Löschen. Der Ton liegt nur verschlüsselt im Tresor; beim Sperren wird eine laufende Aufnahme noch gesichert.
 - Alle drei liegen verschlüsselt im jeweiligen Tresor und sind in anderen (geheimen) Tresoren unsichtbar.
 
+## Sprachen
+
+Beim allerersten Start wählt man die Sprache (später: Einstellungen → Sprache):
+Deutsch, Englisch, Türkisch, Bosnisch/Kroatisch/Serbisch (lateinisch), Serbisch (kyrillisch), Russisch, Tschetschenisch, Arabisch (von rechts nach links), Chinesisch (vereinfacht) und Japanisch.
+
+- Die Texte stehen im Code auf Deutsch und werden über `tl("…")` übersetzt; die Übersetzungen liegen in `app/src/main/assets/i18n/<sprache>.json` (Schlüssel = deutscher Text, Platzhalter `%1$s`).
+- Die Tresor-Tastatur hat für jede Sprache die passende Belegung. Für Chinesisch und Japanisch wird die Handy-Tastatur verwendet (Zeichenumwandlung).
+- Tschetschenisch: die wichtigsten Bedientexte auf Tschetschenisch, längere Erklärungen auf Russisch.
+- Die Namen der Tarn-Symbole auf dem Startbildschirm richten sich nach der Sprache des Handys.
+
 ## Erster Start
 
 - Code festlegen (6–12 Ziffern).

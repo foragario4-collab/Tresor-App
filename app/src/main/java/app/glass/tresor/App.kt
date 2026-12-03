@@ -1,5 +1,6 @@
 package app.glass.tresor
 
+import app.glass.tresor.ui.tl
 import android.content.ComponentName
 import android.content.Context
 import android.content.SharedPreferences
@@ -60,6 +61,7 @@ sealed interface Screen {
     data class ContactDetail(val contactId: String) : Screen
     data object Player : Screen
     data object Handbook : Screen
+    data object Language : Screen
     data class CategorySettings(val kind: FolderKind) : Screen
     data class Camera(val fid: String, val video: Boolean) : Screen
     data class FolderSettings(val fid: String) : Screen
@@ -175,12 +177,12 @@ object App {
     fun changeLockMode(m: String) { lockMode = m; prefs.edit().putString("lockMode", m).apply() }
 
     fun lockModeLabel(m: String = lockMode) = when (m) {
-        "screen" -> "Wenn der Bildschirm ausgeht"
-        "1" -> "Nach 1 Minute im Hintergrund"
-        "5" -> "Nach 5 Minuten im Hintergrund"
-        "15" -> "Nach 15 Minuten im Hintergrund"
-        "close" -> "Erst beim Schließen der App"
-        else -> "Sofort beim Verlassen"
+        "screen" -> tl("Wenn der Bildschirm ausgeht")
+        "1" -> tl("Nach 1 Minute im Hintergrund")
+        "5" -> tl("Nach 5 Minuten im Hintergrund")
+        "15" -> tl("Nach 15 Minuten im Hintergrund")
+        "close" -> tl("Erst beim Schließen der App")
+        else -> tl("Sofort beim Verlassen")
     }
 
     /** Beim Zurückkehren: Ist die eingestellte Zeit im Hintergrund abgelaufen? */
@@ -210,6 +212,7 @@ object App {
         appHidden = prefs.getBoolean("appHidden", false)
         app.glass.tresor.browser.BrowserTor.init()
         app.glass.tresor.ui.TresorKb.init()
+        app.glass.tresor.ui.I18n.init(ctx)
         wipeAfter10 = prefs.getBoolean("wipe10", false)
         disguise = Disguise.entries.firstOrNull { it.name == prefs.getString("disguiseName", null) } ?: Disguise.TRESOR
         clearShareCache(force = true)

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_tresor">الخزنة</string>
+    <string name="label_rechner">الآلة الحاسبة</string>
+    <string name="label_kalender">التقويم</string>
+    <string name="label_checkliste">قائمة المهام</string>
+    <string name="label_news">الأخبار</string>
+    <string name="label_musik">الموسيقى</string>
+    <string name="label_notizen">الملاحظات</string>
+    <string name="label_wetter">الطقس</string>
+    <string name="label_browser">المتصفح</string>
+    <string name="widget_weather">الطقس الحالي</string>
+</resources>

@@ -1,5 +1,6 @@
 package app.glass.tresor.ui.screens
 
+import app.glass.tresor.ui.tl
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.activity.compose.BackHandler
@@ -121,7 +122,7 @@ fun MediaBubble(m: Msg, engine: ChatEngine, onOpen: () -> Unit, onLong: () -> Un
                 Box(
                     Modifier.align(Alignment.Center).size(52.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)),
                     contentAlignment = Alignment.Center
-                ) { Icon(Ic.play, "Video abspielen", tint = Color.White, modifier = Modifier.size(24.dp)) }
+                ) { Icon(Ic.play, tl("Video abspielen"), tint = Color.White, modifier = Modifier.size(24.dp)) }
             }
             // Untere Leiste: Länge (Video), Uhrzeit, Zustell-Haken
             Row(
@@ -155,7 +156,7 @@ fun IncomingMediaPill(engine: ChatEngine, contactId: String) {
             CircularProgressIndicator(progress = { p }, color = Color.White, strokeWidth = 2.dp, trackColor = Color.White.copy(alpha = 0.2f), modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(8.dp))
             Text(
-                (if (kind == Msg.KIND_IMAGE) "Foto" else "Video") + " kommt an … ${(p * 100).toInt()} %" + if (list.size > 1) " (+${list.size - 1})" else "",
+                (if (kind == Msg.KIND_IMAGE) tl("Foto") else tl("Video")) + tl(" kommt an … %1\$s %%", (p * 100).toInt()) + if (list.size > 1) tl(" (+%1\$s)", list.size - 1) else "",
                 style = G.footnote.copy(color = Color.White)
             )
         }
@@ -167,7 +168,7 @@ fun IncomingMediaPill(engine: ChatEngine, contactId: String) {
 fun VaultMediaGrid(vault: Vault, onPick: (String, Item) -> Unit) {
     val recent = remember(vault) { vault.recentMedia(120).filter { it.second.type == ItemType.IMAGE || it.second.type == ItemType.VIDEO } }
     if (recent.isEmpty()) {
-        Text("Im Tresor sind (in offenen Ordnern) noch keine Fotos oder Videos.", style = G.footnote, modifier = Modifier.padding(vertical = 10.dp))
+        Text(tl("Im Tresor sind (in offenen Ordnern) noch keine Fotos oder Videos."), style = G.footnote, modifier = Modifier.padding(vertical = 10.dp))
         return
     }
     LazyVerticalGrid(
@@ -229,7 +230,7 @@ fun MediaViewer(m: Msg, engine: ChatEngine, onClose: () -> Unit) {
             Box(
                 Modifier.size(44.dp).pressable(CircleShape, scaleTo = 0.9f) { onClose() }.glass(CircleShape, Color.Black.copy(alpha = 0.35f)),
                 contentAlignment = Alignment.Center
-            ) { Icon(Ic.close, "Schließen", tint = Color.White, modifier = Modifier.size(20.dp)) }
+            ) { Icon(Ic.close, tl("Schließen"), tint = Color.White, modifier = Modifier.size(20.dp)) }
             Spacer(Modifier.weight(1f))
             Row(
                 Modifier.pressable(Pill, enabled = bytes != null && !saving) {
@@ -245,7 +246,7 @@ fun MediaViewer(m: Msg, engine: ChatEngine, onClose: () -> Unit) {
             ) {
                 Icon(Ic.lock, null, tint = Color.White, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Im Tresor sichern", style = G.footnote.copy(color = Color.White, fontWeight = FontWeight.SemiBold))
+                Text(tl("Im Tresor sichern"), style = G.footnote.copy(color = Color.White, fontWeight = FontWeight.SemiBold))
             }
         }
     }
@@ -255,7 +256,7 @@ fun MediaViewer(m: Msg, engine: ChatEngine, onClose: () -> Unit) {
 private fun saveToVault(vault: Vault, m: Msg, bytes: ByteArray, thumb: ByteArray?): String {
     val folder = vault.folders.firstOrNull { it.kind == FolderKind.MEDIA && !it.hidden && it.id in vault.unlockedFolders && !it.isProtected }
         ?: vault.folders.firstOrNull { it.kind == FolderKind.MEDIA && it.id in vault.unlockedFolders }
-        ?: return "Kein offener Foto-Ordner"
+        ?: return tl("Kein offener Foto-Ordner")
     val now = System.currentTimeMillis()
     val stamp = java.text.SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", java.util.Locale.GERMANY).format(java.util.Date(m.ts))
     val isImg = m.kind == Msg.KIND_IMAGE
@@ -269,9 +270,9 @@ private fun saveToVault(vault: Vault, m: Msg, bytes: ByteArray, thumb: ByteArray
     } catch (e: Throwable) { null } else null
     return try {
         vault.importStream(folder.id, ByteArrayInputStream(bytes), meta, th)
-        "In „${folder.name}“ gesichert"
+        tl("In „%1\$s“ gesichert", folder.name)
     } catch (e: Exception) {
-        "Sichern fehlgeschlagen"
+        tl("Sichern fehlgeschlagen")
     }
 }
 

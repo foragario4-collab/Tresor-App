@@ -1,5 +1,6 @@
 package app.glass.tresor.vault
 
+import app.glass.tresor.ui.tl
 import org.json.JSONArray
 import org.json.JSONObject
 import java.security.SecureRandom
@@ -170,8 +171,8 @@ object Organizer {
     fun addMemo(v: Vault, audio: ByteArray, dur: Long): Memo {
         val list = memos(v)
         var n = list.size + 1
-        while (list.any { it.name == "Aufnahme $n" }) n++
-        val m = Memo(newId(), "Aufnahme $n", System.currentTimeMillis(), dur)
+        while (list.any { it.name == tl("Aufnahme %1\$s", n) }) n++
+        val m = Memo(newId(), tl("Aufnahme %1\$s", n), System.currentTimeMillis(), dur)
         v.writeBlob(memoBlob(m.id), audio)
         saveMemos(v, list + m)
         return m

@@ -1,5 +1,6 @@
 package app.glass.tresor.ui.screens
 
+import app.glass.tresor.ui.tl
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
@@ -119,7 +120,7 @@ fun ControlCenter(visible: Boolean, onClose: () -> Unit, onCamera: () -> Unit, o
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
                         Icon(Ic.lock, null, tint = Color.White, modifier = Modifier.size(28.dp))
-                        Text("Jetzt sperren", style = G.headline.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
+                        Text(tl("Jetzt sperren"), style = G.headline.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
                     }
                 }
                 Spacer(Modifier.weight(1f))
@@ -139,28 +140,28 @@ private fun NetTile(modifier: Modifier, onCamera: () -> Unit) {
     var chatOn by remember { mutableStateOf(App.prefs.getBoolean("chatBackground", true)) }
     Column(modifier.glass(sq(30), GLASS).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            NetButton(Ic.tor, "Browser über Tor", BrowserTor.enabled, Color(0xFF7A4CFF), Modifier.weight(1f)) {
-                if (!BrowserTor.supported) { App.toast("Tor im Browser wird auf diesem Handy nicht unterstützt"); return@NetButton }
+            NetButton(Ic.tor, tl("Browser über Tor"), BrowserTor.enabled, Color(0xFF7A4CFF), Modifier.weight(1f)) {
+                if (!BrowserTor.supported) { App.toast(tl("Tor im Browser wird auf diesem Handy nicht unterstützt")); return@NetButton }
                 BrowserTor.turn(!BrowserTor.enabled)
-                App.toast(if (BrowserTor.enabled) "Browser über Tor: an" else "Browser über Tor: aus")
+                App.toast(if (BrowserTor.enabled) tl("Browser über Tor: an") else tl("Browser über Tor: aus"))
             }
-            NetButton(Ic.flake, "Snowflake", bridges != Bridges.OFF, Color(0xFF2F7CF6), Modifier.weight(1f)) {
-                if (!Bridges.available) { App.toast("Brücken sind in dieser Version nicht verfügbar"); return@NetButton }
+            NetButton(Ic.flake, tl("Snowflake"), bridges != Bridges.OFF, Color(0xFF2F7CF6), Modifier.weight(1f)) {
+                if (!Bridges.available) { App.toast(tl("Brücken sind in dieser Version nicht verfügbar")); return@NetButton }
                 val m = if (bridges == Bridges.OFF) Bridges.SNOWFLAKE else Bridges.OFF
                 Bridges.setMode(ctx, m)
                 bridges = m
                 if (ChatService.running) ChatService.reload(ctx)
-                App.toast(if (m == Bridges.OFF) "Snowflake aus – Tor verbindet neu" else "Snowflake an – Tor verbindet neu (1–2 Minuten)")
+                App.toast(if (m == Bridges.OFF) tl("Snowflake aus – Tor verbindet neu") else tl("Snowflake an – Tor verbindet neu (1–2 Minuten)"))
             }
         }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            NetButton(Ic.chat, "Chat im Hintergrund", chatOn, Color(0xFF00B37A), Modifier.weight(1f)) {
+            NetButton(Ic.chat, tl("Chat im Hintergrund"), chatOn, Color(0xFF00B37A), Modifier.weight(1f)) {
                 chatOn = !chatOn
                 App.prefs.edit().putBoolean("chatBackground", chatOn).apply()
                 if (chatOn) ChatService.start(ctx) else ChatService.stop(ctx)
-                App.toast(if (chatOn) "Chat im Hintergrund erreichbar" else "Chat nur bei offener App erreichbar")
+                App.toast(if (chatOn) tl("Chat im Hintergrund erreichbar") else tl("Chat nur bei offener App erreichbar"))
             }
-            NetButton(Ic.camera, "Kamera", false, Color(0xFFFF9500), Modifier.weight(1f)) { onCamera() }
+            NetButton(Ic.camera, tl("Kamera"), false, Color(0xFFFF9500), Modifier.weight(1f)) { onCamera() }
         }
     }
 }
@@ -181,7 +182,7 @@ private fun NetButton(icon: ImageVector, label: String, on: Boolean, color: Colo
 @Composable
 private fun MusicTile(modifier: Modifier, onMusic: () -> Unit) {
     val cur = MusicPlayer.current
-    val title = cur?.second?.name?.substringBeforeLast('.') ?: "Keine Musik"
+    val title = cur?.second?.name?.substringBeforeLast('.') ?: tl("Keine Musik")
     Column(
         modifier.pressable(sq(30), scaleTo = 0.97f) { onMusic() }.glass(sq(30), GLASS).padding(16.dp),
         verticalArrangement = Arrangement.SpaceBetween
@@ -194,7 +195,7 @@ private fun MusicTile(modifier: Modifier, onMusic: () -> Unit) {
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, style = G.headline.copy(fontSize = 14.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(if (cur != null) "Musik" else "Tippen zum Öffnen", style = G.footnote.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.75f)), maxLines = 1)
+                Text(if (cur != null) tl("Musik") else tl("Tippen zum Öffnen"), style = G.footnote.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.75f)), maxLines = 1)
             }
         }
         Row(
@@ -202,9 +203,9 @@ private fun MusicTile(modifier: Modifier, onMusic: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            MediaKey(Ic.prev, "Zurück", 22, cur != null) { MusicPlayer.previous() }
-            MediaKey(if (MusicPlayer.playing) Ic.pause else Ic.play, if (MusicPlayer.playing) "Pause" else "Abspielen", 28, cur != null) { MusicPlayer.toggle() }
-            MediaKey(Ic.next, "Weiter", 22, cur != null) { MusicPlayer.next() }
+            MediaKey(Ic.prev, tl("Zurück"), 22, cur != null) { MusicPlayer.previous() }
+            MediaKey(if (MusicPlayer.playing) Ic.pause else Ic.play, if (MusicPlayer.playing) tl("Pause") else tl("Abspielen"), 28, cur != null) { MusicPlayer.toggle() }
+            MediaKey(Ic.next, tl("Weiter"), 22, cur != null) { MusicPlayer.next() }
         }
     }
 }
@@ -221,22 +222,22 @@ private fun MediaKey(icon: ImageVector, label: String, size: Int, enabled: Boole
 private fun Guards(onClose: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            GuardTile(Ic.motion, "Bewegung", App.motionLock, Modifier.weight(1f)) {
+            GuardTile(Ic.motion, tl("Bewegung"), App.motionLock, Modifier.weight(1f)) {
                 App.setMotion(!App.motionLock)
             }
-            GuardTile(Ic.flip, "Umdrehen", App.flipLock, Modifier.weight(1f)) {
+            GuardTile(Ic.flip, tl("Umdrehen"), App.flipLock, Modifier.weight(1f)) {
                 App.changeFlipLock(!App.flipLock)
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            GuardTile(Ic.keyboard, "Eigene Tastatur", TresorKb.enabled, Modifier.weight(1f)) {
+            GuardTile(Ic.keyboard, tl("Eigene Tastatur"), TresorKb.enabled, Modifier.weight(1f)) {
                 TresorKb.turn(!TresorKb.enabled)
             }
             // Verstecken braucht den eigenen Telefoncode → dafür in die Einstellungen
-            GuardTile(Ic.eyeOff, "App versteckt", App.appHidden, Modifier.weight(1f)) {
+            GuardTile(Ic.eyeOff, tl("App versteckt"), App.appHidden, Modifier.weight(1f)) {
                 onClose()
                 App.nav.push(Screen.Settings)
-                App.toast("„App verstecken“ findest du hier unter Tarnung")
+                App.toast(tl("„App verstecken“ findest du hier unter Tarnung"))
             }
         }
     }
@@ -256,7 +257,7 @@ private fun GuardTile(icon: ImageVector, name: String, on: Boolean, modifier: Mo
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(name, style = G.headline.copy(fontSize = 14.sp, color = fg), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (on) "An" else "Aus", style = G.footnote.copy(fontSize = 12.sp, color = fg.copy(alpha = 0.8f)), maxLines = 1)
+            Text(if (on) tl("An") else tl("Aus"), style = G.footnote.copy(fontSize = 12.sp, color = fg.copy(alpha = 0.8f)), maxLines = 1)
         }
     }
 }
@@ -292,17 +293,17 @@ private fun SensSlider(modifier: Modifier) {
             Spacer(Modifier.height(2.dp))
             Text(
                 when {
-                    App.motionSens < 0.25f -> "Nur starkes Rucken"
-                    App.motionSens < 0.55f -> "Mittel"
-                    App.motionSens < 0.8f -> "Empfindlich"
-                    else -> "Sehr empfindlich"
+                    App.motionSens < 0.25f -> tl("Nur starkes Rucken")
+                    App.motionSens < 0.55f -> tl("Mittel")
+                    App.motionSens < 0.8f -> tl("Empfindlich")
+                    else -> tl("Sehr empfindlich")
                 },
                 style = G.footnote.copy(fontSize = 11.sp, color = fg.copy(alpha = 0.8f)), maxLines = 1
             )
             Text("Bewegungs-Empfindlichkeit", style = G.footnote.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = fg), maxLines = 2)
         }
         if (!App.motionLock) Text(
-            "Bewegung aus", style = G.footnote.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f)),
+            tl("Bewegung aus"), style = G.footnote.copy(fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f)),
             modifier = Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = 14.dp)
         )
     }

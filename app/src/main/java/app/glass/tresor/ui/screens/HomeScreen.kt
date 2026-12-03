@@ -1,5 +1,6 @@
 package app.glass.tresor.ui.screens
 
+import app.glass.tresor.ui.tl
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.composed
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -93,9 +94,9 @@ fun openItem(fid: String, item: Item, filter: ItemType?) {
 // ───────────────────────── Startbildschirm: das „zweite Handy“ ─────────────────────────
 
 val WALL = Color(0xFF0B1030)
-val WEEKDAYS = listOf("Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag")
+val WEEKDAYS get() = listOf(tl("Sonntag"), tl("Montag"), tl("Dienstag"), tl("Mittwoch"), tl("Donnerstag"), tl("Freitag"), tl("Samstag"))
 private val WD_SHORT = listOf("SO", "MO", "DI", "MI", "DO", "FR", "SA")
-val MONTHS = listOf("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember")
+val MONTHS get() = listOf(tl("Januar"), tl("Februar"), tl("März"), tl("April"), tl("Mai"), tl("Juni"), tl("Juli"), tl("August"), tl("September"), tl("Oktober"), tl("November"), tl("Dezember"))
 private val ICON_SHAPE = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
 
 @Composable
@@ -116,7 +117,7 @@ fun HomeScreen() {
     fun catSettings(kind: FolderKind) = openCat(kind, Screen.CategorySettings(kind))
     val import = rememberImport(vault, { defaultMedia })
     fun camera(video: Boolean) {
-        if (defaultMedia == null) { App.toast("Kein offener Foto-Ordner"); return }
+        if (defaultMedia == null) { App.toast(tl("Kein offener Foto-Ordner")); return }
         if (video) import.takeVideo() else import.takePhoto()
     }
 
@@ -145,9 +146,9 @@ fun HomeScreen() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Spacer(Modifier.weight(1f))
-                GlassIconButton(Ic.sliders, "Kontrollzentrum") { control = true }
+                GlassIconButton(Ic.sliders, tl("Kontrollzentrum")) { control = true }
                 Spacer(Modifier.width(10.dp))
-                GlassIconButton(Ic.lock, "Jetzt sperren") { App.lock() }
+                GlassIconButton(Ic.lock, tl("Jetzt sperren")) { App.lock() }
             }
             if (searching) {
                 Spacer(Modifier.height(10.dp))
@@ -155,14 +156,14 @@ fun HomeScreen() {
                     Box(Modifier.weight(1f)) { SearchField(query) { query = it } }
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        "Fertig", style = G.body.copy(fontWeight = FontWeight.SemiBold, color = Color.White),
+                        tl("Fertig"), style = G.body.copy(fontWeight = FontWeight.SemiBold, color = Color.White),
                         modifier = Modifier.pressable(Pill) { searching = false; query = "" }.padding(horizontal = 6.dp, vertical = 10.dp)
                     )
                 }
                 Spacer(Modifier.height(14.dp))
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                     if (query.isNotBlank()) SearchResults(vault, query)
-                    else Text("Fotos, Dateien, Notizen und Musik durchsuchen", style = G.callout.copy(color = G.dim), modifier = Modifier.padding(top = 20.dp).fillMaxWidth())
+                    else Text(tl("Fotos, Dateien, Notizen und Musik durchsuchen"), style = G.callout.copy(color = G.dim), modifier = Modifier.padding(top = 20.dp).fillMaxWidth())
                 }
             } else {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 6.dp)) {
@@ -172,22 +173,22 @@ fun HomeScreen() {
                         FavWidget(favs, Modifier.weight(1f).enterPop(1))
                     }
                     Spacer(Modifier.height(20.dp))
-                    TipCard("home2", "Dein zweites Handy", "Symbol lange drücken = eigener Schlüssel für die Kategorie. Das Schloss oben rechts sperrt sofort. Alles weitere: Einstellungen → Handbuch.")
+                    TipCard("home2", tl("Dein zweites Handy"), tl("Symbol lange drücken = eigener Schlüssel für die Kategorie. Das Schloss oben rechts sperrt sofort. Alles weitere: Einstellungen → Handbuch."))
                     Spacer(Modifier.height(6.dp))
                     // App-Raster (4 Spalten)
                     val apps: List<@Composable (Modifier) -> Unit> = listOf(
-                        { m -> AppIcon(R.drawable.ico_fotos, "Fotos", m, locked(FolderKind.MEDIA), onLong = { catSettings(FolderKind.MEDIA) }) { openCat(FolderKind.MEDIA, Screen.Albums(FolderKind.MEDIA, ItemType.IMAGE)) } },
-                        { m -> AppIcon(R.drawable.ico_videos, "Videos", m, locked(FolderKind.MEDIA), onLong = { catSettings(FolderKind.MEDIA) }) { openCat(FolderKind.MEDIA, Screen.Albums(FolderKind.MEDIA, ItemType.VIDEO)) } },
-                        { m -> AppIcon(R.drawable.ico_dateien, "Dateien", m, locked(FolderKind.FILES), onLong = { catSettings(FolderKind.FILES) }) { openCat(FolderKind.FILES, Screen.Albums(FolderKind.FILES, null)) } },
-                        { m -> AppIcon(R.drawable.ico_notizen, "Notizen", m, locked(FolderKind.NOTES), onLong = { catSettings(FolderKind.NOTES) }) { openCat(FolderKind.NOTES, Screen.Albums(FolderKind.NOTES, null)) } },
-                        { m -> AppIcon(R.drawable.ico_musik, "Musik", m, locked(FolderKind.MUSIC), onLong = { catSettings(FolderKind.MUSIC) }) { openCat(FolderKind.MUSIC, Screen.Albums(FolderKind.MUSIC, null)) } },
-                        { m -> AppIcon(R.drawable.ico_kamera, "Kamera", m, onLong = { camera(true) }) { camera(false) } },
-                        { m -> AppIcon(R.drawable.ico_kalender, "Kalender", m, overlay = { CalendarFace(cal) }) { App.nav.push(Screen.Calendar) } },
-                        { m -> AppIcon(R.drawable.ico_passwoerter, "Passwörter", m) { App.nav.push(Screen.Passwords) } },
-                        { m -> AppIcon(R.drawable.ico_browser, "Browser", m) { App.nav.push(Screen.Browser) } },
-                        { m -> AppIcon(R.drawable.ico_kontakte, "Kontakte", m) { App.nav.push(Screen.Contacts) } },
-                        { m -> AppIcon(R.drawable.ico_sprachmemo, "Sprachmemo", m) { App.nav.push(Screen.Memos) } },
-                        { m -> AppIcon(R.drawable.ico_einstellungen, "Einstellungen", m) { App.nav.push(Screen.Settings) } },
+                        { m -> AppIcon(R.drawable.ico_fotos, tl("Fotos"), m, locked(FolderKind.MEDIA), onLong = { catSettings(FolderKind.MEDIA) }) { openCat(FolderKind.MEDIA, Screen.Albums(FolderKind.MEDIA, ItemType.IMAGE)) } },
+                        { m -> AppIcon(R.drawable.ico_videos, tl("Videos"), m, locked(FolderKind.MEDIA), onLong = { catSettings(FolderKind.MEDIA) }) { openCat(FolderKind.MEDIA, Screen.Albums(FolderKind.MEDIA, ItemType.VIDEO)) } },
+                        { m -> AppIcon(R.drawable.ico_dateien, tl("Dateien"), m, locked(FolderKind.FILES), onLong = { catSettings(FolderKind.FILES) }) { openCat(FolderKind.FILES, Screen.Albums(FolderKind.FILES, null)) } },
+                        { m -> AppIcon(R.drawable.ico_notizen, tl("Notizen"), m, locked(FolderKind.NOTES), onLong = { catSettings(FolderKind.NOTES) }) { openCat(FolderKind.NOTES, Screen.Albums(FolderKind.NOTES, null)) } },
+                        { m -> AppIcon(R.drawable.ico_musik, tl("Musik"), m, locked(FolderKind.MUSIC), onLong = { catSettings(FolderKind.MUSIC) }) { openCat(FolderKind.MUSIC, Screen.Albums(FolderKind.MUSIC, null)) } },
+                        { m -> AppIcon(R.drawable.ico_kamera, tl("Kamera"), m, onLong = { camera(true) }) { camera(false) } },
+                        { m -> AppIcon(R.drawable.ico_kalender, tl("Kalender"), m, overlay = { CalendarFace(cal) }) { App.nav.push(Screen.Calendar) } },
+                        { m -> AppIcon(R.drawable.ico_passwoerter, tl("Passwörter"), m) { App.nav.push(Screen.Passwords) } },
+                        { m -> AppIcon(R.drawable.ico_browser, tl("Browser"), m) { App.nav.push(Screen.Browser) } },
+                        { m -> AppIcon(R.drawable.ico_kontakte, tl("Kontakte"), m) { App.nav.push(Screen.Contacts) } },
+                        { m -> AppIcon(R.drawable.ico_sprachmemo, tl("Sprachmemo"), m) { App.nav.push(Screen.Memos) } },
+                        { m -> AppIcon(R.drawable.ico_einstellungen, tl("Einstellungen"), m) { App.nav.push(Screen.Settings) } },
                     )
                     apps.chunked(4).forEachIndexed { r, row ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
@@ -204,7 +205,7 @@ fun HomeScreen() {
                     ) {
                         Icon(Ic.search, null, tint = Color.White, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Suchen", style = G.footnote.copy(color = Color.White, fontWeight = FontWeight.Medium))
+                        Text(tl("Suchen"), style = G.footnote.copy(color = Color.White, fontWeight = FontWeight.Medium))
                     }
                 }
                 // Dock
@@ -213,10 +214,10 @@ fun HomeScreen() {
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Box(Modifier.enterPop(14)) { DockIcon(R.drawable.ico_telefon, "Telefon") { App.nav.push(Screen.Phone) } }
-                    Box(Modifier.enterPop(15)) { DockIcon(R.drawable.ico_nachrichten, "Nachrichten") { App.nav.push(Screen.Chat) } }
-                    Box(Modifier.enterPop(16)) { DockIcon(R.drawable.ico_kamera, "Kamera", onLong = { camera(true) }) { camera(false) } }
-                    Box(Modifier.enterPop(17)) { DockIcon(R.drawable.ico_browser, "Browser") { App.nav.push(Screen.Browser) } }
+                    Box(Modifier.enterPop(14)) { DockIcon(R.drawable.ico_telefon, tl("Telefon")) { App.nav.push(Screen.Phone) } }
+                    Box(Modifier.enterPop(15)) { DockIcon(R.drawable.ico_nachrichten, tl("Nachrichten")) { App.nav.push(Screen.Chat) } }
+                    Box(Modifier.enterPop(16)) { DockIcon(R.drawable.ico_kamera, tl("Kamera"), onLong = { camera(true) }) { camera(false) } }
+                    Box(Modifier.enterPop(17)) { DockIcon(R.drawable.ico_browser, tl("Browser")) { App.nav.push(Screen.Browser) } }
                 }
             }
         }
@@ -270,7 +271,7 @@ private fun ClockWidget(cal: java.util.Calendar, modifier: Modifier) {
             style = G.body.copy(fontSize = 44.sp, fontWeight = FontWeight.Light, color = Color.White, letterSpacing = (-1).sp),
             maxLines = 1
         )
-        Text("${cal.get(java.util.Calendar.DAY_OF_MONTH)}. ${MONTHS[cal.get(java.util.Calendar.MONTH)]}", style = G.footnote.copy(color = Color.White.copy(alpha = 0.85f)), maxLines = 1)
+        Text(tl("%1\$s. %2\$s", cal.get(java.util.Calendar.DAY_OF_MONTH), MONTHS[cal.get(java.util.Calendar.MONTH)]), style = G.footnote.copy(color = Color.White.copy(alpha = 0.85f)), maxLines = 1)
     }
 }
 
@@ -283,10 +284,10 @@ private fun FavWidget(favs: List<app.glass.tresor.chat.Contact>, modifier: Modif
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Ic.phone, null, tint = Color.White, modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Favoriten", style = G.footnote.copy(color = Color.White, fontWeight = FontWeight.SemiBold))
+            Text(tl("Favoriten"), style = G.footnote.copy(color = Color.White, fontWeight = FontWeight.SemiBold))
         }
         if (favs.isEmpty()) {
-            Text("Noch keine Kontakte", style = G.footnote.copy(color = Color.White.copy(alpha = 0.8f)))
+            Text(tl("Noch keine Kontakte"), style = G.footnote.copy(color = Color.White.copy(alpha = 0.8f)))
         } else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             favs.forEach { c ->
                 Box(
@@ -296,7 +297,7 @@ private fun FavWidget(favs: List<app.glass.tresor.chat.Contact>, modifier: Modif
                 ) { Text(c.name.take(1).uppercase(), style = G.headline.copy(fontSize = 20.sp, color = Color.White)) }
             }
         }
-        Text("Anruf über Tor", style = G.footnote.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.8f)))
+        Text(tl("Anruf über Tor"), style = G.footnote.copy(fontSize = 12.sp, color = Color.White.copy(alpha = 0.8f)))
     }
 }
 
@@ -384,7 +385,7 @@ private fun IconTile(
                     .clip(CircleShape).background(Color(0xE60B1030))
                     .border(1.dp, Color.White.copy(alpha = 0.45f), CircleShape),
                 contentAlignment = Alignment.Center
-            ) { Icon(Ic.lock, "Geschützt", tint = Color.White, modifier = Modifier.size(12.dp)) }
+            ) { Icon(Ic.lock, tl("Geschützt"), tint = Color.White, modifier = Modifier.size(12.dp)) }
         }
     }
 }
@@ -420,11 +421,11 @@ private fun CategoryCard(
         Row(verticalAlignment = Alignment.Top) {
             AppTile(icon, color)
             Spacer(Modifier.weight(1f))
-            if (locked) Icon(Ic.lock, "Geschützt", tint = G.dim, modifier = Modifier.size(16.dp))
+            if (locked) Icon(Ic.lock, tl("Geschützt"), tint = G.dim, modifier = Modifier.size(16.dp))
         }
         Column {
             Text(title, style = G.headline)
-            Text(if (locked) "Geschützt" else if (count == 1) "1 Element" else "$count Elemente", style = G.footnote)
+            Text(if (locked) tl("Geschützt") else if (count == 1) tl("1 Element") else tl("%1\$s Elemente", count), style = G.footnote)
         }
     }
 }
@@ -455,7 +456,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
         Icon(Ic.search, null, tint = G.dim, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f)) {
-            if (query.isEmpty()) Text("Im Tresor suchen", style = G.body.copy(fontSize = 16.sp, color = G.faint))
+            if (query.isEmpty()) Text(tl("Im Tresor suchen"), style = G.body.copy(fontSize = 16.sp, color = G.faint))
             TresorTextField(
                 value = query, onValueChange = onChange, singleLine = true,
                 textStyle = G.body.copy(fontSize = 16.sp),
@@ -464,7 +465,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
         }
         if (query.isNotEmpty()) {
             Box(Modifier.size(28.dp).pressable(CircleShape, haptic = Haptic.NONE) { onChange("") }, contentAlignment = Alignment.Center) {
-                Icon(Ic.close, "Leeren", tint = G.dim, modifier = Modifier.size(16.dp))
+                Icon(Ic.close, tl("Leeren"), tint = G.dim, modifier = Modifier.size(16.dp))
             }
         }
     }
@@ -478,7 +479,7 @@ private fun SearchResults(vault: Vault, query: String) {
         .flatMap { f -> vault.itemsOf(f.id).filter { it.name.lowercase().contains(q) }.map { f.id to it } }
         .take(60)
     if (results.isEmpty()) {
-        Text("Keine Treffer", style = G.callout.copy(color = G.dim), modifier = Modifier.padding(top = 20.dp).fillMaxWidth())
+        Text(tl("Keine Treffer"), style = G.callout.copy(color = G.dim), modifier = Modifier.padding(top = 20.dp).fillMaxWidth())
         return
     }
     Column(Modifier.glass(sq(24)).padding(horizontal = 12.dp, vertical = 6.dp)) {
@@ -491,7 +492,7 @@ private fun SearchResults(vault: Vault, query: String) {
                 Thumb(vault, fid, item, Modifier.size(44.dp).clip(sq(10)), showBadge = false)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(item.name.ifBlank { "Ohne Titel" }, style = G.body.copy(fontSize = 16.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(item.name.ifBlank { tl("Ohne Titel") }, style = G.body.copy(fontSize = 16.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(vault.folder(fid)?.name ?: "", style = G.footnote)
                 }
             }

@@ -1,5 +1,6 @@
 package app.glass.tresor
 
+import app.glass.tresor.ui.tl
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -32,12 +33,12 @@ class SecretCodeReceiver : BroadcastReceiver() {
         // Falls Android das direkte Öffnen aus dem Hintergrund blockiert: Mitteilung zum Antippen
         try {
             val nm = ctx.getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(NotificationChannel(CH, "Öffnen", NotificationManager.IMPORTANCE_HIGH))
+            nm.createNotificationChannel(NotificationChannel(CH, tl("Öffnen"), NotificationManager.IMPORTANCE_HIGH))
             val pi = PendingIntent.getActivity(ctx, 2, open, PendingIntent.FLAG_IMMUTABLE)
             nm.notify(
                 ID, NotificationCompat.Builder(ctx, CH)
                     .setSmallIcon(R.drawable.ic_stat_sync)
-                    .setContentTitle("Tippen zum Öffnen")
+                    .setContentTitle(tl("Tippen zum Öffnen"))
                     .setVisibility(NotificationCompat.VISIBILITY_SECRET)
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setAutoCancel(true)

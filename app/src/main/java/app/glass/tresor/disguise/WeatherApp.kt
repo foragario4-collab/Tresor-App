@@ -1,5 +1,6 @@
 package app.glass.tresor.disguise
 
+import app.glass.tresor.ui.tl
 import android.Manifest
 import android.content.pm.PackageManager
 import android.location.LocationManager
@@ -98,7 +99,7 @@ private fun wxColors(code: Int, day: Boolean): List<Color> = when {
     }
 }
 
-private val weekday = SimpleDateFormat("EEE", Locale.GERMANY)
+private val weekday get() = SimpleDateFormat("EEE", app.glass.tresor.ui.I18n.locale)
 private val isoDay = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT)
 
 /** Echte Wetter-App (Open-Meteo). Geheim: den Code in die Städtesuche tippen und „Suchen“ drücken. */
@@ -143,11 +144,11 @@ fun WeatherApp() {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                GlassIconButton(Ic.search, "Stadt wählen") { choose = true }
+                GlassIconButton(Ic.search, tl("Stadt wählen")) { choose = true }
                 Spacer(Modifier.weight(1f))
                 if (loading) CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
-                GlassIconButton(Ic.refresh, "Aktualisieren") { reload++ }
+                GlassIconButton(Ic.refresh, tl("Aktualisieren")) { reload++ }
             }
             Spacer(Modifier.height(18.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -164,28 +165,28 @@ fun WeatherApp() {
             if (n == null) {
                 Spacer(Modifier.height(60.dp))
                 if (error) {
-                    Text("Keine Verbindung", style = G.headline)
+                    Text(tl("Keine Verbindung"), style = G.headline)
                     Spacer(Modifier.height(10.dp))
-                    Box(Modifier.pressable(Pill) { reload++ }.glass(Pill).padding(horizontal = 20.dp, vertical = 10.dp)) { Text("Erneut versuchen", style = G.callout) }
+                    Box(Modifier.pressable(Pill) { reload++ }.glass(Pill).padding(horizontal = 20.dp, vertical = 10.dp)) { Text(tl("Erneut versuchen"), style = G.callout) }
                 } else CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp)
                 return@Column
             }
             Text(WeatherData.deg(n.temp), style = TextStyle(fontSize = 96.sp, color = Color.White, fontWeight = FontWeight.Thin))
             Text(WeatherData.text(n.code), style = TextStyle(fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Medium))
             n.days.firstOrNull()?.let { d ->
-                Text("H: ${WeatherData.deg(d.max)}   T: ${WeatherData.deg(d.min)}", style = TextStyle(fontSize = 17.sp, color = Color.White.copy(alpha = 0.9f)))
+                Text(tl("H: %1\$s   T: %2\$s", WeatherData.deg(d.max), WeatherData.deg(d.min)), style = TextStyle(fontSize = 17.sp, color = Color.White.copy(alpha = 0.9f)))
             }
-            if (error) Text("Offline – letzte Daten", style = G.footnote.copy(color = Color.White.copy(alpha = 0.7f)))
+            if (error) Text(tl("Offline – letzte Daten"), style = G.footnote.copy(color = Color.White.copy(alpha = 0.7f)))
             Spacer(Modifier.height(24.dp))
 
             // Stündlich
             Column(Modifier.fillMaxWidth().glass(sq(22), Color.White.copy(alpha = 0.14f)).padding(vertical = 14.dp)) {
-                Text("STÜNDLICHE VORHERSAGE", style = G.caption, modifier = Modifier.padding(horizontal = 16.dp))
+                Text(tl("STÜNDLICHE VORHERSAGE"), style = G.caption, modifier = Modifier.padding(horizontal = 16.dp))
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
                     n.hours.forEachIndexed { i, h ->
                         Column(Modifier.width(58.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(if (i == 0) "Jetzt" else h.time.take(2), style = TextStyle(fontSize = 14.sp, color = Color.White, fontWeight = FontWeight.Medium))
+                            Text(if (i == 0) tl("Jetzt") else h.time.take(2), style = TextStyle(fontSize = 14.sp, color = Color.White, fontWeight = FontWeight.Medium))
                             Spacer(Modifier.height(8.dp))
                             Icon(wxIcon(h.code, h.day), null, tint = Color.White, modifier = Modifier.size(24.dp))
                             Spacer(Modifier.height(8.dp))
@@ -204,11 +205,11 @@ fun WeatherApp() {
                 n.days.forEachIndexed { i, d ->
                     Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).height(1.dp).background(Color.White.copy(alpha = 0.15f)))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        val name = if (i == 0) "Heute" else try { weekday.format(isoDay.parse(d.date)!!).removeSuffix(".") } catch (e: Exception) { d.date }
+                        val name = if (i == 0) tl("Heute") else try { weekday.format(isoDay.parse(d.date)!!).removeSuffix(".") } catch (e: Exception) { d.date }
                         Text(name, style = TextStyle(fontSize = 17.sp, color = Color.White, fontWeight = FontWeight.Medium), modifier = Modifier.width(62.dp))
                         Column(Modifier.width(44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(wxIcon(d.code, true), null, tint = Color.White, modifier = Modifier.size(22.dp))
-                            if (d.rain >= 20) Text("${d.rain} %", style = TextStyle(fontSize = 11.sp, color = Color(0xFF9FD3FF), fontWeight = FontWeight.SemiBold))
+                            if (d.rain >= 20) Text(tl("%1\$s %%", d.rain), style = TextStyle(fontSize = 11.sp, color = Color(0xFF9FD3FF), fontWeight = FontWeight.SemiBold))
                         }
                         Text(WeatherData.deg(d.min), style = TextStyle(fontSize = 17.sp, color = Color.White.copy(alpha = 0.65f)), textAlign = TextAlign.End, modifier = Modifier.width(44.dp))
                         // Temperaturbalken
@@ -230,16 +231,16 @@ fun WeatherApp() {
 
             // Details
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Detail(Ic.sun, "GEFÜHLT", WeatherData.deg(n.feels), Modifier.weight(1f))
-                Detail(Ic.drop, "FEUCHTIGKEIT", "${n.humidity} %", Modifier.weight(1f))
+                Detail(Ic.sun, tl("GEFÜHLT"), WeatherData.deg(n.feels), Modifier.weight(1f))
+                Detail(Ic.drop, "FEUCHTIGKEIT", tl("%1\$s %%", n.humidity), Modifier.weight(1f))
             }
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Detail(Ic.wind, "WIND", "${Math.round(n.wind)} km/h", Modifier.weight(1f))
-                Detail(Ic.moon, "SONNE", "${n.sunrise.take(5)} – ${n.sunset.take(5)}", Modifier.weight(1f))
+                Detail(Ic.wind, "WIND", tl("%1\$s km/h", Math.round(n.wind)), Modifier.weight(1f))
+                Detail(Ic.moon, "SONNE", tl("%1\$s – %2\$s", n.sunrise.take(5), n.sunset.take(5)), Modifier.weight(1f))
             }
             Spacer(Modifier.height(16.dp))
-            Text("Daten: Open-Meteo.com", style = G.footnote.copy(color = Color.White.copy(alpha = 0.6f)))
+            Text(tl("Daten: Open-Meteo.com"), style = G.footnote.copy(color = Color.White.copy(alpha = 0.6f)))
         }
     }
 }
@@ -276,7 +277,7 @@ private fun CityChooser(canCancel: Boolean, onCancel: () -> Unit, onPick: (Weath
         if (q.length in 4..12 && q.all { it.isDigit() }) {
             // Geheimer Zugang – sieht aus wie eine Suche ohne Treffer
             scope.launch {
-                if (App.tryUnlock(q, silent = true)) query = "" else { results = emptyList(); info = "Keine Orte gefunden" }
+                if (App.tryUnlock(q, silent = true)) query = "" else { results = emptyList(); info = tl("Keine Orte gefunden") }
             }
             return
         }
@@ -284,7 +285,7 @@ private fun CityChooser(canCancel: Boolean, onCancel: () -> Unit, onPick: (Weath
         scope.launch {
             val r = withContext(Dispatchers.IO) { try { WeatherData.search(q) } catch (e: Exception) { null } }
             busy = false
-            if (r == null) info = "Keine Verbindung" else { results = r; if (r.isEmpty()) info = "Keine Orte gefunden" }
+            if (r == null) info = tl("Keine Verbindung") else { results = r; if (r.isEmpty()) info = tl("Keine Orte gefunden") }
         }
     }
 
@@ -293,25 +294,25 @@ private fun CityChooser(canCancel: Boolean, onCancel: () -> Unit, onPick: (Weath
         scope.launch {
             val loc = withTimeoutOrNull(20_000) { currentLocation(ctx) }
             busy = false
-            if (loc == null) { info = "Standort nicht verfügbar. Ist der Standort am Handy eingeschaltet?"; return@launch }
-            onPick(WeatherData.City("Mein Standort", "", loc.first, loc.second, gps = true))
+            if (loc == null) { info = tl("Standort nicht verfügbar. Ist der Standort am Handy eingeschaltet?"); return@launch }
+            onPick(WeatherData.City(tl("Mein Standort"), "", loc.first, loc.second, gps = true))
         }
     }
 
     val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         App.suppressLock = false
-        if (ok) locate() else info = "Ohne Standort-Erlaubnis: Stadt einfach oben suchen."
+        if (ok) locate() else info = tl("Ohne Standort-Erlaubnis: Stadt einfach oben suchen.")
     }
 
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1D3B66), Color(0xFF2F6CB3))))) {
         Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().padding(horizontal = 20.dp)) {
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Wetter", style = G.largeTitle, modifier = Modifier.weight(1f))
+                Text(tl("Wetter"), style = G.largeTitle, modifier = Modifier.weight(1f))
                 if (canCancel) Box(Modifier.pressable(Pill) { onCancel() }.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                    Text("Abbrechen", style = G.body.copy(fontSize = 16.sp))
+                    Text(tl("Abbrechen"), style = G.body.copy(fontSize = 16.sp))
                 }
             }
-            Text("Wähle deine Stadt", style = G.footnote)
+            Text(tl("Wähle deine Stadt"), style = G.footnote)
             Spacer(Modifier.height(14.dp))
             Row(
                 Modifier.fillMaxWidth().height(48.dp).glass(Pill, Color.White.copy(alpha = 0.16f)).padding(start = 14.dp, end = 6.dp),
@@ -320,7 +321,7 @@ private fun CityChooser(canCancel: Boolean, onCancel: () -> Unit, onPick: (Weath
                 Icon(Ic.search, null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text("Stadt suchen", style = G.body.copy(color = Color.White.copy(alpha = 0.6f), fontSize = 16.sp))
+                    if (query.isEmpty()) Text(tl("Stadt suchen"), style = G.body.copy(color = Color.White.copy(alpha = 0.6f), fontSize = 16.sp))
                     BasicTextField(
                         value = query, onValueChange = { query = it.take(60) }, singleLine = true,
                         textStyle = G.body.copy(fontSize = 16.sp), cursorBrush = SolidColor(Color.White),
@@ -333,7 +334,7 @@ private fun CityChooser(canCancel: Boolean, onCancel: () -> Unit, onPick: (Weath
                 else Box(
                     Modifier.height(36.dp).pressable(Pill, highlight = 0f) { search() }.clip(Pill).background(Color.White.copy(alpha = 0.22f)).padding(horizontal = 14.dp),
                     contentAlignment = Alignment.Center
-                ) { Text("Suchen", style = G.callout.copy(fontWeight = FontWeight.SemiBold)) }
+                ) { Text(tl("Suchen"), style = G.callout.copy(fontWeight = FontWeight.SemiBold)) }
             }
             Spacer(Modifier.height(10.dp))
             // Optional: Standort – ausdrücklich als weniger privat gekennzeichnet
@@ -347,8 +348,8 @@ private fun CityChooser(canCancel: Boolean, onCancel: () -> Unit, onPick: (Weath
                 Icon(Ic.location, null, tint = Color.White, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Mit GPS orten", style = G.headline.copy(fontSize = 15.sp))
-                    Text("Weniger privat: braucht die Standort-Erlaubnis. Verwendet wird nur der ungefähre Ort für das Wetter.", style = G.footnote)
+                    Text(tl("Mit GPS orten"), style = G.headline.copy(fontSize = 15.sp))
+                    Text(tl("Weniger privat: braucht die Standort-Erlaubnis. Verwendet wird nur der ungefähre Ort für das Wetter."), style = G.footnote)
                 }
             }
             info?.let { Spacer(Modifier.height(10.dp)); Text(it, style = G.footnote.copy(color = Color.White.copy(alpha = 0.85f))) }

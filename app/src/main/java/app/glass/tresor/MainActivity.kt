@@ -1,5 +1,6 @@
 package app.glass.tresor
 
+import app.glass.tresor.ui.tl
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -186,6 +187,11 @@ private fun Root() {
 
     // Tresor-Tastatur offen → der Inhalt rückt darüber (wie bei der System-Tastatur), Navigationsleiste übernimmt die Tastatur
     val kbOpen = app.glass.tresor.ui.TresorKb.active != null
+    // Arabisch: Schreibrichtung von rechts nach links für die ganze Oberfläche
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides
+            if (app.glass.tresor.ui.I18n.rtl) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr
+    ) {
     Box(Modifier.fillMaxSize().background(G.bg)) {
     androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
     Box(
@@ -236,6 +242,7 @@ private fun Root() {
                 Screen.Contacts -> app.glass.tresor.ui.screens.ContactsScreen()
                 is Screen.ContactDetail -> app.glass.tresor.ui.screens.ContactDetailScreen(s.contactId)
                 Screen.Handbook -> app.glass.tresor.ui.screens.HandbookScreen()
+                Screen.Language -> app.glass.tresor.ui.screens.LanguageScreen()
                 Screen.ChatAdd -> app.glass.tresor.ui.screens.ChatAddScreen()
                 Screen.Player -> app.glass.tresor.ui.screens.PlayerScreen()
                 is Screen.CategorySettings -> app.glass.tresor.ui.screens.CategorySettingsScreen(s.kind)
@@ -250,6 +257,7 @@ private fun Root() {
     }
         app.glass.tresor.ui.screens.CallOverlay()
     }
+    }
 }
 
 /** Wird gezeigt, wenn die App verändert und neu signiert wurde. Der Tresor bleibt dann zu. */
@@ -262,10 +270,10 @@ private fun TamperedScreen() {
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center
         ) {
             androidx.compose.material3.Icon(app.glass.tresor.ui.Ic.shield, null, tint = G.red, modifier = Modifier.padding(bottom = 16.dp))
-            Text("Diese App wurde verändert", style = G.title2)
+            Text(tl("Diese App wurde verändert"), style = G.title2)
             androidx.compose.foundation.layout.Spacer(Modifier.padding(6.dp))
             Text(
-                "Sie ist nicht mit dem echten Schlüssel signiert. Das kann ein gefälschter Nachbau sein. Zu deinem Schutz bleibt der Tresor gesperrt. Lösche diese App und installiere die echte Version aus deinem GitHub-Repo.",
+                tl("Sie ist nicht mit dem echten Schlüssel signiert. Das kann ein gefälschter Nachbau sein. Zu deinem Schutz bleibt der Tresor gesperrt. Lösche diese App und installiere die echte Version aus deinem GitHub-Repo."),
                 style = G.callout.copy(color = G.dim),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )

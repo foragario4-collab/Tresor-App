@@ -10,8 +10,8 @@ import androidx.compose.ui.unit.dp
 
 /** Eigene Linien-Icons (24er Raster), damit alles einheitlich wie im Entwurf aussieht. */
 object Ic {
-    private fun stroke(name: String, d: String, width: Float = 2f) =
-        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).addPath(
+    private fun stroke(name: String, d: String, width: Float = 2f, mirror: Boolean = false) =
+        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f, autoMirror = mirror).addPath(
             pathData = addPathNodes(d),
             fill = null,
             stroke = SolidColor(Color.White),
@@ -36,8 +36,8 @@ object Ic {
     val note = stroke("note", "M14 3H6a2 2 0 0 0 -2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2V9z M14 3v6h6 M8 13h8 M8 17h5")
     val file = stroke("file", "M14 3H6a2 2 0 0 0 -2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2V9z M14 3v6h6")
     val shield = stroke("shield", "M12 3L4 6v6c0 5 3.5 8 8 9c4.5 -1 8 -4 8 -9V6z M9 12l2 2l4 -4")
-    val back = stroke("back", "M15 18l-6 -6l6 -6", 2.2f)
-    val forward = stroke("forward", "M9 18l6 -6l-6 -6", 2.2f)
+    val back = stroke("back", "M15 18l-6 -6l6 -6", 2.2f, mirror = true)
+    val forward = stroke("forward", "M9 18l6 -6l-6 -6", 2.2f, mirror = true)
     val plus = stroke("plus", "M12 5v14 M5 12h14", 2.2f)
     val camera = stroke("camera", "M4 8h3l2 -3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1 -1 1H4a1 1 0 0 1 -1 -1V9a1 1 0 0 1 1 -1z M12 9.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0 -7z")
     val grid = stroke("grid", "M5 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2V5a2 2 0 0 1 2 -2z M16 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-3a2 2 0 0 1 -2 -2V5a2 2 0 0 1 2 -2z M5 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2z M16 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-3a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2z")

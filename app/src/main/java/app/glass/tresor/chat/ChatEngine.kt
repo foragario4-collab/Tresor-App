@@ -1,5 +1,6 @@
 package app.glass.tresor.chat
 
+import app.glass.tresor.ui.tl
 import android.content.Context
 import android.util.Base64
 import androidx.compose.runtime.mutableStateListOf
@@ -31,20 +32,20 @@ data class ChatSettings(
         )
 
         fun autoDeleteLabel(sec: Long) = when (sec) {
-            0L -> "Aus"
-            3600L -> "1 Stunde"
-            86_400L -> "1 Tag"
-            7 * 86_400L -> "1 Woche"
-            else -> "${sec / 3600} Std."
+            0L -> tl("Aus")
+            3600L -> tl("1 Stunde")
+            86_400L -> tl("1 Tag")
+            7 * 86_400L -> tl("1 Woche")
+            else -> tl("%1\$s Std.", sec / 3600)
         }
     }
 
     /** Kurze Beschreibung der Unterschiede, z. B. für das Zustimmungs-Fenster. */
     fun changesFrom(old: ChatSettings): List<String> = buildList {
-        if (deleteBoth != old.deleteBoth) add("Löschen für beide: " + if (deleteBoth) "an" else "aus")
-        if (autoDeleteSec != old.autoDeleteSec) add("Selbstlöschend: " + autoDeleteLabel(autoDeleteSec))
-        if (calls != old.calls) add("Anrufe: " + if (calls) "erlaubt" else "aus")
-        if (voice != old.voice) add("Sprachnachrichten: " + if (voice) "erlaubt" else "aus")
+        if (deleteBoth != old.deleteBoth) add(tl("Löschen für beide: ") + if (deleteBoth) tl("an") else tl("aus"))
+        if (autoDeleteSec != old.autoDeleteSec) add(tl("Selbstlöschend: ") + autoDeleteLabel(autoDeleteSec))
+        if (calls != old.calls) add(tl("Anrufe: ") + if (calls) tl("erlaubt") else tl("aus"))
+        if (voice != old.voice) add(tl("Sprachnachrichten: ") + if (voice) tl("erlaubt") else tl("aus"))
     }
 }
 
@@ -231,7 +232,7 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
     }
 
     /** Anzeigename des Kontos (Ordnername bzw. „Hauptkonto“). */
-    val accountName: String get() = if (account == MAIN) "Hauptkonto" else vault.folder(account)?.name ?: "Konto"
+    val accountName: String get() = if (account == MAIN) tl("Hauptkonto") else vault.folder(account)?.name ?: tl("Konto")
 
     private var keys by mutableStateOf<ChatCrypto.KeyPair?>(null)
     var myName by mutableStateOf("")
@@ -423,13 +424,13 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                         val card = Card.decode(p.getString("card")) ?: continue
                         if (!card.pub.contentEquals(opened.senderPub)) continue
                         if (from == null) {
-                            contacts.add(Contact(newId(), card.name.ifBlank { "Unbekannt" }, card.onion, card.pub, accepted = false, added = System.currentTimeMillis()))
+                            contacts.add(Contact(newId(), card.name.ifBlank { tl("Unbekannt") }, card.onion, card.pub, accepted = false, added = System.currentTimeMillis()))
                             contacts.lastOrNull()?.let { takePre(it, p.optJSONObject("pk")) }
                             changed = true
                         } else if (from.removedByPeer) {
                             // Der andere hat mich wieder hinzugefügt
                             update(from.id) { it.copy(removedByPeer = false, onion = card.onion, settings = ChatSettings(), proposalIn = null, proposalOut = null) }
-                            sys(from.id, "${from.name} hat dich wieder hinzugefügt")
+                            sys(from.id, tl("%1\$s hat dich wieder hinzugefügt", from.name))
                             changed = true
                         }
                     }
@@ -440,7 +441,7 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                             val audio = Crypto.unb64(p.getString("a"))
                             if (audio.isEmpty() || audio.size > MAX_VOICE_BYTES) continue
                             writeData(voiceBlob(id), audio)
-                            val m = Msg(id, from.id, false, "Sprachnachricht", p.optLong("ts", System.currentTimeMillis()), 2, Msg.KIND_VOICE, p.optLong("dur").coerceIn(0, MAX_VOICE_MS))
+                            val m = Msg(id, from.id, false, tl("Sprachnachricht"), p.optLong("ts", System.currentTimeMillis()), 2, Msg.KIND_VOICE, p.optLong("dur").coerceIn(0, MAX_VOICE_MS))
                             messages.add(m); newest = m
                             changed = true
                         }
@@ -483,7 +484,7 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                             val data = all.toByteArray()
                             if (ok && data.size <= MAX_MEDIA_BYTES && (q.size == 0L || data.size.toLong() == q.size)) {
                                 writeData(mediaBlob(id), data)
-                                val m = Msg(id, from.id, false, if (kind == Msg.KIND_IMAGE) "Foto" else "Video", q.ts, 2, kind, q.dur, q.w, q.h)
+                                val m = Msg(id, from.id, false, if (kind == Msg.KIND_IMAGE) tl("Foto") else tl("Video"), q.ts, 2, kind, q.dur, q.w, q.h)
                                 messages.add(m); newest = m
                             }
                             dropPartial(q)
@@ -505,7 +506,7 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                         val prop = Proposal(p.getString("id"), ChatSettings.fromJson(p.optJSONObject("s")))
                         // Ein Vorschlag des anderen ersetzt meinen offenen Vorschlag – ich bekomme das Fenster
                         update(from.id) { it.copy(proposalIn = prop, proposalOut = null) }
-                        sys(from.id, "${from.name} möchte die Chat-Einstellungen ändern")
+                        sys(from.id, tl("%1\$s möchte die Chat-Einstellungen ändern", from.name))
                         changed = true
                     }
                     "cfgok" -> {
@@ -519,7 +520,7 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                                 proposalIn = if (it.proposalIn?.settings == s) null else it.proposalIn,
                             )
                         }
-                        sys(from.id, "${from.name} hat zugestimmt – Einstellungen gelten jetzt für beide")
+                        sys(from.id, tl("%1\$s hat zugestimmt – Einstellungen gelten jetzt für beide", from.name))
                         changed = true
                     }
                     "cfgno" -> {
@@ -530,7 +531,7 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                             if (withdrawn) it.copy(proposalIn = if (it.proposalIn?.id == id) null else it.proposalIn)
                             else it.copy(proposalOut = if (it.proposalOut?.id == id) null else it.proposalOut)
                         }
-                        sys(from.id, if (withdrawn) "${from.name} hat den Vorschlag zurückgenommen" else "${from.name} hat abgelehnt – alles bleibt wie es war")
+                        sys(from.id, if (withdrawn) tl("%1\$s hat den Vorschlag zurückgenommen", from.name) else tl("%1\$s hat abgelehnt – alles bleibt wie es war", from.name))
                         changed = true
                     }
                     // ── Entfernen / Löschen ──
@@ -542,14 +543,14 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                         } else {
                             if (del) drop(from.id)
                             update(from.id) { it.copy(removedByPeer = true, proposalIn = null, proposalOut = null) }
-                            sys(from.id, if (del) "${from.name} hat dich entfernt und den Chat für beide gelöscht" else "${from.name} hat dich als Kontakt entfernt")
+                            sys(from.id, if (del) tl("%1\$s hat dich entfernt und den Chat für beide gelöscht", from.name) else tl("%1\$s hat dich als Kontakt entfernt", from.name))
                         }
                         changed = true
                     }
                     "wipe" -> {
                         if (from == null || !from.settings.deleteBoth) continue
                         drop(from.id)
-                        sys(from.id, "${from.name} hat den Verlauf für beide gelöscht")
+                        sys(from.id, tl("%1\$s hat den Verlauf für beide gelöscht", from.name))
                         changed = true
                     }
                 }
@@ -688,7 +689,7 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
             if (c.accepted && !c.removedByPeer) return AddResult.Exists
             contacts[existing] = c.copy(accepted = true, onion = card.onion, removedByPeer = false, verified = c.verified || scanned)
         } else {
-            contacts.add(Contact(newId(), card.name.ifBlank { "Kontakt" }, card.onion, card.pub, accepted = true, added = System.currentTimeMillis(), verified = scanned))
+            contacts.add(Contact(newId(), card.name.ifBlank { tl("Kontakt") }, card.onion, card.pub, accepted = true, added = System.currentTimeMillis(), verified = scanned))
         }
         save()
         sendHello(card)
@@ -758,7 +759,7 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
         val prop = Proposal(newId(), s)
         update(c.id) { it.copy(proposalOut = prop) }
         control(cur, JSONObject().put("t", "cfg").put("id", prop.id).put("s", s.toJson()))
-        sys(c.id, "Du hast vorgeschlagen: " + s.changesFrom(cur.settings).joinToString(", "))
+        sys(c.id, tl("Du hast vorgeschlagen: ") + s.changesFrom(cur.settings).joinToString(", "))
         save()
     }
 
@@ -768,7 +769,7 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
         val p = cur.proposalOut ?: return
         update(c.id) { it.copy(proposalOut = null) }
         control(cur, JSONObject().put("t", "cfgno").put("id", p.id).put("w", true))
-        sys(c.id, "Vorschlag zurückgenommen")
+        sys(c.id, tl("Vorschlag zurückgenommen"))
         save()
     }
 
@@ -779,11 +780,11 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
         if (accept) {
             update(c.id) { it.copy(settings = p.settings, proposalIn = null) }
             control(cur, JSONObject().put("t", "cfgok").put("id", p.id).put("s", p.settings.toJson()))
-            sys(c.id, "Angenommen – Einstellungen gelten jetzt für beide")
+            sys(c.id, tl("Angenommen – Einstellungen gelten jetzt für beide"))
         } else {
             update(c.id) { it.copy(proposalIn = null) }
             control(cur, JSONObject().put("t", "cfgno").put("id", p.id))
-            sys(c.id, "Abgelehnt – alles bleibt wie es war")
+            sys(c.id, tl("Abgelehnt – alles bleibt wie es war"))
         }
         save()
     }
@@ -832,7 +833,7 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
             .put("a", Crypto.b64(audio))
         writeData(voiceBlob(id), audio)
         ChatSpool.putOutbox(ctx, spool, id, cur.onion, sealFor(cur.pub, j))
-        messages.add(Msg(id, cur.id, true, "Sprachnachricht", ts, 0, Msg.KIND_VOICE, dur))
+        messages.add(Msg(id, cur.id, true, tl("Sprachnachricht"), ts, 0, Msg.KIND_VOICE, dur))
         save()
         ChatService.kick(ctx)
         return true
@@ -895,7 +896,7 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
             if (n == 0 && th != null) j.put("th", Crypto.b64(th))
             ChatSpool.putOutbox(ctx, spool, "${id}_p$n", cur.onion, sealFor(cur.pub, j))
         }
-        messages.add(Msg(id, cur.id, true, if (kind == Msg.KIND_IMAGE) "Foto" else "Video", ts, 0, kind, durMs, w, h))
+        messages.add(Msg(id, cur.id, true, if (kind == Msg.KIND_IMAGE) tl("Foto") else tl("Video"), ts, 0, kind, durMs, w, h))
         save()
         ChatService.kick(ctx)
         return true

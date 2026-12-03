@@ -1,5 +1,6 @@
 package app.glass.tresor.music
 
+import app.glass.tresor.ui.tl
 import androidx.annotation.OptIn
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -107,7 +108,7 @@ object MusicPlayer {
                 }
             }
             if (bytes == null) {
-                App.toast("Lied kann nicht abgespielt werden")
+                App.toast(tl("Lied kann nicht abgespielt werden"))
                 return@launch
             }
             val p = ensurePlayer()

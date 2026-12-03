@@ -1,5 +1,6 @@
 package app.glass.tresor.ui.screens
 
+import app.glass.tresor.ui.tl
 import kotlinx.coroutines.launch
 import androidx.activity.result.PickVisualMediaRequest
 import app.glass.tresor.ui.TresorTextField
@@ -149,7 +150,7 @@ private fun StatusPill(state: String, onClick: () -> Unit = {}) {
     Row(Modifier.pressable(Pill) { onClick() }.glass(Pill).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(6.dp))
-        Text(if (state == "Bereit") "Tor verbunden" else if (state == "Aus") "Offline" else "Verbindet …", style = G.footnote.copy(color = Color.White))
+        Text(if (state == "Bereit") tl("Tor verbunden") else if (state == "Aus") tl("Offline") else tl("Verbindet …"), style = G.footnote.copy(color = Color.White))
     }
 }
 
@@ -179,7 +180,7 @@ fun ChatListScreen() {
     GlassBackground {
         if (!engine.isReady) {
             ChatSetup(name, { name = it }, account = engine.accountName, onAccounts = { accountsSheet = true }) {
-                engine.setUp(name.ifBlank { "Ich" })
+                engine.setUp(name.ifBlank { tl("Ich") })
                 if (Build.VERSION.SDK_INT >= 33) {
                     App.suppressLock = true
                     notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -192,9 +193,9 @@ fun ChatListScreen() {
 
         // ── Konten ──
         Sheet(accountsSheet, { accountsSheet = false }) {
-            SheetHeader(Ic.person, "Chat-Konten", "Jedes Konto hat eigene Kontakte und eine eigene Tor-Adresse. Konten kannst du schützen und verstecken wie Ordner.")
+            SheetHeader(Ic.person, "Chat-Konten", tl("Jedes Konto hat eigene Kontakte und eine eigene Tor-Adresse. Konten kannst du schützen und verstecken wie Ordner."))
             Column(Modifier.fillMaxWidth().glass(sq(20)).padding(horizontal = 6.dp, vertical = 4.dp)) {
-                AccountRow("Hauptkonto", null, ChatAccounts.selected == ChatEngine.MAIN) {
+                AccountRow(tl("Hauptkonto"), null, ChatAccounts.selected == ChatEngine.MAIN) {
                     ChatAccounts.selected = ChatEngine.MAIN; accountsSheet = false
                 }
                 ChatAccounts.visible(vault).forEach { f ->
@@ -206,22 +207,22 @@ fun ChatListScreen() {
                 }
             }
             Spacer(Modifier.height(12.dp))
-            PillButton("Neues Konto", icon = Ic.plus, modifier = Modifier.fillMaxWidth()) { accountsSheet = false; newName = ""; newAccount = true }
+            PillButton(tl("Neues Konto"), icon = Ic.plus, modifier = Modifier.fillMaxWidth()) { accountsSheet = false; newName = ""; newAccount = true }
             if (ChatAccounts.selected != ChatEngine.MAIN) {
                 Spacer(Modifier.height(10.dp))
-                PillButton("Schutz & Verstecken für „${engine.accountName}“", icon = Ic.lock, modifier = Modifier.fillMaxWidth()) {
+                PillButton(tl("Schutz & Verstecken für „%1\$s“", engine.accountName), icon = Ic.lock, modifier = Modifier.fillMaxWidth()) {
                     accountsSheet = false; App.nav.push(Screen.FolderSettings(ChatAccounts.selected))
                 }
                 Spacer(Modifier.height(10.dp))
-                PillButton("Konto löschen", textColor = G.red, modifier = Modifier.fillMaxWidth()) { accountsSheet = false; confirmDelAcc = true }
+                PillButton(tl("Konto löschen"), textColor = G.red, modifier = Modifier.fillMaxWidth()) { accountsSheet = false; confirmDelAcc = true }
             }
             Spacer(Modifier.navigationBarsPadding())
         }
         Sheet(newAccount, { newAccount = false }) {
-            SheetHeader(Ic.plus, "Neues Chat-Konto", "Zum Beispiel „Arbeit“ oder „Privat“. Nur du siehst diesen Namen. Deinen Anzeigenamen für Kontakte wählst du gleich danach.")
-            GlassField(newName, { newName = it.take(40) }, "Name des Kontos", autoFocus = newAccount)
+            SheetHeader(Ic.plus, tl("Neues Chat-Konto"), tl("Zum Beispiel „Arbeit“ oder „Privat“. Nur du siehst diesen Namen. Deinen Anzeigenamen für Kontakte wählst du gleich danach."))
+            GlassField(newName, { newName = it.take(40) }, tl("Name des Kontos"), autoFocus = newAccount)
             Spacer(Modifier.height(12.dp))
-            PillButton("Anlegen", primary = true, enabled = newName.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+            PillButton(tl("Anlegen"), primary = true, enabled = newName.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
                 val f = ChatAccounts.create(vault, newName)
                 ChatAccounts.selected = f.id
                 newAccount = false
@@ -236,9 +237,9 @@ fun ChatListScreen() {
             opened.firstOrNull()?.let { ChatAccounts.selected = it }
         }
         ConfirmSheet(
-            visible = confirmDelAcc, title = "Konto „${engine.accountName}“ löschen?",
-            text = "Alle Kontakte und Nachrichten dieses Kontos werden endgültig gelöscht. Die Tor-Adresse wird abgemeldet.",
-            confirm = "Löschen", destructive = true, onDismiss = { confirmDelAcc = false }
+            visible = confirmDelAcc, title = tl("Konto „%1\$s“ löschen?", engine.accountName),
+            text = tl("Alle Kontakte und Nachrichten dieses Kontos werden endgültig gelöscht. Die Tor-Adresse wird abgemeldet."),
+            confirm = tl("Löschen"), destructive = true, onDismiss = { confirmDelAcc = false }
         ) {
             val id = ChatAccounts.selected
             confirmDelAcc = false
@@ -253,13 +254,13 @@ fun ChatListScreen() {
 
         Sheet(request != null, { request = null }) {
             val c = request ?: return@Sheet
-            SheetHeader(Ic.person, "„${c.name}“ möchte mit dir schreiben", "Nimm nur Anfragen von Personen an, denen du deinen Code selbst gegeben hast.")
-            Text("Sicherheitsnummer", style = G.caption)
+            SheetHeader(Ic.person, tl("„%1\$s“ möchte mit dir schreiben", c.name), tl("Nimm nur Anfragen von Personen an, denen du deinen Code selbst gegeben hast."))
+            Text(tl("Sicherheitsnummer"), style = G.caption)
             Text(engine.safetyNumber(c), style = G.body.copy(fontFamily = FontFamily.Monospace, fontSize = 15.sp), modifier = Modifier.padding(vertical = 6.dp))
             Spacer(Modifier.height(10.dp))
-            PillButton("Annehmen", primary = true, modifier = Modifier.fillMaxWidth()) { engine.accept(c); request = null }
+            PillButton(tl("Annehmen"), primary = true, modifier = Modifier.fillMaxWidth()) { engine.accept(c); request = null }
             Spacer(Modifier.height(10.dp))
-            PillButton("Ablehnen", textColor = G.red, modifier = Modifier.fillMaxWidth()) { engine.removeContact(c); request = null }
+            PillButton(tl("Ablehnen"), textColor = G.red, modifier = Modifier.fillMaxWidth()) { engine.removeContact(c); request = null }
         }
     }
 }
@@ -277,20 +278,20 @@ private fun androidx.compose.foundation.layout.BoxScope.TorRelaySheet(visible: B
         }
     }
     Sheet(visible, onDismiss) {
-        SheetHeader(Ic.globe, "Tor-Verbindung", "Jede Verbindung läuft über drei Knoten in verschiedenen Ländern. Keiner kennt gleichzeitig dich und dein Ziel.")
+        SheetHeader(Ic.globe, "Tor-Verbindung", tl("Jede Verbindung läuft über drei Knoten in verschiedenen Ländern. Keiner kennt gleichzeitig dich und dein Ziel."))
         val list = circuits
         Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             when {
                 list == null -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
                     androidx.compose.material3.CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
                 }
-                list.isEmpty() -> Text("Gerade keine fertigen Wege. Tor baut sie im Hintergrund auf – gleich nochmal versuchen.", style = G.callout.copy(color = G.dim))
+                list.isEmpty() -> Text(tl("Gerade keine fertigen Wege. Tor baut sie im Hintergrund auf – gleich nochmal versuchen."), style = G.callout.copy(color = G.dim))
                 else -> list.forEach { c ->
                     Column(Modifier.fillMaxWidth().glass(sq(18)).padding(14.dp)) {
                         Text(app.glass.tresor.chat.TorRelays.purposeLabel(c.purpose), style = G.headline.copy(fontSize = 15.sp))
                         Spacer(Modifier.height(6.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("📱 Du", style = G.footnote.copy(color = Color.White))
+                            Text(tl("📱 Du"), style = G.footnote.copy(color = Color.White))
                         }
                         c.relays.forEachIndexed { i, r ->
                             Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -302,7 +303,7 @@ private fun androidx.compose.foundation.layout.BoxScope.TorRelaySheet(visible: B
                                         style = G.callout.copy(color = Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        app.glass.tresor.chat.TorRelays.roleLabel(i, c.relays.size, c.purpose) + (r.ip?.let { " · $it" } ?: ""),
+                                        app.glass.tresor.chat.TorRelays.roleLabel(i, c.relays.size, c.purpose) + (r.ip?.let { tl(" · %1\$s", it) } ?: ""),
                                         style = G.footnote, maxLines = 1
                                     )
                                 }
@@ -313,7 +314,7 @@ private fun androidx.compose.foundation.layout.BoxScope.TorRelaySheet(visible: B
             }
         }
         Spacer(Modifier.height(12.dp))
-        PillButton("Aktualisieren", icon = Ic.refresh, modifier = Modifier.fillMaxWidth()) { refresh++ }
+        PillButton(tl("Aktualisieren"), icon = Ic.refresh, modifier = Modifier.fillMaxWidth()) { refresh++ }
         Spacer(Modifier.navigationBarsPadding())
     }
 }
@@ -328,7 +329,7 @@ private fun AccountRow(name: String, icon: androidx.compose.ui.graphics.vector.I
         Spacer(Modifier.width(12.dp))
         Text(name, style = G.headline.copy(fontSize = 16.sp), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (icon != null) Icon(icon, null, tint = G.dim, modifier = Modifier.size(16.dp))
-        if (selected) { Spacer(Modifier.width(8.dp)); Icon(Ic.check, "gewählt", tint = G.accentText, modifier = Modifier.size(18.dp)) }
+        if (selected) { Spacer(Modifier.width(8.dp)); Icon(Ic.check, tl("gewählt"), tint = G.accentText, modifier = Modifier.size(18.dp)) }
     }
 }
 
@@ -352,13 +353,13 @@ private fun androidx.compose.foundation.layout.BoxScope.ChatListContent(
         ) {
             item {
                 TopBar(onBack = { App.nav.pop() }, horizontalPadding = 0.dp) {
-                    GlassIconButton(Ic.info, "Tipps") { App.nav.push(Screen.ChatTips) }
+                    GlassIconButton(Ic.info, tl("Tipps")) { App.nav.push(Screen.ChatTips) }
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Lange auf den Titel drücken: Code oder Fingerabdruck für versteckte Konten
                     Text(
-                        "Chat", style = G.largeTitle,
+                        tl("Chat"), style = G.largeTitle,
                         modifier = Modifier.weight(1f).combinedClickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null, onClick = {}, onLongClick = onTitleLong
@@ -366,15 +367,15 @@ private fun androidx.compose.foundation.layout.BoxScope.ChatListContent(
                     )
                     StatusPill(status, onStatus)
                 }
-                Text("Direkt von Handy zu Handy über Tor · Ende-zu-Ende verschlüsselt", style = G.footnote)
+                Text(tl("Direkt von Handy zu Handy über Tor · Ende-zu-Ende verschlüsselt"), style = G.footnote)
                 Spacer(Modifier.height(10.dp))
                 AccountPill(engine.accountName, engine.myName, onAccounts)
                 Spacer(Modifier.height(10.dp))
-                TipCard("chat", "Gut zu wissen", "Tippe auf „Tor verbunden“, um die Knoten zu sehen. Unten „Kontakt hinzufügen“ lange drücken öffnet versteckte Konten.")
+                TipCard("chat", tl("Gut zu wissen"), tl("Tippe auf „Tor verbunden“, um die Knoten zu sehen. Unten „Kontakt hinzufügen“ lange drücken öffnet versteckte Konten."))
                 Spacer(Modifier.height(4.dp))
             }
             if (requests.isNotEmpty()) {
-                item { SectionLabel("Kontaktanfragen") }
+                item { SectionLabel(tl("Kontaktanfragen")) }
                 items(requests, key = { "r" + it.id }) { c ->
                     Row(
                         Modifier.fillMaxWidth().pressable(sq(20)) { onRequest(c) }.glass(sq(20)).padding(14.dp),
@@ -384,9 +385,9 @@ private fun androidx.compose.foundation.layout.BoxScope.ChatListContent(
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(c.name, style = G.headline.copy(fontSize = 16.sp))
-                            Text("möchte mit dir schreiben", style = G.footnote)
+                            Text(tl("möchte mit dir schreiben"), style = G.footnote)
                         }
-                        Text("Ansehen", style = G.callout.copy(color = G.accentText))
+                        Text(tl("Ansehen"), style = G.callout.copy(color = G.accentText))
                     }
                 }
                 item { Spacer(Modifier.height(6.dp)) }
@@ -396,9 +397,9 @@ private fun androidx.compose.foundation.layout.BoxScope.ChatListContent(
                     Column(Modifier.fillMaxWidth().glass(sq(24)).padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Ic.qr, null, tint = Color.White, modifier = Modifier.size(36.dp))
                         Spacer(Modifier.height(10.dp))
-                        Text("Noch keine Kontakte", style = G.headline)
+                        Text(tl("Noch keine Kontakte"), style = G.headline)
                         Spacer(Modifier.height(4.dp))
-                        Text("Scannt gegenseitig eure QR-Codes – oder einer scannt, der andere bestätigt die Anfrage.", style = G.footnote, textAlign = TextAlign.Center)
+                        Text(tl("Scannt gegenseitig eure QR-Codes – oder einer scannt, der andere bestätigt die Anfrage."), style = G.footnote, textAlign = TextAlign.Center)
                     }
                 }
             }
@@ -415,11 +416,11 @@ private fun androidx.compose.foundation.layout.BoxScope.ChatListContent(
                             Text(c.name, style = G.headline.copy(fontSize = 16.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                             if (!c.verified) {
                                 Spacer(Modifier.width(6.dp))
-                                Text("nicht geprüft", style = G.footnote.copy(color = Color(0xFFFFC56B), fontSize = 11.sp))
+                                Text(tl("nicht geprüft"), style = G.footnote.copy(color = Color(0xFFFFC56B), fontSize = 11.sp))
                             }
                         }
                         Text(
-                            last?.let { (if (it.mine) "Du: " else "") + it.text } ?: "Noch keine Nachrichten",
+                            last?.let { (if (it.mine) tl("Du: ") else "") + app.glass.tresor.ui.I18n.dyn(it.text) } ?: tl("Noch keine Nachrichten"),
                             style = G.footnote, maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                     }
@@ -441,7 +442,7 @@ private fun androidx.compose.foundation.layout.BoxScope.ChatListContent(
             ) {
                 Icon(Ic.plus, null, tint = Color.White, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Kontakt hinzufügen", style = G.callout.copy(color = Color.White, fontWeight = FontWeight.SemiBold))
+                Text(tl("Kontakt hinzufügen"), style = G.callout.copy(color = Color.White, fontWeight = FontWeight.SemiBold))
             }
         }
 }
@@ -458,19 +459,19 @@ private fun AccountPill(account: String, myName: String, onClick: () -> Unit) {
         }
         Spacer(Modifier.width(8.dp))
         Text(account, style = G.callout.copy(color = Color.White))
-        if (myName.isNotBlank()) Text(" · $myName", style = G.callout.copy(color = G.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (myName.isNotBlank()) Text(tl(" · %1\$s", myName), style = G.callout.copy(color = G.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.width(6.dp))
-        Icon(Ic.chevronDown, "Konto wechseln", tint = G.dim, modifier = Modifier.size(14.dp))
+        Icon(Ic.chevronDown, tl("Konto wechseln"), tint = G.dim, modifier = Modifier.size(14.dp))
     }
 }
 
 private fun handleAdd(engine: ChatEngine, code: String, scanned: Boolean): Boolean {
     return when (engine.addContact(code, scanned)) {
-        ChatEngine.AddResult.Ok -> { App.toast("Kontakt hinzugefügt – Anfrage wird zugestellt"); true }
-        ChatEngine.AddResult.Exists -> { App.toast("Kontakt gibt es schon"); true }
-        ChatEngine.AddResult.Self -> { App.toast("Das ist dein eigener Code"); false }
-        ChatEngine.AddResult.NotReady -> { App.toast("Chat ist noch nicht bereit"); false }
-        ChatEngine.AddResult.Invalid -> { App.toast("Kein gültiger Tresor-Code"); false }
+        ChatEngine.AddResult.Ok -> { App.toast(tl("Kontakt hinzugefügt – Anfrage wird zugestellt")); true }
+        ChatEngine.AddResult.Exists -> { App.toast(tl("Kontakt gibt es schon")); true }
+        ChatEngine.AddResult.Self -> { App.toast(tl("Das ist dein eigener Code")); false }
+        ChatEngine.AddResult.NotReady -> { App.toast(tl("Chat ist noch nicht bereit")); false }
+        ChatEngine.AddResult.Invalid -> { App.toast(tl("Kein gültiger Tresor-Code")); false }
     }
 }
 
@@ -480,24 +481,24 @@ private fun ChatSetup(name: String, onName: (String) -> Unit, account: String, o
     Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         TopBar(onBack = { App.nav.pop() }, horizontalPadding = 0.dp)
         Spacer(Modifier.height(14.dp))
-        Text("Privater Chat", style = G.largeTitle)
+        Text(tl("Privater Chat"), style = G.largeTitle)
         Spacer(Modifier.height(8.dp))
         AccountPill(account, "", onAccounts)
         Spacer(Modifier.height(6.dp))
-        Text("Nachrichten gehen direkt von Handy zu Handy über das Tor-Netzwerk. Kein Server, keine Telefonnummer, kein Konto.", style = G.callout.copy(color = G.dim))
+        Text(tl("Nachrichten gehen direkt von Handy zu Handy über das Tor-Netzwerk. Kein Server, keine Telefonnummer, kein Konto."), style = G.callout.copy(color = G.dim))
         Spacer(Modifier.height(18.dp))
         Column(Modifier.fillMaxWidth().glass(sq(24)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            TipLine(Ic.qr, "Kontakt per QR-Code", "Ihr scannt eure Codes – niemand kann sich dazwischenschalten.")
-            TipLine(Ic.lock, "Ende-zu-Ende verschlüsselt", "Nur ihr beide könnt die Nachrichten lesen.")
-            TipLine(Ic.globe, "Über Tor", "Niemand sieht, wer mit wem schreibt.")
-            TipLine(Ic.clock, "Kommt automatisch an", "Ist der andere offline, wartet die Nachricht verschlüsselt auf deinem Handy. Sobald er wieder online ist, meldet sich sein Handy und sie wird sofort zugestellt – ohne Server.")
+            TipLine(Ic.qr, tl("Kontakt per QR-Code"), tl("Ihr scannt eure Codes – niemand kann sich dazwischenschalten."))
+            TipLine(Ic.lock, tl("Ende-zu-Ende verschlüsselt"), tl("Nur ihr beide könnt die Nachrichten lesen."))
+            TipLine(Ic.globe, tl("Über Tor"), tl("Niemand sieht, wer mit wem schreibt."))
+            TipLine(Ic.clock, tl("Kommt automatisch an"), tl("Ist der andere offline, wartet die Nachricht verschlüsselt auf deinem Handy. Sobald er wieder online ist, meldet sich sein Handy und sie wird sofort zugestellt – ohne Server."))
         }
         Spacer(Modifier.height(18.dp))
-        GlassField(name, onName, "Dein Anzeigename (frei wählbar)")
+        GlassField(name, onName, tl("Dein Anzeigename (frei wählbar)"))
         Spacer(Modifier.height(12.dp))
-        PillButton("Chat einrichten", primary = true, modifier = Modifier.fillMaxWidth()) { onStart() }
+        PillButton(tl("Chat einrichten"), primary = true, modifier = Modifier.fillMaxWidth()) { onStart() }
         Spacer(Modifier.height(10.dp))
-        Text("Der erste Start von Tor kann 30–60 Sekunden dauern.", style = G.footnote.copy(color = G.faint), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        Text(tl("Der erste Start von Tor kann 30–60 Sekunden dauern."), style = G.footnote.copy(color = G.faint), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         Spacer(Modifier.height(40.dp))
     }
 }
@@ -529,8 +530,8 @@ private fun Avatar(name: String) {
 
 internal fun timeOf(ts: Long): String {
     val now = System.currentTimeMillis()
-    val f = if (now - ts < 24 * 3600_000L) "HH:mm" else "d. MMM"
-    return SimpleDateFormat(f, Locale.GERMANY).format(Date(ts))
+    val f = if (now - ts < 24 * 3600_000L) "HH:mm" else tl("d. MMM")
+    return SimpleDateFormat(f, app.glass.tresor.ui.I18n.locale).format(Date(ts))
 }
 
 // ───────────────────────── Gespräch ─────────────────────────
@@ -566,8 +567,8 @@ fun ChatThreadScreen(contactId: String) {
             val r = withContext(Dispatchers.IO) { prep() }
             val c = engine.contacts.firstOrNull { it.id == contactId }
             val p = r.ok
-            if (p == null) App.toast(r.error ?: "Nicht möglich")
-            else if (c == null || !withContext(Dispatchers.IO) { engine.sendMedia(c, p.kind, p.data, p.w, p.h, p.dur, p.thumb) }) App.toast("Senden nicht möglich")
+            if (p == null) App.toast(r.error ?: tl("Nicht möglich"))
+            else if (c == null || !withContext(Dispatchers.IO) { engine.sendMedia(c, p.kind, p.data, p.w, p.h, p.dur, p.thumb) }) App.toast(tl("Senden nicht möglich"))
             preparing = false
         }
     }
@@ -578,21 +579,21 @@ fun ChatThreadScreen(contactId: String) {
 
     fun startRec() {
         VoicePlayer.stop()
-        if (recorder.start()) { recording = true; recMs = 0 } else App.toast("Aufnahme nicht möglich")
+        if (recorder.start()) { recording = true; recMs = 0 } else App.toast(tl("Aufnahme nicht möglich"))
     }
 
     fun sendRec() {
         val c = engine.contacts.firstOrNull { it.id == contactId } ?: return
         recording = false
         val r = recorder.stop()
-        if (r == null) App.toast("Zu kurz – zum Aufnehmen etwas länger sprechen")
-        else if (!engine.sendVoice(c, r.first, r.second)) App.toast("Sprachnachricht zu groß")
+        if (r == null) App.toast(tl("Zu kurz – zum Aufnehmen etwas länger sprechen"))
+        else if (!engine.sendVoice(c, r.first, r.second)) App.toast(tl("Sprachnachricht zu groß"))
     }
 
     val micPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         App.suppressLock = false
         if (!granted) {
-            App.toast("Mikrofon ist nicht erlaubt")
+            App.toast(tl("Mikrofon ist nicht erlaubt"))
         } else {
             val c = engine.contacts.firstOrNull { it.id == contactId }
             when (permFor) {
@@ -636,7 +637,7 @@ fun ChatThreadScreen(contactId: String) {
         Column(Modifier.fillMaxSize().imePadding()) {
             TopBar(onBack = { App.nav.pop() }) {
                 if (contact.settings.calls && contact.accepted && !contact.paused) {
-                    GlassIconButton(Ic.phone, "Anrufen") { withMic(2) { Calls.call(engine, contact) } }
+                    GlassIconButton(Ic.phone, tl("Anrufen")) { withMic(2) { Calls.call(engine, contact) } }
                     Spacer(Modifier.width(8.dp))
                 }
                 Row(
@@ -656,7 +657,7 @@ fun ChatThreadScreen(contactId: String) {
             ) {
                 if (thread.isEmpty()) item {
                     Text(
-                        "Schreib die erste Nachricht. Sie wird zugestellt, sobald beide Handys online sind.",
+                        tl("Schreib die erste Nachricht. Sie wird zugestellt, sobald beide Handys online sind."),
                         style = G.footnote, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(24.dp)
                     )
                 }
@@ -675,7 +676,7 @@ fun ChatThreadScreen(contactId: String) {
                 Row(Modifier.glass(Pill).padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.material3.CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Wird verschlüsselt …", style = G.footnote.copy(color = Color.White))
+                    Text(tl("Wird verschlüsselt …"), style = G.footnote.copy(color = Color.White))
                 }
             }
             PauseBanner(engine, contact)
@@ -693,7 +694,7 @@ fun ChatThreadScreen(contactId: String) {
                         Spacer(Modifier.width(10.dp))
                         Text(Calls.duration(recMs), style = G.body.copy(fontFamily = FontFamily.Monospace))
                         Spacer(Modifier.width(10.dp))
-                        Text("Aufnahme …", style = G.footnote, modifier = Modifier.weight(1f), maxLines = 1)
+                        Text(tl("Aufnahme …"), style = G.footnote, modifier = Modifier.weight(1f), maxLines = 1)
                     }
                     Spacer(Modifier.width(8.dp))
                     Box(
@@ -701,7 +702,7 @@ fun ChatThreadScreen(contactId: String) {
                             .clip(CircleShape).background(Color.White.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Ic.trash, "Verwerfen", tint = Color.White, modifier = Modifier.size(20.dp))
+                        Icon(Ic.trash, tl("Verwerfen"), tint = Color.White, modifier = Modifier.size(20.dp))
                     }
                     Spacer(Modifier.width(8.dp))
                     Box(
@@ -709,7 +710,7 @@ fun ChatThreadScreen(contactId: String) {
                             .clip(CircleShape).background(G.accent),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Ic.send, "Senden", tint = Color.White, modifier = Modifier.size(22.dp))
+                        Icon(Ic.send, tl("Senden"), tint = Color.White, modifier = Modifier.size(22.dp))
                     }
                 } else {
                     // Foto oder Video anhängen
@@ -717,16 +718,16 @@ fun ChatThreadScreen(contactId: String) {
                         Modifier.size(48.dp).pressable(CircleShape, scaleTo = 0.9f, highlight = 0f) { attach = true }
                             .glass(CircleShape),
                         contentAlignment = Alignment.Center
-                    ) { Icon(Ic.plus, "Foto oder Video senden", tint = Color.White, modifier = Modifier.size(22.dp)) }
+                    ) { Icon(Ic.plus, tl("Foto oder Video senden"), tint = Color.White, modifier = Modifier.size(22.dp)) }
                     Spacer(Modifier.width(8.dp))
                     Box(
                         Modifier.weight(1f).heightIn(min = 48.dp).glass(sq(24)).padding(horizontal = 16.dp, vertical = 13.dp)
                     ) {
-                        if (text.isEmpty()) Text("Nachricht", style = G.body.copy(color = G.faint))
+                        if (text.isEmpty()) Text(tl("Nachricht"), style = G.body.copy(color = G.faint))
                         TresorTextField(
                             value = text, onValueChange = { text = it.take(5000) },
                             textStyle = G.body, maxLines = 6,
-                            actionLabel = "Senden", onAction = { if (text.isNotBlank() && engine.send(contact, text)) text = "" },
+                            actionLabel = tl("Senden"), onAction = { if (text.isNotBlank() && engine.send(contact, text)) text = "" },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -741,57 +742,57 @@ fun ChatThreadScreen(contactId: String) {
                             .clip(CircleShape).background(if (canSend) G.accent else Color.White.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (canSend) Icon(Ic.send, "Senden", tint = Color.White, modifier = Modifier.size(22.dp))
-                        else if (contact.settings.voice) Icon(Ic.mic, "Sprachnachricht aufnehmen", tint = Color.White, modifier = Modifier.size(22.dp))
-                        else Icon(Ic.send, "Senden", tint = Color.White.copy(alpha = 0.4f), modifier = Modifier.size(22.dp))
+                        if (canSend) Icon(Ic.send, tl("Senden"), tint = Color.White, modifier = Modifier.size(22.dp))
+                        else if (contact.settings.voice) Icon(Ic.mic, tl("Sprachnachricht aufnehmen"), tint = Color.White, modifier = Modifier.size(22.dp))
+                        else Icon(Ic.send, tl("Senden"), tint = Color.White.copy(alpha = 0.4f), modifier = Modifier.size(22.dp))
                     }
                 }
             }
         }
 
         Sheet(info, { info = false }) {
-            SheetHeader(Ic.person, contact.name, "Vergleicht die Sicherheitsnummer persönlich. Stimmt sie auf beiden Handys überein, schreibt ihr garantiert miteinander.")
+            SheetHeader(Ic.person, contact.name, tl("Vergleicht die Sicherheitsnummer persönlich. Stimmt sie auf beiden Handys überein, schreibt ihr garantiert miteinander."))
             Text("SICHERHEITSNUMMER", style = G.caption)
             Text(engine.safetyNumber(contact), style = G.body.copy(fontFamily = FontFamily.Monospace, fontSize = 16.sp), modifier = Modifier.padding(vertical = 8.dp))
             if (contact.verified) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
                     Icon(Ic.shield, null, tint = G.mint, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Geprüft", style = G.callout.copy(color = G.mint), modifier = Modifier.weight(1f))
-                    Text("Zurücknehmen", style = G.footnote.copy(color = G.dim), modifier = Modifier.pressable(Pill) { engine.setVerified(contact, false) }.padding(6.dp))
+                    Text(tl("Geprüft"), style = G.callout.copy(color = G.mint), modifier = Modifier.weight(1f))
+                    Text(tl("Zurücknehmen"), style = G.footnote.copy(color = G.dim), modifier = Modifier.pressable(Pill) { engine.setVerified(contact, false) }.padding(6.dp))
                 }
             } else {
                 Text(
-                    "Nicht geprüft. Vergleicht die Nummer persönlich oder am Telefon – nicht über den Chat selbst.",
+                    tl("Nicht geprüft. Vergleicht die Nummer persönlich oder am Telefon – nicht über den Chat selbst."),
                     style = G.footnote.copy(color = Color(0xFFFFC56B)), modifier = Modifier.padding(bottom = 8.dp)
                 )
-                PillButton("Nummer stimmt überein", icon = Ic.check, modifier = Modifier.fillMaxWidth()) { engine.setVerified(contact, true) }
+                PillButton(tl("Nummer stimmt überein"), icon = Ic.check, modifier = Modifier.fillMaxWidth()) { engine.setVerified(contact, true) }
                 Spacer(Modifier.height(10.dp))
             }
-            GlassField(rename, { rename = it }, "Name ändern")
+            GlassField(rename, { rename = it }, tl("Name ändern"))
             Spacer(Modifier.height(10.dp))
-            PillButton("Speichern", primary = true, enabled = rename.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+            PillButton(tl("Speichern"), primary = true, enabled = rename.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
                 engine.renameContact(contact, rename); info = false
             }
             Spacer(Modifier.height(10.dp))
             if (contact.accepted && !contact.removedByPeer) {
-                PillButton("Chat-Einstellungen", icon = Ic.settings, modifier = Modifier.fillMaxWidth()) {
+                PillButton(tl("Chat-Einstellungen"), icon = Ic.settings, modifier = Modifier.fillMaxWidth()) {
                     draft = contact.proposalOut?.settings ?: contact.settings
                     info = false; settingsSheet = true
                 }
                 Spacer(Modifier.height(10.dp))
             }
-            PillButton(if (contact.settings.deleteBoth) "Verlauf für beide löschen" else "Verlauf löschen", modifier = Modifier.fillMaxWidth()) {
+            PillButton(if (contact.settings.deleteBoth) tl("Verlauf für beide löschen") else tl("Verlauf löschen"), modifier = Modifier.fillMaxWidth()) {
                 engine.clearThread(contact); info = false
             }
             Spacer(Modifier.height(10.dp))
-            PillButton("Kontakt entfernen", textColor = G.red, modifier = Modifier.fillMaxWidth()) { info = false; confirmRemove = true }
+            PillButton(tl("Kontakt entfernen"), textColor = G.red, modifier = Modifier.fillMaxWidth()) { info = false; confirmRemove = true }
         }
         ConfirmSheet(
-            visible = confirmRemove, title = "Kontakt entfernen?",
-            text = if (contact.settings.deleteBoth) "Der Kontakt wird entfernt und der Chat bei euch beiden gelöscht. ${contact.name} bekommt einen Hinweis."
-            else "Der Kontakt und der Verlauf werden bei dir gelöscht. ${contact.name} bekommt einen Hinweis, dass du ihn entfernt hast.",
-            confirm = "Entfernen", onDismiss = { confirmRemove = false }
+            visible = confirmRemove, title = tl("Kontakt entfernen?"),
+            text = if (contact.settings.deleteBoth) tl("Der Kontakt wird entfernt und der Chat bei euch beiden gelöscht. %1\$s bekommt einen Hinweis.", contact.name)
+            else tl("Der Kontakt und der Verlauf werden bei dir gelöscht. %1\$s bekommt einen Hinweis, dass du ihn entfernt hast.", contact.name),
+            confirm = tl("Entfernen"), onDismiss = { confirmRemove = false }
         ) {
             confirmRemove = false
             engine.removeContact(contact)
@@ -799,21 +800,21 @@ fun ChatThreadScreen(contactId: String) {
         }
         Sheet(settingsSheet, { settingsSheet = false }) {
             SheetHeader(
-                Ic.settings, "Chat-Einstellungen",
-                "Gelten immer für euch beide. Nach einer Änderung muss ${contact.name} zustimmen – bis dahin ruht der Chat."
+                Ic.settings, tl("Chat-Einstellungen"),
+                tl("Gelten immer für euch beide. Nach einer Änderung muss %1\$s zustimmen – bis dahin ruht der Chat.", contact.name)
             )
             Column(Modifier.fillMaxWidth().glass(sq(20)).padding(horizontal = 14.dp, vertical = 2.dp)) {
-                SettingRow("Löschen für beide", "Entfernen und Verlauf löschen gilt auch beim anderen") {
-                    GlassSwitch(draft.deleteBoth, "Löschen für beide") { draft = draft.copy(deleteBoth = it) }
+                SettingRow(tl("Löschen für beide"), tl("Entfernen und Verlauf löschen gilt auch beim anderen")) {
+                    GlassSwitch(draft.deleteBoth, tl("Löschen für beide")) { draft = draft.copy(deleteBoth = it) }
                 }
-                SettingRow("Anrufe", null, showDivider = true) {
-                    GlassSwitch(draft.calls, "Anrufe") { draft = draft.copy(calls = it) }
+                SettingRow(tl("Anrufe"), null, showDivider = true) {
+                    GlassSwitch(draft.calls, tl("Anrufe")) { draft = draft.copy(calls = it) }
                 }
-                SettingRow("Sprachnachrichten", null, showDivider = true) {
-                    GlassSwitch(draft.voice, "Sprachnachrichten") { draft = draft.copy(voice = it) }
+                SettingRow(tl("Sprachnachrichten"), null, showDivider = true) {
+                    GlassSwitch(draft.voice, tl("Sprachnachrichten")) { draft = draft.copy(voice = it) }
                 }
-                SettingRow("Selbstlöschend", ChatSettings.autoDeleteLabel(draft.autoDeleteSec), showDivider = true) {
-                    PillButton("Ändern", height = 36.dp) {
+                SettingRow(tl("Selbstlöschend"), ChatSettings.autoDeleteLabel(draft.autoDeleteSec), showDivider = true) {
+                    PillButton(tl("Ändern"), height = 36.dp) {
                         val all = ChatSettings.AUTO_DELETE
                         draft = draft.copy(autoDeleteSec = all[(all.indexOf(draft.autoDeleteSec) + 1) % all.size])
                     }
@@ -822,7 +823,7 @@ fun ChatThreadScreen(contactId: String) {
             Spacer(Modifier.height(14.dp))
             val changes = draft.changesFrom(contact.settings)
             PillButton(
-                "Kontakt benachrichtigen", icon = Ic.send, primary = true,
+                tl("Kontakt benachrichtigen"), icon = Ic.send, primary = true,
                 enabled = changes.isNotEmpty() && contact.proposalIn == null,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -830,29 +831,29 @@ fun ChatThreadScreen(contactId: String) {
             }
             if (contact.proposalIn != null) {
                 Spacer(Modifier.height(8.dp))
-                Text("Beantworte zuerst den Vorschlag von ${contact.name}.", style = G.footnote, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                Text(tl("Beantworte zuerst den Vorschlag von %1\$s.", contact.name), style = G.footnote, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             }
         }
         ConfirmSheet(
-            visible = toDelete != null, title = "Nachricht löschen?", text = "Nur auf deinem Handy.",
-            confirm = "Löschen", onDismiss = { toDelete = null }
+            visible = toDelete != null, title = tl("Nachricht löschen?"), text = tl("Nur auf deinem Handy."),
+            confirm = tl("Löschen"), onDismiss = { toDelete = null }
         ) {
             toDelete?.let { ChatMediaCache.clear(); engine.deleteMessage(it) }
             toDelete = null
         }
         Sheet(attach, { attach = false }) {
-            SheetHeader(Ic.photo, "Foto oder Video senden", "Fotos werden verkleinert und ohne Ortsdaten verschickt. Videos bis 20 MB. Alles Ende-zu-Ende verschlüsselt über Tor.")
-            Text("AUS DEM TRESOR", style = G.caption)
+            SheetHeader(Ic.photo, tl("Foto oder Video senden"), tl("Fotos werden verkleinert und ohne Ortsdaten verschickt. Videos bis 20 MB. Alles Ende-zu-Ende verschlüsselt über Tor."))
+            Text(tl("AUS DEM TRESOR"), style = G.caption)
             Spacer(Modifier.height(8.dp))
             VaultMediaGrid(vault) { fid, item -> sendPrepared { app.glass.tresor.chat.MediaPrep.fromVault(vault, fid, item) } }
             Spacer(Modifier.height(14.dp))
-            PillButton("Aus der Galerie des Handys", icon = Ic.photo, modifier = Modifier.fillMaxWidth()) {
+            PillButton(tl("Aus der Galerie des Handys"), icon = Ic.photo, modifier = Modifier.fillMaxWidth()) {
                 App.suppressLock = true
                 try {
                     galleryPick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
                 } catch (e: Exception) {
                     App.suppressLock = false
-                    App.toast("Galerie nicht verfügbar")
+                    App.toast(tl("Galerie nicht verfügbar"))
                 }
             }
         }
@@ -906,7 +907,7 @@ private fun VoiceBubble(m: Msg, engine: ChatEngine, onLong: () -> Unit) {
                     Modifier.size(36.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(if (playing) Ic.pause else Ic.play, if (playing) "Pause" else "Abspielen", tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(if (playing) Ic.pause else Ic.play, if (playing) tl("Pause") else tl("Abspielen"), tint = Color.White, modifier = Modifier.size(18.dp))
                 }
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f).height(4.dp).clip(Pill).background(Color.White.copy(alpha = 0.3f))) {
@@ -931,7 +932,7 @@ private fun VoiceBubble(m: Msg, engine: ChatEngine, onLong: () -> Unit) {
 private fun SysLine(m: Msg) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.Center) {
         Text(
-            m.text + " · " + timeOf(m.ts),
+            app.glass.tresor.ui.I18n.dyn(m.text) + " · " + timeOf(m.ts),
             style = G.footnote.copy(fontSize = 12.sp, color = G.dim), textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 300.dp).glass(sq(14)).padding(horizontal = 12.dp, vertical = 6.dp)
         )
@@ -950,31 +951,31 @@ private fun PauseBanner(engine: ChatEngine, c: Contact) {
         val pout = c.proposalOut
         when {
             c.removedByPeer -> {
-                Text("${c.name} hat dich als Kontakt entfernt", style = G.headline.copy(fontSize = 16.sp), textAlign = TextAlign.Center)
+                Text(tl("%1\$s hat dich als Kontakt entfernt", c.name), style = G.headline.copy(fontSize = 16.sp), textAlign = TextAlign.Center)
                 Spacer(Modifier.height(4.dp))
-                Text("Ihr könnt nicht mehr schreiben. Fügt euch neu hinzu, um wieder zu chatten.", style = G.footnote, textAlign = TextAlign.Center)
+                Text(tl("Ihr könnt nicht mehr schreiben. Fügt euch neu hinzu, um wieder zu chatten."), style = G.footnote, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(12.dp))
-                PillButton("Kontakt bei mir löschen", textColor = G.red, modifier = Modifier.fillMaxWidth()) { engine.removeContact(c); App.nav.pop() }
+                PillButton(tl("Kontakt bei mir löschen"), textColor = G.red, modifier = Modifier.fillMaxWidth()) { engine.removeContact(c); App.nav.pop() }
             }
             pin != null -> {
-                Text("${c.name} möchte die Chat-Einstellungen ändern", style = G.headline.copy(fontSize = 16.sp), textAlign = TextAlign.Center)
+                Text(tl("%1\$s möchte die Chat-Einstellungen ändern", c.name), style = G.headline.copy(fontSize = 16.sp), textAlign = TextAlign.Center)
                 Spacer(Modifier.height(6.dp))
-                pin.settings.changesFrom(c.settings).forEach { Text("• $it", style = G.callout) }
+                pin.settings.changesFrom(c.settings).forEach { Text(tl("• %1\$s", it), style = G.callout) }
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth()) {
-                    PillButton("Ablehnen", modifier = Modifier.weight(1f)) { engine.answer(c, false) }
+                    PillButton(tl("Ablehnen"), modifier = Modifier.weight(1f)) { engine.answer(c, false) }
                     Spacer(Modifier.width(10.dp))
-                    PillButton("Annehmen", primary = true, modifier = Modifier.weight(1f)) { engine.answer(c, true) }
+                    PillButton(tl("Annehmen"), primary = true, modifier = Modifier.weight(1f)) { engine.answer(c, true) }
                 }
             }
             pout != null -> {
-                Text("Warte auf Zustimmung von ${c.name}", style = G.headline.copy(fontSize = 16.sp), textAlign = TextAlign.Center)
+                Text(tl("Warte auf Zustimmung von %1\$s", c.name), style = G.headline.copy(fontSize = 16.sp), textAlign = TextAlign.Center)
                 Spacer(Modifier.height(6.dp))
-                pout.settings.changesFrom(c.settings).forEach { Text("• $it", style = G.callout.copy(color = G.dim)) }
+                pout.settings.changesFrom(c.settings).forEach { Text(tl("• %1\$s", it), style = G.callout.copy(color = G.dim)) }
                 Spacer(Modifier.height(4.dp))
-                Text("Bis dahin ruht der Chat.", style = G.footnote)
+                Text(tl("Bis dahin ruht der Chat."), style = G.footnote)
                 Spacer(Modifier.height(12.dp))
-                PillButton("Vorschlag zurücknehmen", modifier = Modifier.fillMaxWidth()) { engine.withdraw(c) }
+                PillButton(tl("Vorschlag zurücknehmen"), modifier = Modifier.fillMaxWidth()) { engine.withdraw(c) }
             }
         }
     }
@@ -987,7 +988,7 @@ private fun CallLine(m: Msg) {
         Row(Modifier.glass(Pill).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Ic.phone, null, tint = if (m.text.startsWith("Verpasst")) G.red else G.dim, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(6.dp))
-            Text(m.text + " · " + timeOf(m.ts), style = G.footnote.copy(fontSize = 12.sp))
+            Text(app.glass.tresor.ui.I18n.dyn(m.text) + " · " + timeOf(m.ts), style = G.footnote.copy(fontSize = 12.sp))
         }
     }
 }
@@ -1052,7 +1053,7 @@ fun ChatBanner(modifier: Modifier) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 val acc = if (account == ChatEngine.MAIN) "" else " · " + engine.accountName
-                Text((c?.name ?: "Neue Nachricht") + acc, style = G.headline.copy(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text((c?.name ?: tl("Neue Nachricht")) + acc, style = G.headline.copy(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(msg.text, style = G.footnote.copy(color = Color.White.copy(alpha = 0.85f)), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -1079,7 +1080,7 @@ fun ChatAddScreen() {
     val camPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         App.suppressLock = false
         camOk = ok
-        if (!ok) App.toast("Ohne Kamera: Code als Text einfügen")
+        if (!ok) App.toast(tl("Ohne Kamera: Code als Text einfügen"))
     }
     LaunchedEffect(Unit) {
         if (!camOk) { App.suppressLock = true; camPerm.launch(Manifest.permission.CAMERA) }
@@ -1099,8 +1100,8 @@ fun ChatAddScreen() {
         ) {
             TopBar(onBack = { App.nav.pop() }, horizontalPadding = 0.dp)
             Spacer(Modifier.height(10.dp))
-            Text("Kontakt hinzufügen", style = G.largeTitle.copy(fontSize = 30.sp), modifier = Modifier.fillMaxWidth())
-            Text("Scannt eure Codes gegenseitig.", style = G.callout.copy(color = G.dim), modifier = Modifier.fillMaxWidth())
+            Text(tl("Kontakt hinzufügen"), style = G.largeTitle.copy(fontSize = 30.sp), modifier = Modifier.fillMaxWidth())
+            Text(tl("Scannt eure Codes gegenseitig."), style = G.callout.copy(color = G.dim), modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(16.dp))
 
             // Kamera
@@ -1116,7 +1117,7 @@ fun ChatAddScreen() {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Ic.camera, null, tint = G.dim, modifier = Modifier.size(34.dp))
                         Spacer(Modifier.height(10.dp))
-                        PillButton("Kamera erlauben", height = 42.dp) {
+                        PillButton(tl("Kamera erlauben"), height = 42.dp) {
                             App.suppressLock = true; camPerm.launch(Manifest.permission.CAMERA)
                         }
                     }
@@ -1125,7 +1126,7 @@ fun ChatAddScreen() {
             Spacer(Modifier.height(22.dp))
 
             // Eigener Code
-            Text("DEIN CODE", style = G.caption, modifier = Modifier.fillMaxWidth())
+            Text(tl("DEIN CODE"), style = G.caption, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(8.dp))
             Row(
                 Modifier.fillMaxWidth().glass(sq(24)).padding(14.dp),
@@ -1135,20 +1136,20 @@ fun ChatAddScreen() {
                     Modifier.size(132.dp).clip(sq(18)).background(Color.White).padding(8.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (qr != null) Image(qr, "Mein QR-Code", modifier = Modifier.fillMaxSize())
+                    if (qr != null) Image(qr, tl("Mein QR-Code"), modifier = Modifier.fillMaxSize())
                     else CircularProgressIndicator(color = Color(0xFF0B0D12), strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(engine.myName.ifBlank { "Ich" }, style = G.headline, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(engine.myName.ifBlank { tl("Ich") }, style = G.headline, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(4.dp))
-                    Text(if (qr != null) "Lass diesen Code scannen." else "Tor startet …", style = G.footnote)
+                    Text(if (qr != null) tl("Lass diesen Code scannen.") else tl("Tor startet …"), style = G.footnote)
                     if (code != null) {
                         Spacer(Modifier.height(10.dp))
-                        PillButton("Kopieren", icon = Ic.copy, height = 38.dp) {
+                        PillButton(tl("Kopieren"), icon = Ic.copy, height = 38.dp) {
                             val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            cm.setPrimaryClip(ClipData.newPlainText("Tresor-Code", code))
-                            App.toast("Code kopiert")
+                            cm.setPrimaryClip(ClipData.newPlainText(tl("Tresor-Code"), code))
+                            App.toast(tl("Code kopiert"))
                         }
                     }
                 }
@@ -1156,13 +1157,13 @@ fun ChatAddScreen() {
             // Code als Text zum Kopieren und Weitergeben (z. B. über einen anderen Messenger)
             if (code != null) {
                 Spacer(Modifier.height(18.dp))
-                Text("DEIN CODE ALS TEXT", style = G.caption, modifier = Modifier.fillMaxWidth())
+                Text(tl("DEIN CODE ALS TEXT"), style = G.caption, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
                 Column(
                     Modifier.fillMaxWidth().pressable(sq(18)) {
                         val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        cm.setPrimaryClip(ClipData.newPlainText("Tresor-Code", code))
-                        App.toast("Code kopiert")
+                        cm.setPrimaryClip(ClipData.newPlainText(tl("Tresor-Code"), code))
+                        App.toast(tl("Code kopiert"))
                     }.glass(sq(18)).padding(14.dp)
                 ) {
                     Text(code, style = G.footnote.copy(color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 12.sp), maxLines = 4, overflow = TextOverflow.Ellipsis)
@@ -1170,22 +1171,22 @@ fun ChatAddScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Ic.copy, null, tint = G.accentText, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Tippen zum Kopieren", style = G.footnote.copy(color = G.accentText))
+                        Text(tl("Tippen zum Kopieren"), style = G.footnote.copy(color = G.accentText))
                     }
                 }
                 Text(
-                    "Den Text kann der andere unten bei „Code einfügen“ eintragen. Am sichersten ist trotzdem das gegenseitige Scannen.",
+                    tl("Den Text kann der andere unten bei „Code einfügen“ eintragen. Am sichersten ist trotzdem das gegenseitige Scannen."),
                     style = G.footnote.copy(color = G.faint), modifier = Modifier.fillMaxWidth().padding(top = 6.dp, start = 4.dp)
                 )
             }
             Spacer(Modifier.height(18.dp))
 
             // Ohne Kamera
-            Text("ODER CODE EINFÜGEN", style = G.caption, modifier = Modifier.fillMaxWidth())
+            Text(tl("ODER CODE EINFÜGEN"), style = G.caption, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(8.dp))
             GlassField(pasted, { pasted = it }, "TRESOR1:…")
             Spacer(Modifier.height(10.dp))
-            PillButton("Hinzufügen", enabled = pasted.trim().startsWith("TRESOR1:"), modifier = Modifier.fillMaxWidth()) { found(pasted, false) }
+            PillButton(tl("Hinzufügen"), enabled = pasted.trim().startsWith("TRESOR1:"), modifier = Modifier.fillMaxWidth()) { found(pasted, false) }
             Spacer(Modifier.height(40.dp))
         }
     }
@@ -1261,32 +1262,32 @@ fun ChatCodeScreen() {
         ) {
             TopBar(onBack = { App.nav.pop() }, horizontalPadding = 0.dp)
             Spacer(Modifier.height(14.dp))
-            Text("Mein Code", style = G.largeTitle, modifier = Modifier.fillMaxWidth())
-            Text("Lass diesen Code von deinem Kontakt scannen.", style = G.callout.copy(color = G.dim), modifier = Modifier.fillMaxWidth())
+            Text(tl("Mein Code"), style = G.largeTitle, modifier = Modifier.fillMaxWidth())
+            Text(tl("Lass diesen Code von deinem Kontakt scannen."), style = G.callout.copy(color = G.dim), modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(20.dp))
             Box(
                 Modifier.size(280.dp).clip(sq(32)).background(Color.White).padding(18.dp),
                 contentAlignment = Alignment.Center
             ) {
-                if (qr != null) Image(qr, "QR-Code", modifier = Modifier.fillMaxSize())
+                if (qr != null) Image(qr, tl("QR-Code"), modifier = Modifier.fillMaxSize())
                 else Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator(color = Color(0xFF0B0D12), strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
                     Spacer(Modifier.height(10.dp))
-                    Text("Tor startet …", style = G.footnote.copy(color = Color(0xFF0B0D12)))
+                    Text(tl("Tor startet …"), style = G.footnote.copy(color = Color(0xFF0B0D12)))
                 }
             }
             Spacer(Modifier.height(14.dp))
-            Text(engine.myName.ifBlank { "Ich" }, style = G.title3)
+            Text(engine.myName.ifBlank { tl("Ich") }, style = G.title3)
             Spacer(Modifier.height(18.dp))
             if (code != null) {
-                PillButton("Code als Text kopieren", icon = Ic.copy, modifier = Modifier.fillMaxWidth()) {
+                PillButton(tl("Code als Text kopieren"), icon = Ic.copy, modifier = Modifier.fillMaxWidth()) {
                     val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    cm.setPrimaryClip(ClipData.newPlainText("Tresor-Code", code))
-                    App.toast("Code kopiert")
+                    cm.setPrimaryClip(ClipData.newPlainText(tl("Tresor-Code"), code))
+                    App.toast(tl("Code kopiert"))
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "Den Code darf jeder sehen, er enthält nur deine öffentliche Adresse und deinen öffentlichen Schlüssel. Wer ihn hat, kann dir aber eine Kontaktanfrage schicken.",
+                    tl("Den Code darf jeder sehen, er enthält nur deine öffentliche Adresse und deinen öffentlichen Schlüssel. Wer ihn hat, kann dir aber eine Kontaktanfrage schicken."),
                     style = G.footnote.copy(color = G.faint), textAlign = TextAlign.Center
                 )
             }
@@ -1306,41 +1307,41 @@ fun ChatTipsScreen() {
         Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             TopBar(onBack = { App.nav.pop() }, horizontalPadding = 0.dp)
             Spacer(Modifier.height(14.dp))
-            Text("So funktioniert der Chat", style = G.largeTitle.copy(fontSize = 30.sp))
+            Text(tl("So funktioniert der Chat"), style = G.largeTitle.copy(fontSize = 30.sp))
             Spacer(Modifier.height(16.dp))
             Column(Modifier.fillMaxWidth().glass(sq(24)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                TipLine(Ic.globe, "Kein Server", "Dein Handy ist über eine geheime Tor-Adresse direkt erreichbar. Es gibt keinen Server, der etwas speichern oder mitlesen könnte.")
-                TipLine(Ic.clock, "Kommt automatisch an", "Ist der andere offline, wartet die Nachricht verschlüsselt auf deinem Handy (Uhr-Symbol). Kommt er wieder online, gibt sein Handy kurz Bescheid und deins schickt sie sofort nach – ganz ohne Server. Auch beim Wechsel von WLAN zu Mobilfunk wird gleich neu versucht.")
-                TipLine(Ic.lock, "Sicherheitsnummer vergleichen", "Tippt im Gespräch auf den Namen und vergleicht die Nummer. Stimmt sie überein, schreibt ihr garantiert miteinander.")
-                TipLine(Ic.shield, "Jeder Tresor hat seinen eigenen Chat", "Kontakte und Nachrichten eines Tresors sind in den anderen Tresoren unsichtbar.")
-                TipLine(Ic.mic, "Sprachnachrichten", "Mikrofon-Taste tippen, sprechen, senden. Bis zu 5 Minuten. Die Aufnahme liegt danach nur verschlüsselt im Tresor.")
-                TipLine(Ic.phone, "Anrufe über Tor", "Ohne Server und ohne Telefonnummer. Über Tor kommt die Sprache etwas verzögert an, ungefähr eine Sekunde. Ein Anruf klingelt auch bei gesperrtem Tresor, annehmen kannst du ihn nach dem Entsperren. Verlässt du die App, endet das Gespräch.")
+                TipLine(Ic.globe, tl("Kein Server"), tl("Dein Handy ist über eine geheime Tor-Adresse direkt erreichbar. Es gibt keinen Server, der etwas speichern oder mitlesen könnte."))
+                TipLine(Ic.clock, tl("Kommt automatisch an"), tl("Ist der andere offline, wartet die Nachricht verschlüsselt auf deinem Handy (Uhr-Symbol). Kommt er wieder online, gibt sein Handy kurz Bescheid und deins schickt sie sofort nach – ganz ohne Server. Auch beim Wechsel von WLAN zu Mobilfunk wird gleich neu versucht."))
+                TipLine(Ic.lock, tl("Sicherheitsnummer vergleichen"), tl("Tippt im Gespräch auf den Namen und vergleicht die Nummer. Stimmt sie überein, schreibt ihr garantiert miteinander."))
+                TipLine(Ic.shield, tl("Jeder Tresor hat seinen eigenen Chat"), tl("Kontakte und Nachrichten eines Tresors sind in den anderen Tresoren unsichtbar."))
+                TipLine(Ic.mic, tl("Sprachnachrichten"), tl("Mikrofon-Taste tippen, sprechen, senden. Bis zu 5 Minuten. Die Aufnahme liegt danach nur verschlüsselt im Tresor."))
+                TipLine(Ic.phone, tl("Anrufe über Tor"), tl("Ohne Server und ohne Telefonnummer. Über Tor kommt die Sprache etwas verzögert an, ungefähr eine Sekunde. Ein Anruf klingelt auch bei gesperrtem Tresor, annehmen kannst du ihn nach dem Entsperren. Verlässt du die App, endet das Gespräch."))
             }
             SectionLabel("iPhone")
             Column(Modifier.fillMaxWidth().glass(sq(24)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Auf dem iPhone beendet Apple Apps im Hintergrund nach kurzer Zeit. Ohne Server ist ein iPhone deshalb nur erreichbar, solange die App geöffnet ist.", style = G.callout)
-                Text("Tipp: Verabredet euch zum Schreiben oder öffnet die App regelmäßig. Wartende Nachrichten werden dann sofort zugestellt.", style = G.footnote)
+                Text(tl("Auf dem iPhone beendet Apple Apps im Hintergrund nach kurzer Zeit. Ohne Server ist ein iPhone deshalb nur erreichbar, solange die App geöffnet ist."), style = G.callout)
+                Text(tl("Tipp: Verabredet euch zum Schreiben oder öffnet die App regelmäßig. Wartende Nachrichten werden dann sofort zugestellt."), style = G.footnote)
             }
-            SectionLabel("Damit es zuverlässig läuft")
+            SectionLabel(tl("Damit es zuverlässig läuft"))
             Column(Modifier.fillMaxWidth().glass(sq(24)).padding(horizontal = 16.dp, vertical = 4.dp)) {
-                SettingRow("Im Hintergrund erreichbar", "Tor läuft weiter, auch wenn der Tresor gesperrt ist") {
-                    GlassSwitch(bg, "Hintergrund") {
+                SettingRow(tl("Im Hintergrund erreichbar"), tl("Tor läuft weiter, auch wenn der Tresor gesperrt ist")) {
+                    GlassSwitch(bg, tl("Hintergrund")) {
                         bg = it; App.prefs.edit().putBoolean("chatBackground", it).apply()
                         if (it) ChatService.start(ctx) else ChatService.stop(ctx)
                     }
                 }
-                SettingRow("Benachrichtigung", "Nur „Neue Nachricht“ – nie Inhalt oder Absender", showDivider = true) {
-                    GlassSwitch(notify, "Benachrichtigung") { notify = it; App.prefs.edit().putBoolean("chatNotify", it).apply() }
+                SettingRow(tl("Benachrichtigung"), tl("Nur „Neue Nachricht“ – nie Inhalt oder Absender"), showDivider = true) {
+                    GlassSwitch(notify, tl("Benachrichtigung")) { notify = it; App.prefs.edit().putBoolean("chatNotify", it).apply() }
                 }
-                SettingRow("Akku-Optimierung", "Für die App ausschalten, sonst stoppt Android den Chat", showDivider = true) {
-                    PillButton("Öffnen", height = 38.dp) {
+                SettingRow("Akku-Optimierung", tl("Für die App ausschalten, sonst stoppt Android den Chat"), showDivider = true) {
+                    PillButton(tl("Öffnen"), height = 38.dp) {
                         App.suppressLock = true
                         try { ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (_: Exception) { App.suppressLock = false }
                     }
                 }
             }
             Text(
-                "Solange der Chat im Hintergrund läuft, zeigt Android die Mitteilung „Synchronisierung aktiv“. Du kannst sie in den Android-Einstellungen ausblenden.",
+                tl("Solange der Chat im Hintergrund läuft, zeigt Android die Mitteilung „Synchronisierung aktiv“. Du kannst sie in den Android-Einstellungen ausblenden."),
                 style = G.footnote.copy(color = G.faint), modifier = Modifier.padding(4.dp)
             )
             Spacer(Modifier.height(40.dp))

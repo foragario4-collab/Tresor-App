@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_tresor">保险箱</string>
+    <string name="label_rechner">计算器</string>
+    <string name="label_kalender">日历</string>
+    <string name="label_checkliste">清单</string>
+    <string name="label_news">新闻</string>
+    <string name="label_musik">音乐</string>
+    <string name="label_notizen">笔记</string>
+    <string name="label_wetter">天气</string>
+    <string name="label_browser">浏览器</string>
+    <string name="widget_weather">当前天气</string>
+</resources>

@@ -1,5 +1,6 @@
 package app.glass.tresor.chat
 
+import app.glass.tresor.ui.tl
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -156,7 +157,7 @@ class ChatService : Service() {
         channels()
         val n = NotificationCompat.Builder(this, CH_SERVICE)
             .setSmallIcon(R.drawable.ic_stat_sync)
-            .setContentTitle("Synchronisierung aktiv")
+            .setContentTitle(tl("Synchronisierung aktiv"))
             .setOngoing(true)
             .setSilent(true)
             .setPriority(NotificationCompat.PRIORITY_MIN)
@@ -219,8 +220,8 @@ class ChatService : Service() {
 
     private fun channels() {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CH_SERVICE, "Synchronisierung", NotificationManager.IMPORTANCE_MIN))
-        nm.createNotificationChannel(NotificationChannel(CH_MSG, "Neue Nachrichten", NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel(CH_SERVICE, tl("Synchronisierung"), NotificationManager.IMPORTANCE_MIN))
+        nm.createNotificationChannel(NotificationChannel(CH_MSG, tl("Neue Nachrichten"), NotificationManager.IMPORTANCE_DEFAULT))
     }
 
     // ───────────────────────── Tor ─────────────────────────
@@ -347,7 +348,7 @@ class ChatService : Service() {
             }
             val n: Notification = NotificationCompat.Builder(this, CH_MSG)
                 .setSmallIcon(R.drawable.ic_stat_sync)
-                .setContentTitle("Neue Nachricht")
+                .setContentTitle(tl("Neue Nachricht"))
                 .setAutoCancel(true)
                 .setVisibility(NotificationCompat.VISIBILITY_SECRET)
                 .apply { if (pi != null) setContentIntent(pi) }

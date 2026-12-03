@@ -399,13 +399,13 @@ fun TresorKeyboardHost() {
                 Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Ic.lock, null, tint = Color.White.copy(alpha = 0.45f), modifier = Modifier.size(10.dp))
                     Spacer(Modifier.width(5.dp))
-                    Text("Tresor-Tastatur · lernt nichts, sendet nichts", style = TextStyle(fontSize = 10.5.sp, fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = 0.45f)), maxLines = 1)
+                    Text(tl("Tresor-Tastatur · lernt nichts, sendet nichts"), style = TextStyle(fontSize = 10.5.sp, fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = 0.45f)), maxLines = 1)
                 }
                 Box(
                     Modifier.align(Alignment.CenterEnd).padding(end = 6.dp).size(28.dp)
                         .pressable(CircleShape, scaleTo = 0.88f, haptic = Haptic.TICK) { close() },
                     contentAlignment = Alignment.Center
-                ) { Icon(Ic.chevronDown, "Tastatur schließen", tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(18.dp)) }
+                ) { Icon(Ic.chevronDown, tl("Tastatur schließen"), tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(18.dp)) }
             }
             if (t.kind == TresorKb.Kind.NUMBER) NumberPad(t, close) else LetterPad(t, close)
         }
@@ -435,7 +435,7 @@ private fun LetterPad(t: TresorKb.Target, close: () -> Unit) {
             else -> close()
         }
     }
-    val actionText = t.actionLabel ?: if (t.singleLine || t.onAction != null) "Fertig" else "Eingabe"
+    val actionText = t.actionLabel ?: if (t.singleLine || t.onAction != null) tl("Fertig") else tl("Eingabe")
     val actionBlue = t.onAction != null || t.singleLine
     val maxCols = layout.rows.maxOf { it.length }
 
@@ -469,7 +469,7 @@ private fun LetterPad(t: TresorKb.Target, close: () -> Unit) {
                     }
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(if (shift > 0) Ic.shiftOn else Ic.shift, "Großbuchstaben", tint = if (shift > 0) Color(0xFF1C1C24) else Color.White, modifier = Modifier.size(21.dp))
+                        Icon(if (shift > 0) Ic.shiftOn else Ic.shift, tl("Großbuchstaben"), tint = if (shift > 0) Color(0xFF1C1C24) else Color.White, modifier = Modifier.size(21.dp))
                         if (shift == 2) Box(Modifier.padding(top = 1.dp).size(width = 12.dp, height = 2.dp).background(Color(0xFF1C1C24)))
                     }
                 }
@@ -517,7 +517,7 @@ private fun LetterPad(t: TresorKb.Target, close: () -> Unit) {
         }
         if (extras.isEmpty()) {
             PressKey(Modifier.weight(1.25f), kind = if (mode == 3) 4 else 1, onTap = { mode = if (mode == 3) 0 else 3 }) {
-                Icon(Ic.emoji, "Emoji", tint = if (mode == 3) Color(0xFF1C1C24) else Color.White, modifier = Modifier.size(22.dp))
+                Icon(Ic.emoji, tl("Emoji"), tint = if (mode == 3) Color(0xFF1C1C24) else Color.White, modifier = Modifier.size(22.dp))
             }
         } else extras.forEach { e -> CharKey(e[0], false, Modifier.weight(1f), ::type) }
         PressKey(
@@ -804,7 +804,7 @@ private fun DeleteKey(modifier: Modifier, height: Dp = KEY_H, onDelete: () -> Un
                 }
             },
         contentAlignment = Alignment.Center
-    ) { Icon(Ic.backspace, "Löschen", tint = Color.White, modifier = Modifier.size(22.dp)) }
+    ) { Icon(Ic.backspace, tl("Löschen"), tint = Color.White, modifier = Modifier.size(22.dp)) }
 }
 
 @Composable

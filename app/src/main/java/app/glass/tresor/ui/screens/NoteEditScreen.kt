@@ -1,5 +1,6 @@
 package app.glass.tresor.ui.screens
 
+import app.glass.tresor.ui.tl
 import app.glass.tresor.ui.TresorTextField
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,7 +62,7 @@ fun NoteEditScreen(fid: String, iid: String?) {
     fun save() {
         if (!dirty || !vault.isFolderUnlocked(fid)) return
         if (id == null && title.isBlank() && body.isBlank()) return
-        val t = title.ifBlank { body.lineSequence().firstOrNull { it.isNotBlank() }?.take(40) ?: "Notiz" }
+        val t = title.ifBlank { body.lineSequence().firstOrNull { it.isNotBlank() }?.take(40) ?: tl("Notiz") }
         val b = body
         val cur = id
         dirty = false
@@ -88,18 +89,18 @@ fun NoteEditScreen(fid: String, iid: String?) {
     GlassBackground {
         Column(Modifier.fillMaxSize().imePadding()) {
             TopBar(onBack = { App.nav.pop() }) {
-                if (id != null) GlassIconButton(Ic.trash, "Löschen", tint = G.red) { confirmDelete = true }
+                if (id != null) GlassIconButton(Ic.trash, tl("Löschen"), tint = G.red) { confirmDelete = true }
             }
             if (loaded) {
                 Column(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 16.dp)
                 ) {
                     vault.item(fid, id ?: "")?.let {
-                        Text("Bearbeitet am ${dateFmt.format(Date(it.modified))}", style = G.footnote)
+                        Text(tl("Bearbeitet am %1\$s", dateFmt.format(Date(it.modified))), style = G.footnote)
                         Spacer(Modifier.height(6.dp))
                     }
                     Box {
-                        if (title.isEmpty()) Text("Titel", style = G.largeTitle.copy(fontSize = 28.sp, color = G.faint))
+                        if (title.isEmpty()) Text(tl("Titel"), style = G.largeTitle.copy(fontSize = 28.sp, color = G.faint))
                         TresorTextField(
                             value = title, onValueChange = { title = it; dirty = true },
                             textStyle = G.largeTitle.copy(fontSize = 28.sp),
@@ -108,7 +109,7 @@ fun NoteEditScreen(fid: String, iid: String?) {
                     }
                     Spacer(Modifier.height(12.dp))
                     Box {
-                        if (body.isEmpty()) Text("Schreib etwas …", style = G.body.copy(color = G.faint))
+                        if (body.isEmpty()) Text(tl("Schreib etwas …"), style = G.body.copy(color = G.faint))
                         TresorTextField(
                             value = body, onValueChange = { body = it; dirty = true },
                             textStyle = G.body.copy(lineHeight = 25.sp),
@@ -119,8 +120,8 @@ fun NoteEditScreen(fid: String, iid: String?) {
             }
         }
         ConfirmSheet(
-            visible = confirmDelete, title = "Notiz löschen?", text = "Wird endgültig entfernt.",
-            confirm = "Löschen", onDismiss = { confirmDelete = false }
+            visible = confirmDelete, title = tl("Notiz löschen?"), text = tl("Wird endgültig entfernt."),
+            confirm = tl("Löschen"), onDismiss = { confirmDelete = false }
         ) {
             confirmDelete = false
             val target = id ?: return@ConfirmSheet

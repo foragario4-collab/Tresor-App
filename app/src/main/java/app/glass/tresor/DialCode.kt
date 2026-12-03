@@ -1,5 +1,6 @@
 package app.glass.tresor
 
+import app.glass.tresor.ui.tl
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -43,11 +44,11 @@ object DialCode {
     /** Fehlermeldung oder null, wenn der Code frei und gültig ist. */
     fun check(ctx: Context, code: String): String? {
         val c = code.trim()
-        if (c.length !in 4..12 || !c.all { it.isDigit() }) return "Bitte 4 bis 12 Ziffern."
-        if (c.toSet().size == 1) return "Zu einfach – nicht nur dieselbe Ziffer."
-        if ("0123456789012".contains(c) || "9876543210987".contains(c)) return "Zu einfach – keine Zahlenreihe."
-        if (c in SYSTEM) return "Dieser Code ist schon vom System belegt (öffnet ein Service-Menü)."
-        if (c == current(ctx)) return "Das ist schon dein aktueller Code."
+        if (c.length !in 4..12 || !c.all { it.isDigit() }) return tl("Bitte 4 bis 12 Ziffern.")
+        if (c.toSet().size == 1) return tl("Zu einfach – nicht nur dieselbe Ziffer.")
+        if ("0123456789012".contains(c) || "9876543210987".contains(c)) return tl("Zu einfach – keine Zahlenreihe.")
+        if (c in SYSTEM) return tl("Dieser Code ist schon vom System belegt (öffnet ein Service-Menü).")
+        if (c == current(ctx)) return tl("Das ist schon dein aktueller Code.")
         // Andere installierte Apps, die genau diesen Code verwenden
         val other = try {
             ctx.packageManager.queryBroadcastReceivers(Intent(ACTION, Uri.parse("android_secret_code://$c")), 0)
@@ -56,8 +57,8 @@ object DialCode {
             emptyList()
         }
         if (other.isNotEmpty()) {
-            val name = try { other.first().loadLabel(ctx.packageManager).toString() } catch (e: Exception) { "eine andere App" }
-            return "Dieser Code ist schon belegt (von „$name“)."
+            val name = try { other.first().loadLabel(ctx.packageManager).toString() } catch (e: Exception) { tl("eine andere App") }
+            return tl("Dieser Code ist schon belegt (von „%1\$s“).", name)
         }
         return null
     }

@@ -1,5 +1,6 @@
 package app.glass.tresor.disguise
 
+import app.glass.tresor.ui.tl
 import android.content.Intent
 import android.net.Uri
 import android.util.Xml
@@ -72,10 +73,10 @@ private val newsBlobs = listOf(
 private data class Feed(val name: String, val url: String)
 private data class Article(val title: String, val link: String, val text: String, val date: Date?, val source: String, val image: String? = null)
 
-private val feeds = listOf(
+private val feeds get() = listOf(
     Feed("ORF", "https://rss.orf.at/news.xml"),
-    Feed("Der Standard", "https://www.derstandard.at/rss"),
-    Feed("Tagesschau", "https://www.tagesschau.de/index~rss2.xml"),
+    Feed(tl("Der Standard"), "https://www.derstandard.at/rss"),
+    Feed(tl("Tagesschau"), "https://www.tagesschau.de/index~rss2.xml"),
 )
 
 /**
@@ -153,10 +154,10 @@ private fun ago(d: Date?): String {
     d ?: return ""
     val min = (System.currentTimeMillis() - d.time) / 60_000
     return when {
-        min < 1 -> "gerade eben"
-        min < 60 -> "vor $min Min."
-        min < 60 * 24 -> "vor ${min / 60} Std."
-        else -> SimpleDateFormat("d. MMM", Locale.GERMANY).format(d)
+        min < 1 -> tl("gerade eben")
+        min < 60 -> tl("vor %1\$s Min.", min)
+        min < 60 * 24 -> tl("vor %1\$s Std.", min / 60)
+        else -> SimpleDateFormat(tl("d. MMM"), app.glass.tresor.ui.I18n.locale).format(d)
     }
 }
 
@@ -186,11 +187,11 @@ fun NewsApp() {
         ) {
             item {
                 TopBar(onBack = null, horizontalPadding = 0.dp) {
-                    GlassIconButton(Ic.refresh, "Aktualisieren") { reload++ }
+                    GlassIconButton(Ic.refresh, tl("Aktualisieren")) { reload++ }
                 }
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    "News", style = G.largeTitle,
+                    tl("News"), style = G.largeTitle,
                     modifier = Modifier.combinedClickable(
                         interactionSource = remember { MutableInteractionSource() }, indication = null,
                         onClick = {},
@@ -199,7 +200,7 @@ fun NewsApp() {
                         }
                     )
                 )
-                Text(SimpleDateFormat("EEEE, d. MMMM", Locale.GERMANY).format(Date()), style = G.footnote)
+                Text(SimpleDateFormat(tl("EEEE, d. MMMM"), app.glass.tresor.ui.I18n.locale).format(Date()), style = G.footnote)
                 Spacer(Modifier.height(12.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(feeds.size) { i ->
@@ -222,11 +223,11 @@ fun NewsApp() {
             when {
                 error -> item {
                     Column(Modifier.fillMaxWidth().glass(sq(24)).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Keine Verbindung", style = G.headline)
+                        Text(tl("Keine Verbindung"), style = G.headline)
                         Spacer(Modifier.height(4.dp))
-                        Text("Nachrichten konnten nicht geladen werden.", style = G.footnote)
+                        Text(tl("Nachrichten konnten nicht geladen werden."), style = G.footnote)
                         Spacer(Modifier.height(14.dp))
-                        PillButton("Erneut versuchen", height = 44.dp) { reload++ }
+                        PillButton(tl("Erneut versuchen"), height = 44.dp) { reload++ }
                     }
                 }
                 list == null -> item {
@@ -241,7 +242,7 @@ fun NewsApp() {
                         val img = a.image
                         if (img != null) NetImage(img, Modifier.fillMaxWidth().height(180.dp).clip(sq(22)))
                         Column(Modifier.padding(16.dp)) {
-                        Text("${a.source} · ${ago(a.date)}".trimEnd(' ', '·'), style = G.caption)
+                        Text(tl("%1\$s · %2\$s", a.source, ago(a.date)).trimEnd(' ', '·'), style = G.caption)
                         Spacer(Modifier.height(4.dp))
                         Text(a.title, style = G.headline.copy(fontSize = 17.sp, lineHeight = 22.sp), maxLines = 3, overflow = TextOverflow.Ellipsis)
                         if (a.text.isNotBlank()) {
@@ -257,14 +258,14 @@ fun NewsApp() {
         Sheet(open != null, { open = null }) {
             val a = open ?: return@Sheet
             a.image?.let { NetImage(it, Modifier.fillMaxWidth().height(200.dp).clip(sq(18))); Spacer(Modifier.height(12.dp)) }
-            Text("${a.source} · ${ago(a.date)}".trimEnd(' ', '·'), style = G.caption)
+            Text(tl("%1\$s · %2\$s", a.source, ago(a.date)).trimEnd(' ', '·'), style = G.caption)
             Spacer(Modifier.height(6.dp))
             Text(a.title, style = G.title3)
             Spacer(Modifier.height(10.dp))
             if (a.text.isNotBlank()) Text(a.text, style = G.callout.copy(color = Color.White.copy(alpha = 0.85f), lineHeight = 21.sp))
             Spacer(Modifier.height(18.dp))
             if (a.link.isNotBlank()) {
-                PillButton("Ganzen Artikel lesen", primary = true, modifier = Modifier.fillMaxWidth()) {
+                PillButton(tl("Ganzen Artikel lesen"), primary = true, modifier = Modifier.fillMaxWidth()) {
                     try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(a.link))) } catch (_: Exception) {}
                 }
             }

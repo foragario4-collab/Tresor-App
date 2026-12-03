@@ -1,5 +1,6 @@
 package app.glass.tresor.ui.screens
 
+import app.glass.tresor.ui.tl
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -86,7 +87,7 @@ fun PlayerScreen() {
                 Spacer(Modifier.weight(1f))
                 Icon(Ic.music, null, tint = G.dim, modifier = Modifier.size(48.dp))
                 Spacer(Modifier.height(10.dp))
-                Text("Nichts wird abgespielt", style = G.headline)
+                Text(tl("Nichts wird abgespielt"), style = G.headline)
                 Spacer(Modifier.weight(1f))
                 return@Column
             }
@@ -101,8 +102,8 @@ fun PlayerScreen() {
                 else Icon(Ic.music, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(84.dp))
             }
             Spacer(Modifier.height(30.dp))
-            Text(item.name.ifBlank { "Ohne Titel" }, style = G.title2.copy(fontSize = 22.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
-            Text(item.artist.ifBlank { "Unbekannter Interpret" }, style = G.callout.copy(color = G.dim, fontSize = 17.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+            Text(item.name.ifBlank { tl("Ohne Titel") }, style = G.title2.copy(fontSize = 22.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+            Text(item.artist.ifBlank { tl("Unbekannter Interpret") }, style = G.callout.copy(color = G.dim, fontSize = 17.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(22.dp))
 
             // Fortschritt
@@ -120,24 +121,24 @@ fun PlayerScreen() {
 
             // Steuerung
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                SmallControl(Ic.shuffle, "Zufällig", active = MusicPlayer.shuffle) { MusicPlayer.toggleShuffle() }
-                BigControl(Ic.prev, "Zurück", 34.dp) { MusicPlayer.previous() }
+                SmallControl(Ic.shuffle, tl("Zufällig"), active = MusicPlayer.shuffle) { MusicPlayer.toggleShuffle() }
+                BigControl(Ic.prev, tl("Zurück"), 34.dp) { MusicPlayer.previous() }
                 Box(
                     Modifier.size(78.dp)
                         .pressable(CircleShape, scaleTo = 0.9f, highlight = 0.1f, haptic = Haptic.CONFIRM) { MusicPlayer.toggle() }
                         .clip(CircleShape).background(Color.White),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(if (MusicPlayer.playing) Ic.pause else Ic.play, if (MusicPlayer.playing) "Pause" else "Abspielen", tint = Color(0xFF0B0D12), modifier = Modifier.size(34.dp))
+                    Icon(if (MusicPlayer.playing) Ic.pause else Ic.play, if (MusicPlayer.playing) tl("Pause") else tl("Abspielen"), tint = Color(0xFF0B0D12), modifier = Modifier.size(34.dp))
                 }
-                BigControl(Ic.next, "Weiter", 34.dp) { MusicPlayer.next() }
-                SmallControl(Ic.repeat, when (MusicPlayer.repeat) { RepeatMode.OFF -> "Wiederholen aus"; RepeatMode.ALL -> "Alle wiederholen"; RepeatMode.ONE -> "Lied wiederholen" }, active = MusicPlayer.repeat != RepeatMode.OFF, badge = if (MusicPlayer.repeat == RepeatMode.ONE) "1" else null) {
+                BigControl(Ic.next, tl("Weiter"), 34.dp) { MusicPlayer.next() }
+                SmallControl(Ic.repeat, when (MusicPlayer.repeat) { RepeatMode.OFF -> tl("Wiederholen aus"); RepeatMode.ALL -> tl("Alle wiederholen"); RepeatMode.ONE -> tl("Lied wiederholen") }, active = MusicPlayer.repeat != RepeatMode.OFF, badge = if (MusicPlayer.repeat == RepeatMode.ONE) "1" else null) {
                     MusicPlayer.cycleRepeat()
                 }
             }
             Spacer(Modifier.weight(1f))
             Text(
-                if (App.prefs.getBoolean("musicBackground", false)) "Läuft beim Verlassen weiter (Einstellungen)" else "Stoppt beim Verlassen der App · änderbar in den Einstellungen",
+                if (App.prefs.getBoolean("musicBackground", false)) tl("Läuft beim Verlassen weiter (Einstellungen)") else tl("Stoppt beim Verlassen der App · änderbar in den Einstellungen"),
                 style = G.footnote.copy(color = G.faint), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(16.dp))
@@ -191,14 +192,14 @@ fun MiniPlayer(modifier: Modifier) {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(c.second.name.ifBlank { "Ohne Titel" }, style = G.headline.copy(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(c.second.artist.ifBlank { "Unbekannter Interpret" }, style = G.footnote, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(c.second.name.ifBlank { tl("Ohne Titel") }, style = G.headline.copy(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(c.second.artist.ifBlank { tl("Unbekannter Interpret") }, style = G.footnote, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Box(Modifier.size(44.dp).pressable(CircleShape, scaleTo = 0.85f) { MusicPlayer.toggle() }, contentAlignment = Alignment.Center) {
                 Icon(if (MusicPlayer.playing) Ic.pause else Ic.play, "Abspielen/Pause", tint = Color.White, modifier = Modifier.size(22.dp))
             }
             Box(Modifier.size(44.dp).pressable(CircleShape, scaleTo = 0.85f) { MusicPlayer.next() }, contentAlignment = Alignment.Center) {
-                Icon(Ic.next, "Weiter", tint = Color.White, modifier = Modifier.size(22.dp))
+                Icon(Ic.next, tl("Weiter"), tint = Color.White, modifier = Modifier.size(22.dp))
             }
         }
     }

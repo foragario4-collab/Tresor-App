@@ -1,5 +1,6 @@
 package app.glass.tresor.ui.screens
 
+import app.glass.tresor.ui.tl
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -98,7 +99,7 @@ private fun OrgPage(content: @Composable BoxScope.() -> Unit) {
 @Composable
 private fun OrgHeader(trailing: (@Composable () -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        GlassIconButton(Ic.back, "Zurück") { App.nav.pop() }
+        GlassIconButton(Ic.back, tl("Zurück")) { App.nav.pop() }
         Spacer(Modifier.weight(1f))
         trailing?.invoke()
     }
@@ -131,7 +132,7 @@ private fun copySecret(ctx: Context, label: String, text: String) {
     val clip = ClipData.newPlainText(label, text)
     clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
     cm.setPrimaryClip(clip)
-    App.toast("$label kopiert – wird in 45 Sekunden gelöscht")
+    App.toast(tl("%1\$s kopiert – wird in 45 Sekunden gelöscht", label))
     Handler(Looper.getMainLooper()).postDelayed({
         try {
             val cur = try { cm.primaryClip } catch (e: Exception) { null }
@@ -169,16 +170,16 @@ fun PasswordsScreen() {
 
     OrgPage {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            OrgHeader { GlassIconButton(Ic.plus, "Neues Passwort") { App.nav.push(Screen.PasswordEntry(null)) } }
+            OrgHeader { GlassIconButton(Ic.plus, tl("Neues Passwort")) { App.nav.push(Screen.PasswordEntry(null)) } }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
-                Text("Passwörter", style = G.largeTitle)
+                Text(tl("Passwörter"), style = G.largeTitle)
                 Spacer(Modifier.height(12.dp))
                 SearchPill(query) { query = it }
                 Spacer(Modifier.height(14.dp))
                 if (list.isEmpty()) {
-                    OrgEmpty("Noch keine Passwörter", "Oben auf + tippen. Alles liegt verschlüsselt nur in diesem Tresor – keine Cloud, kein Konto. Auf Wunsch erzeugt die App ein starkes Passwort für dich.")
+                    OrgEmpty(tl("Noch keine Passwörter"), tl("Oben auf + tippen. Alles liegt verschlüsselt nur in diesem Tresor – keine Cloud, kein Konto. Auf Wunsch erzeugt die App ein starkes Passwort für dich."))
                 } else if (shown.isEmpty()) {
-                    Text("Keine Treffer", style = G.callout.copy(color = G.dim), modifier = Modifier.padding(top = 8.dp, start = 6.dp))
+                    Text(tl("Keine Treffer"), style = G.callout.copy(color = G.dim), modifier = Modifier.padding(top = 8.dp, start = 6.dp))
                 } else {
                     val groups = shown.groupBy { it.title.trim().take(1).uppercase().let { l -> if (l.isNotEmpty() && l[0].isLetter()) l else "#" } }
                     groups.forEach { (letter, items) ->
@@ -216,7 +217,7 @@ private fun SearchPill(query: String, onChange: (String) -> Unit) {
         Icon(Ic.search, null, tint = G.dim, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f)) {
-            if (query.isEmpty()) Text("Suchen", style = G.body.copy(fontSize = 16.sp, color = G.faint))
+            if (query.isEmpty()) Text(tl("Suchen"), style = G.body.copy(fontSize = 16.sp, color = G.faint))
             app.glass.tresor.ui.TresorTextField(
                 value = query, onValueChange = { onChange(it.take(40)) }, singleLine = true,
                 textStyle = G.body.copy(fontSize = 16.sp), modifier = Modifier.fillMaxWidth()
@@ -224,15 +225,15 @@ private fun SearchPill(query: String, onChange: (String) -> Unit) {
         }
         if (query.isNotEmpty()) {
             Box(Modifier.size(28.dp).pressable(CircleShape, haptic = Haptic.NONE) { onChange("") }, contentAlignment = Alignment.Center) {
-                Icon(Ic.close, "Leeren", tint = G.dim, modifier = Modifier.size(14.dp))
+                Icon(Ic.close, tl("Leeren"), tint = G.dim, modifier = Modifier.size(14.dp))
             }
         }
     }
 }
 
-private val STRENGTH = listOf(
-    "Sehr schwach" to Color(0xFFFF6B70), "Schwach" to Color(0xFFFF9F5A), "Mittel" to Color(0xFFFFD34D),
-    "Stark" to Color(0xFF7DDC8A), "Sehr stark" to Color(0xFF3FD69B)
+private val STRENGTH get() = listOf(
+    tl("Sehr schwach") to Color(0xFFFF6B70), tl("Schwach") to Color(0xFFFF9F5A), tl("Mittel") to Color(0xFFFFD34D),
+    tl("Stark") to Color(0xFF7DDC8A), tl("Sehr stark") to Color(0xFF3FD69B)
 )
 
 @Composable
@@ -264,28 +265,28 @@ fun PasswordEntryScreen(id: String?) {
 
     fun save() {
         val t = title.trim().ifEmpty { pwHost(url) }
-        if (t.isEmpty()) { App.toast("Bitte einen Titel oder eine Website eingeben"); return }
+        if (t.isEmpty()) { App.toast(tl("Bitte einen Titel oder eine Website eingeben")); return }
         val e = PwEntry(entry?.id ?: Organizer.newId(), t.take(60), user.trim().take(120), pass.take(200), url.trim().take(300), note.trim().take(2000))
         try {
             Organizer.putPassword(vault, e)
         } catch (x: Exception) {
-            App.toast("Speichern fehlgeschlagen"); return
+            App.toast(tl("Speichern fehlgeschlagen")); return
         }
         entry = e
         title = e.title
         editing = false
-        App.toast("Gesichert")
+        App.toast(tl("Gesichert"))
     }
 
     OrgPage {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (editing && entry != null) TextAction("Abbrechen") {
+                if (editing && entry != null) TextAction(tl("Abbrechen")) {
                     entry?.let { e -> title = e.title; user = e.user; pass = e.pass; url = e.url; note = e.note }
                     editing = false
-                } else GlassIconButton(Ic.back, "Zurück") { App.nav.pop() }
+                } else GlassIconButton(Ic.back, tl("Zurück")) { App.nav.pop() }
                 Spacer(Modifier.weight(1f))
-                if (editing) TextAction("Sichern", bold = true) { save() } else TextAction("Bearbeiten") { editing = true }
+                if (editing) TextAction(tl("Sichern"), bold = true) { save() } else TextAction(tl("Bearbeiten")) { editing = true }
             }
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
@@ -299,59 +300,59 @@ fun PasswordEntryScreen(id: String?) {
                     if (e.url.isNotEmpty()) Text(pwHost(e.url), style = G.callout.copy(color = G.dim), maxLines = 1)
                     Spacer(Modifier.height(18.dp))
                     Column(Modifier.fillMaxWidth().glass(sq(22)).padding(horizontal = 16.dp, vertical = 4.dp)) {
-                        SecretRow("Benutzername", e.user.ifEmpty { "–" }, mono = false, actions = {
-                            if (e.user.isNotEmpty()) SmallIcon(Ic.copy, "Benutzername kopieren") { copySecret(ctx, "Benutzername", e.user) }
+                        SecretRow(tl("Benutzername"), e.user.ifEmpty { "–" }, mono = false, actions = {
+                            if (e.user.isNotEmpty()) SmallIcon(Ic.copy, tl("Benutzername kopieren")) { copySecret(ctx, tl("Benutzername"), e.user) }
                         })
                         OrgDivider()
-                        SecretRow("Passwort", if (e.pass.isEmpty()) "–" else if (show) e.pass else "•".repeat(minOf(e.pass.length, 16)), mono = show, actions = {
+                        SecretRow(tl("Passwort"), if (e.pass.isEmpty()) "–" else if (show) e.pass else "•".repeat(minOf(e.pass.length, 16)), mono = show, actions = {
                             if (e.pass.isNotEmpty()) {
-                                SmallIcon(if (show) Ic.eyeOff else Ic.eye, if (show) "Verbergen" else "Anzeigen") { show = !show }
-                                SmallIcon(Ic.copy, "Passwort kopieren") { copySecret(ctx, "Passwort", e.pass) }
+                                SmallIcon(if (show) Ic.eyeOff else Ic.eye, if (show) tl("Verbergen") else tl("Anzeigen")) { show = !show }
+                                SmallIcon(Ic.copy, tl("Passwort kopieren")) { copySecret(ctx, tl("Passwort"), e.pass) }
                             }
                         })
                         if (e.pass.isNotEmpty()) Box(Modifier.padding(bottom = 12.dp)) { StrengthBar(e.pass) }
                         if (e.url.isNotEmpty()) {
                             OrgDivider()
-                            SecretRow("Website", e.url, mono = false, actions = { SmallIcon(Ic.copy, "Website kopieren") { copySecret(ctx, "Website", e.url) } })
+                            SecretRow(tl("Website"), e.url, mono = false, actions = { SmallIcon(Ic.copy, tl("Website kopieren")) { copySecret(ctx, tl("Website"), e.url) } })
                         }
                         if (e.note.isNotEmpty()) {
                             OrgDivider()
-                            SecretRow("Notiz", e.note, mono = false, actions = {})
+                            SecretRow(tl("Notiz"), e.note, mono = false, actions = {})
                         }
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Geändert am " + SimpleDateFormat("d. MMMM yyyy, HH:mm", Locale.GERMANY).format(Date(e.modified)),
+                        tl("Geändert am ") + SimpleDateFormat(tl("d. MMMM yyyy, HH:mm"), app.glass.tresor.ui.I18n.locale).format(Date(e.modified)),
                         style = G.footnote.copy(color = G.faint), modifier = Modifier.fillMaxWidth().padding(start = 6.dp)
                     )
                     Spacer(Modifier.height(20.dp))
-                    PillButton("Passwort löschen", textColor = G.red, modifier = Modifier.fillMaxWidth()) { confirmDelete = true }
+                    PillButton(tl("Passwort löschen"), textColor = G.red, modifier = Modifier.fillMaxWidth()) { confirmDelete = true }
                 } else {
-                    Text(if (entry == null) "Neues Passwort" else "Bearbeiten", style = G.title2)
+                    Text(if (entry == null) tl("Neues Passwort") else tl("Bearbeiten"), style = G.title2)
                     Spacer(Modifier.height(16.dp))
-                    GlassField(title, { title = it.take(60) }, "Titel (z. B. Bank, E-Mail)", autoFocus = entry == null)
+                    GlassField(title, { title = it.take(60) }, tl("Titel (z. B. Bank, E-Mail)"), autoFocus = entry == null)
                     Spacer(Modifier.height(10.dp))
-                    GlassField(user, { user = it.take(120) }, "Benutzername oder E-Mail", keyboardType = KeyboardType.Email)
+                    GlassField(user, { user = it.take(120) }, tl("Benutzername oder E-Mail"), keyboardType = KeyboardType.Email)
                     Spacer(Modifier.height(10.dp))
-                    GlassField(pass, { pass = it.take(200) }, "Passwort", password = true)
+                    GlassField(pass, { pass = it.take(200) }, tl("Passwort"), password = true)
                     Spacer(Modifier.height(10.dp))
                     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f)) { StrengthBar(pass) }
                         Spacer(Modifier.width(12.dp))
-                        PillButton("Erzeugen", icon = Ic.refresh, height = 38.dp) { pass = Organizer.generatePassword(); App.toast("Starkes Passwort erzeugt – zum Ansehen auf das Auge tippen") }
+                        PillButton(tl("Erzeugen"), icon = Ic.refresh, height = 38.dp) { pass = Organizer.generatePassword(); App.toast(tl("Starkes Passwort erzeugt – zum Ansehen auf das Auge tippen")) }
                     }
                     Spacer(Modifier.height(10.dp))
-                    GlassField(url, { url = it.take(300) }, "Website (optional)", keyboardType = KeyboardType.Uri)
+                    GlassField(url, { url = it.take(300) }, tl("Website (optional)"), keyboardType = KeyboardType.Uri)
                     Spacer(Modifier.height(10.dp))
-                    GlassField(note, { note = it.take(2000) }, "Notiz (optional)", singleLine = false)
+                    GlassField(note, { note = it.take(2000) }, tl("Notiz (optional)"), singleLine = false)
                     Spacer(Modifier.height(18.dp))
-                    PillButton("Sichern", primary = true, modifier = Modifier.fillMaxWidth()) { save() }
+                    PillButton(tl("Sichern"), primary = true, modifier = Modifier.fillMaxWidth()) { save() }
                 }
             }
         }
         ConfirmSheet(
-            visible = confirmDelete, title = "Passwort löschen?", text = "„${entry?.title ?: ""}“ wird endgültig aus dem Tresor entfernt.",
-            confirm = "Löschen", onDismiss = { confirmDelete = false }
+            visible = confirmDelete, title = tl("Passwort löschen?"), text = tl("„%1\$s“ wird endgültig aus dem Tresor entfernt.", entry?.title ?: ""),
+            confirm = tl("Löschen"), onDismiss = { confirmDelete = false }
         ) {
             confirmDelete = false
             entry?.let { Organizer.deletePassword(vault, it.id) }
@@ -383,7 +384,7 @@ private fun SmallIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
 // ───────────────────────── Kalender ─────────────────────────
 
 private val EVENT_COLORS = listOf(Color(0xFF5B9CFF), Color(0xFFFF6B70), Color(0xFF3FBF8F), Color(0xFFFFA94D), Color(0xFFA77BFF), Color(0xFFFF5E8A))
-private val WD_HEAD = listOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
+private val WD_HEAD get() = listOf(tl("Mo"), tl("Di"), tl("Mi"), tl("Do"), tl("Fr"), tl("Sa"), tl("So"))
 private fun dayKey(c: Calendar) = "%04d-%02d-%02d".format(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH))
 private fun parseDay(k: String): Calendar = Calendar.getInstance().apply {
     clear()
@@ -408,7 +409,7 @@ fun CalendarScreen() {
     OrgPage {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             OrgHeader {
-                GlassIconButton(Ic.plus, "Neuer Termin") { editing = null; sheet = true }
+                GlassIconButton(Ic.plus, tl("Neuer Termin")) { editing = null; sheet = true }
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
                 val y = month / 12
@@ -418,9 +419,9 @@ fun CalendarScreen() {
                     Spacer(Modifier.width(8.dp))
                     Text("$y", style = G.largeTitle.copy(fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = G.dim), modifier = Modifier.padding(bottom = 4.dp))
                     Spacer(Modifier.weight(1f))
-                    GlassIconButton(Ic.back, "Voriger Monat", size = 38.dp, iconSize = 16.dp) { shiftMonth(-1) }
+                    GlassIconButton(Ic.back, tl("Voriger Monat"), size = 38.dp, iconSize = 16.dp) { shiftMonth(-1) }
                     Spacer(Modifier.width(8.dp))
-                    GlassIconButton(Ic.forward, "Nächster Monat", size = 38.dp, iconSize = 16.dp) { shiftMonth(1) }
+                    GlassIconButton(Ic.forward, tl("Nächster Monat"), size = 38.dp, iconSize = 16.dp) { shiftMonth(1) }
                 }
                 Spacer(Modifier.height(14.dp))
                 // Monatsraster (wischen = Monat wechseln)
@@ -491,22 +492,22 @@ fun CalendarScreen() {
                 if (selected != today || month != Calendar.getInstance().let { it.get(Calendar.YEAR) * 12 + it.get(Calendar.MONTH) }) {
                     Spacer(Modifier.height(10.dp))
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        PillButton("Heute", height = 36.dp) {
+                        PillButton(tl("Heute"), height = 36.dp) {
                             selected = today
                             month = Calendar.getInstance().let { it.get(Calendar.YEAR) * 12 + it.get(Calendar.MONTH) }
                         }
                     }
                 }
                 val sc = parseDay(selected)
-                SectionLabel("${WEEKDAYS[sc.get(Calendar.DAY_OF_WEEK) - 1]}, ${sc.get(Calendar.DAY_OF_MONTH)}. ${MONTHS[sc.get(Calendar.MONTH)]}", Modifier.padding(top = 10.dp))
+                SectionLabel(tl("%1\$s, %2\$s. %3\$s", WEEKDAYS[sc.get(Calendar.DAY_OF_WEEK) - 1], sc.get(Calendar.DAY_OF_MONTH), MONTHS[sc.get(Calendar.MONTH)]), Modifier.padding(top = 10.dp))
                 val dayEvents = events.filter { it.date == selected }
                 if (dayEvents.isEmpty()) {
                     Row(
                         Modifier.fillMaxWidth().pressable(sq(22)) { editing = null; sheet = true }.glass(sq(22)).padding(18.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Keine Termine", style = G.callout.copy(color = G.dim), modifier = Modifier.weight(1f))
-                        Icon(Ic.plus, "Termin hinzufügen", tint = Color.White, modifier = Modifier.size(18.dp))
+                        Text(tl("Keine Termine"), style = G.callout.copy(color = G.dim), modifier = Modifier.weight(1f))
+                        Icon(Ic.plus, tl("Termin hinzufügen"), tint = Color.White, modifier = Modifier.size(18.dp))
                     }
                 } else {
                     Column(Modifier.fillMaxWidth().glass(sq(22)).padding(horizontal = 14.dp, vertical = 2.dp)) {
@@ -520,7 +521,7 @@ fun CalendarScreen() {
                                 Column(Modifier.weight(1f)) {
                                     Text(e.title, style = G.headline.copy(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(
-                                        (if (e.time.isEmpty()) "Ganztägig" else e.time + " Uhr") + if (e.note.isNotEmpty()) " · " + e.note.lineSequence().first() else "",
+                                        (if (e.time.isEmpty()) tl("Ganztägig") else e.time + tl(" Uhr")) + if (e.note.isNotEmpty()) " · " + e.note.lineSequence().first() else "",
                                         style = G.footnote, maxLines = 1, overflow = TextOverflow.Ellipsis
                                     )
                                 }
@@ -530,7 +531,7 @@ fun CalendarScreen() {
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                Text("Termine liegen verschlüsselt nur in diesem Tresor. Es gibt bewusst keine Erinnerungen – eine Mitteilung könnte verraten, was im Tresor steht.", style = G.footnote.copy(color = G.faint), modifier = Modifier.padding(horizontal = 6.dp))
+                Text(tl("Termine liegen verschlüsselt nur in diesem Tresor. Es gibt bewusst keine Erinnerungen – eine Mitteilung könnte verraten, was im Tresor steht."), style = G.footnote.copy(color = G.faint), modifier = Modifier.padding(horizontal = 6.dp))
             }
         }
         EventSheet(
@@ -539,7 +540,7 @@ fun CalendarScreen() {
             date = selected,
             onDismiss = { sheet = false },
             onSave = { e ->
-                try { Organizer.putEvent(vault, e) } catch (x: Exception) { App.toast("Speichern fehlgeschlagen") }
+                try { Organizer.putEvent(vault, e) } catch (x: Exception) { App.toast(tl("Speichern fehlgeschlagen")) }
                 reload(); selected = e.date; sheet = false
             },
             onDelete = { e ->
@@ -557,31 +558,31 @@ private fun BoxScope.EventSheet(visible: Boolean, event: CalEvent?, date: String
     var color by remember(visible, event) { mutableStateOf(event?.color ?: 0) }
     var day by remember(visible, event, date) { mutableStateOf(event?.date ?: date) }
     Sheet(visible, onDismiss) {
-        Text(if (event == null) "Neuer Termin" else "Termin", style = G.title2, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        Text(if (event == null) tl("Neuer Termin") else tl("Termin"), style = G.title2, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         Spacer(Modifier.height(10.dp))
         val dc = parseDay(day)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            GlassIconButton(Ic.back, "Tag zurück", size = 34.dp, iconSize = 14.dp) { day = dayKey((parseDay(day)).apply { add(Calendar.DAY_OF_MONTH, -1) }) }
+            GlassIconButton(Ic.back, tl("Tag zurück"), size = 34.dp, iconSize = 14.dp) { day = dayKey((parseDay(day)).apply { add(Calendar.DAY_OF_MONTH, -1) }) }
             Text(
-                "${WEEKDAYS[dc.get(Calendar.DAY_OF_WEEK) - 1]}, ${dc.get(Calendar.DAY_OF_MONTH)}. ${MONTHS[dc.get(Calendar.MONTH)]} ${dc.get(Calendar.YEAR)}",
+                tl("%1\$s, %2\$s. %3\$s %4\$s", WEEKDAYS[dc.get(Calendar.DAY_OF_WEEK) - 1], dc.get(Calendar.DAY_OF_MONTH), MONTHS[dc.get(Calendar.MONTH)], dc.get(Calendar.YEAR)),
                 style = G.callout.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
             )
-            GlassIconButton(Ic.forward, "Tag vor", size = 34.dp, iconSize = 14.dp) { day = dayKey((parseDay(day)).apply { add(Calendar.DAY_OF_MONTH, 1) }) }
+            GlassIconButton(Ic.forward, tl("Tag vor"), size = 34.dp, iconSize = 14.dp) { day = dayKey((parseDay(day)).apply { add(Calendar.DAY_OF_MONTH, 1) }) }
         }
         Spacer(Modifier.height(14.dp))
-        GlassField(title, { title = it.take(80) }, "Titel", autoFocus = visible && event == null)
+        GlassField(title, { title = it.take(80) }, tl("Titel"), autoFocus = visible && event == null)
         Spacer(Modifier.height(10.dp))
         GlassField(
             time, { time = it.filter { c -> c.isDigit() }.take(4) },
-            "Uhrzeit, z. B. 1830 (leer = ganztägig)", numeric = true
+            tl("Uhrzeit, z. B. 1830 (leer = ganztägig)"), numeric = true
         )
         val norm = Organizer.normTime(time)
         if (time.isNotEmpty()) Text(
-            if (norm == null) "Ungültige Uhrzeit" else "$norm Uhr",
+            if (norm == null) tl("Ungültige Uhrzeit") else tl("%1\$s Uhr", norm),
             style = G.footnote.copy(color = if (norm == null) G.red else G.dim), modifier = Modifier.padding(start = 20.dp, top = 4.dp)
         )
         Spacer(Modifier.height(10.dp))
-        GlassField(note, { note = it.take(500) }, "Notiz (optional)", singleLine = false)
+        GlassField(note, { note = it.take(500) }, tl("Notiz (optional)"), singleLine = false)
         Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             EVENT_COLORS.forEachIndexed { i, c ->
@@ -593,18 +594,18 @@ private fun BoxScope.EventSheet(visible: Boolean, event: CalEvent?, date: String
             }
         }
         Spacer(Modifier.height(18.dp))
-        PillButton("Sichern", primary = true, modifier = Modifier.fillMaxWidth()) {
+        PillButton(tl("Sichern"), primary = true, modifier = Modifier.fillMaxWidth()) {
             val t = title.trim()
             val n = Organizer.normTime(time)
             when {
-                t.isEmpty() -> App.toast("Bitte einen Titel eingeben")
-                n == null -> App.toast("Uhrzeit bitte als 4 Ziffern, z. B. 0930")
+                t.isEmpty() -> App.toast(tl("Bitte einen Titel eingeben"))
+                n == null -> App.toast(tl("Uhrzeit bitte als 4 Ziffern, z. B. 0930"))
                 else -> onSave(CalEvent(event?.id ?: Organizer.newId(), t, day, n, note.trim(), color))
             }
         }
         if (event != null) {
             Spacer(Modifier.height(10.dp))
-            PillButton("Termin löschen", textColor = G.red, modifier = Modifier.fillMaxWidth()) { onDelete(event) }
+            PillButton(tl("Termin löschen"), textColor = G.red, modifier = Modifier.fillMaxWidth()) { onDelete(event) }
         }
     }
 }
@@ -637,23 +638,23 @@ fun MemosScreen() {
         if (!recording) return
         recording = false
         val r = recorder.stop()
-        if (r == null) { App.toast("Aufnahme zu kurz"); return }
+        if (r == null) { App.toast(tl("Aufnahme zu kurz")); return }
         try {
             val m = Organizer.addMemo(vault, r.first, r.second)
             reload()
             open = m.id
-            App.toast("„${m.name}“ gesichert")
+            App.toast(tl("„%1\$s“ gesichert", m.name))
         } catch (e: Exception) {
-            App.toast("Speichern fehlgeschlagen")
+            App.toast(tl("Speichern fehlgeschlagen"))
         }
     }
     fun start() {
         VoicePlayer.stop()
-        if (recorder.start()) { recording = true; levels.clear(); elapsed = 0L } else App.toast("Mikrofon nicht verfügbar")
+        if (recorder.start()) { recording = true; levels.clear(); elapsed = 0L } else App.toast(tl("Mikrofon nicht verfügbar"))
     }
     val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         App.suppressLock = false
-        if (ok) start() else App.toast("Mikrofon ist nicht erlaubt")
+        if (ok) start() else App.toast(tl("Mikrofon ist nicht erlaubt"))
     }
     // Beim Sperren: laufende Aufnahme noch schnell verschlüsselt sichern
     DisposableEffect(Unit) {
@@ -679,10 +680,10 @@ fun MemosScreen() {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             OrgHeader()
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
-                Text("Sprachmemos", style = G.largeTitle)
+                Text(tl("Sprachmemos"), style = G.largeTitle)
                 Spacer(Modifier.height(14.dp))
                 if (memos.isEmpty()) {
-                    OrgEmpty("Noch keine Aufnahmen", "Unten auf den roten Knopf tippen und sprechen. Die Aufnahme liegt danach nur verschlüsselt im Tresor – nie in einer normalen Datei.")
+                    OrgEmpty(tl("Noch keine Aufnahmen"), tl("Unten auf den roten Knopf tippen und sprechen. Die Aufnahme liegt danach nur verschlüsselt im Tresor – nie in einer normalen Datei."))
                 } else Column(Modifier.fillMaxWidth().glass(sq(22)).padding(horizontal = 14.dp, vertical = 2.dp)) {
                     memos.forEachIndexed { i, m ->
                         MemoRow(
@@ -702,7 +703,7 @@ fun MemosScreen() {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (recording) {
-                    Text(fmtDur(elapsed) + ",${(elapsed / 100) % 10}", style = G.title2.copy(fontSize = 26.sp, fontFamily = FontFamily.Monospace))
+                    Text(fmtDur(elapsed) + tl(",%1\$s", (elapsed / 100) % 10), style = G.title2.copy(fontSize = 26.sp, fontFamily = FontFamily.Monospace))
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.height(36.dp).padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         for (i in 0 until 48) {
@@ -712,7 +713,7 @@ fun MemosScreen() {
                     }
                     Spacer(Modifier.height(10.dp))
                 } else {
-                    Text("Bis zu 30 Minuten", style = G.footnote)
+                    Text(tl("Bis zu 30 Minuten"), style = G.footnote)
                     Spacer(Modifier.height(10.dp))
                 }
                 Box(
@@ -727,25 +728,25 @@ fun MemosScreen() {
                     else Box(Modifier.size(58.dp).clip(CircleShape).background(Color(0xFFFF3B30)))
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(if (recording) "Stopp – wird gesichert" else "Aufnehmen", style = G.footnote.copy(color = Color.White, fontWeight = FontWeight.SemiBold))
+                Text(if (recording) tl("Stopp – wird gesichert") else tl("Aufnehmen"), style = G.footnote.copy(color = Color.White, fontWeight = FontWeight.SemiBold))
             }
         }
         Sheet(renaming != null, { renaming = null }) {
-            Text("Umbenennen", style = G.title2, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            Text(tl("Umbenennen"), style = G.title2, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(14.dp))
-            GlassField(newName, { newName = it.take(60) }, "Name", autoFocus = renaming != null, onDone = {
+            GlassField(newName, { newName = it.take(60) }, tl("Name"), autoFocus = renaming != null, onDone = {
                 renaming?.let { Organizer.renameMemo(vault, it.id, newName); reload() }
                 renaming = null
             })
             Spacer(Modifier.height(14.dp))
-            PillButton("Sichern", primary = true, modifier = Modifier.fillMaxWidth()) {
+            PillButton(tl("Sichern"), primary = true, modifier = Modifier.fillMaxWidth()) {
                 renaming?.let { Organizer.renameMemo(vault, it.id, newName); reload() }
                 renaming = null
             }
         }
         ConfirmSheet(
-            visible = deleting != null, title = "Aufnahme löschen?", text = "„${deleting?.name ?: ""}“ wird endgültig entfernt.",
-            confirm = "Löschen", onDismiss = { deleting = null }
+            visible = deleting != null, title = tl("Aufnahme löschen?"), text = tl("„%1\$s“ wird endgültig entfernt.", deleting?.name ?: ""),
+            confirm = tl("Löschen"), onDismiss = { deleting = null }
         ) {
             deleting?.let {
                 if (VoicePlayer.playingId == "memo-" + it.id) VoicePlayer.stop()
@@ -776,7 +777,7 @@ private fun MemoRow(m: Memo, expanded: Boolean, onToggleOpen: () -> Unit, onPlay
         ) {
             Column(Modifier.weight(1f)) {
                 Text(m.name, style = G.headline.copy(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(SimpleDateFormat("d. MMM yyyy, HH:mm", Locale.GERMANY).format(Date(m.ts)), style = G.footnote, maxLines = 1)
+                Text(SimpleDateFormat(tl("d. MMM yyyy, HH:mm"), app.glass.tresor.ui.I18n.locale).format(Date(m.ts)), style = G.footnote, maxLines = 1)
             }
             Text(fmtDur(m.dur), style = G.footnote.copy(fontFamily = FontFamily.Monospace))
         }
@@ -790,14 +791,14 @@ private fun MemoRow(m: Memo, expanded: Boolean, onToggleOpen: () -> Unit, onPlay
                 Text("-" + fmtDur((m.dur - pos).coerceAtLeast(0L)), style = G.footnote.copy(fontSize = 11.sp, fontFamily = FontFamily.Monospace))
             }
             Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                SmallIcon(Ic.edit, "Umbenennen") { onRename() }
+                SmallIcon(Ic.edit, tl("Umbenennen")) { onRename() }
                 Spacer(Modifier.weight(1f))
                 Box(
                     Modifier.size(52.dp).pressable(CircleShape, scaleTo = 0.9f, haptic = Haptic.TICK) { onPlay() }.clip(CircleShape).background(Color.White),
                     contentAlignment = Alignment.Center
-                ) { Icon(if (playing) Ic.pause else Ic.play, if (playing) "Pause" else "Abspielen", tint = Color(0xFF141838), modifier = Modifier.size(24.dp)) }
+                ) { Icon(if (playing) Ic.pause else Ic.play, if (playing) tl("Pause") else tl("Abspielen"), tint = Color(0xFF141838), modifier = Modifier.size(24.dp)) }
                 Spacer(Modifier.weight(1f))
-                SmallIcon(Ic.trash, "Löschen") { onDelete() }
+                SmallIcon(Ic.trash, tl("Löschen")) { onDelete() }
             }
         }
     }

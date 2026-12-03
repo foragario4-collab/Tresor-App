@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_tresor">Vault</string>
+    <string name="label_rechner">Calculator</string>
+    <string name="label_kalender">Calendar</string>
+    <string name="label_checkliste">Checklist</string>
+    <string name="label_news">News</string>
+    <string name="label_musik">Music</string>
+    <string name="label_notizen">Notes</string>
+    <string name="label_wetter">Weather</string>
+    <string name="label_browser">Browser</string>
+    <string name="widget_weather">Current weather</string>
+</resources>

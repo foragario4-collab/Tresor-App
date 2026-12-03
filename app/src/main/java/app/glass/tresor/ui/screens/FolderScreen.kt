@@ -1,5 +1,6 @@
 package app.glass.tresor.ui.screens
 
+import app.glass.tresor.ui.tl
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -100,7 +101,7 @@ fun FolderScreen(fid: String, filter: ItemType?) {
     if (folder == null || fid !in vault.unlockedFolders) {
         GlassBackground {
             TopBar(onBack = { App.nav.pop() })
-            EmptyState(Ic.lock, "Gesperrt", "Dieser Ordner ist wieder gesperrt.", Modifier.align(Alignment.Center))
+            EmptyState(Ic.lock, tl("Gesperrt"), tl("Dieser Ordner ist wieder gesperrt."), Modifier.align(Alignment.Center))
         }
         return
     }
@@ -124,12 +125,12 @@ fun FolderScreen(fid: String, filter: ItemType?) {
             Column {
                 TopBar(onBack = { App.nav.pop() }, horizontalPadding = 0.dp) {
                     if (items.isNotEmpty()) {
-                        PillButton(if (selecting) "Fertig" else "Auswählen", height = 44.dp) {
+                        PillButton(if (selecting) tl("Fertig") else tl("Auswählen"), height = 44.dp) {
                             selecting = !selecting
                             selected = emptySet()
                         }
                     }
-                    GlassIconButton(Ic.dots, "Ordner-Einstellungen") { App.nav.push(Screen.FolderSettings(fid)) }
+                    GlassIconButton(Ic.dots, tl("Ordner-Einstellungen")) { App.nav.push(Screen.FolderSettings(fid)) }
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -140,7 +141,7 @@ fun FolderScreen(fid: String, filter: ItemType?) {
                     }
                 }
                 Text(
-                    if (selecting) "${selected.size} ausgewählt" else "${items.size} Elemente · verschlüsselt",
+                    if (selecting) tl("%1\$s ausgewählt", selected.size) else tl("%1\$s Elemente · verschlüsselt", items.size),
                     style = G.footnote
                 )
                 Spacer(Modifier.height(12.dp))
@@ -157,7 +158,7 @@ fun FolderScreen(fid: String, filter: ItemType?) {
             ) {
                 item(span = { GridItemSpan(3) }) { Box(Modifier.padding(horizontal = 20.dp)) { header() } }
                 if (items.isEmpty()) item(span = { GridItemSpan(3) }) {
-                    EmptyState(Ic.photo, "Noch leer", "Importiere Fotos und Videos oder nimm direkt welche auf.")
+                    EmptyState(Ic.photo, tl("Noch leer"), tl("Importiere Fotos und Videos oder nimm direkt welche auf."))
                 }
                 items(items, key = { it.id }) { item ->
                     MediaTile(vault, fid, item, selecting, item.id in selected, onLong = { long(item) }) { tap(item) }
@@ -170,9 +171,9 @@ fun FolderScreen(fid: String, filter: ItemType?) {
             ) {
                 item { header() }
                 if (items.isEmpty()) item {
-                    if (folder.kind == FolderKind.NOTES) EmptyState(Ic.note, "Keine Notizen", "Tippe unten auf „Neue Notiz“.")
-                    else if (folder.kind == FolderKind.MUSIC) EmptyState(Ic.music, "Noch keine Musik", "Füge MP3-, M4A-, FLAC- oder andere Musikdateien hinzu.")
-                    else EmptyState(Ic.folder, "Keine Dateien", "Füge Dokumente, PDFs oder beliebige Dateien hinzu.")
+                    if (folder.kind == FolderKind.NOTES) EmptyState(Ic.note, tl("Keine Notizen"), tl("Tippe unten auf „Neue Notiz“."))
+                    else if (folder.kind == FolderKind.MUSIC) EmptyState(Ic.music, tl("Noch keine Musik"), tl("Füge MP3-, M4A-, FLAC- oder andere Musikdateien hinzu."))
+                    else EmptyState(Ic.folder, tl("Keine Dateien"), tl("Füge Dokumente, PDFs oder beliebige Dateien hinzu."))
                 }
                 items(items, key = { it.id }) { item ->
                     Box(Modifier.animateItem()) {
@@ -200,23 +201,23 @@ fun FolderScreen(fid: String, filter: ItemType?) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 if (sel) {
-                    BarButton(Ic.export, "Export", enabled = selected.isNotEmpty()) {
+                    BarButton(Ic.export, tl("Export"), enabled = selected.isNotEmpty()) {
                         export(items.filter { it.id in selected }.map { fid to it })
                     }
-                    BarButton(Ic.move, "Verschieben", enabled = selected.isNotEmpty()) { moveSheet = true }
-                    BarButton(Ic.trash, "Löschen", enabled = selected.isNotEmpty(), tint = G.red) { confirmDelete = true }
+                    BarButton(Ic.move, tl("Verschieben"), enabled = selected.isNotEmpty()) { moveSheet = true }
+                    BarButton(Ic.trash, tl("Löschen"), enabled = selected.isNotEmpty(), tint = G.red) { confirmDelete = true }
                 } else when (folder.kind) {
                     FolderKind.MEDIA -> {
-                        BarButton(Ic.plus, "Importieren") { import.pickMedia() }
-                        RoundBarButton(Ic.camera, "Foto") { import.takePhoto() }
-                        RoundBarButton(Ic.video, "Video") { import.takeVideo() }
+                        BarButton(Ic.plus, tl("Importieren")) { import.pickMedia() }
+                        RoundBarButton(Ic.camera, tl("Foto")) { import.takePhoto() }
+                        RoundBarButton(Ic.video, tl("Video")) { import.takeVideo() }
                     }
-                    FolderKind.FILES -> BarButton(Ic.plus, "Datei hinzufügen") { import.pickFiles() }
-                    FolderKind.NOTES -> BarButton(Ic.edit, "Neue Notiz") { App.nav.push(Screen.NoteEdit(fid, null)) }
+                    FolderKind.FILES -> BarButton(Ic.plus, tl("Datei hinzufügen")) { import.pickFiles() }
+                    FolderKind.NOTES -> BarButton(Ic.edit, tl("Neue Notiz")) { App.nav.push(Screen.NoteEdit(fid, null)) }
                     FolderKind.CHAT, FolderKind.BROWSER -> {}
                     FolderKind.MUSIC -> {
-                        BarButton(Ic.plus, "Musik hinzufügen") { import.pickAudio() }
-                        if (items.any { it.type == ItemType.AUDIO }) RoundBarButton(Ic.shuffle, "Zufällig abspielen") {
+                        BarButton(Ic.plus, tl("Musik hinzufügen")) { import.pickAudio() }
+                        if (items.any { it.type == ItemType.AUDIO }) RoundBarButton(Ic.shuffle, tl("Zufällig abspielen")) {
                             val list = items.filter { it.type == ItemType.AUDIO }.map { fid to it }
                             if (!app.glass.tresor.music.MusicPlayer.shuffle) app.glass.tresor.music.MusicPlayer.toggleShuffle()
                             app.glass.tresor.music.MusicPlayer.play(vault, list, list.indices.random())
@@ -229,9 +230,9 @@ fun FolderScreen(fid: String, filter: ItemType?) {
 
         ConfirmSheet(
             visible = confirmDelete,
-            title = if (selected.size == 1) "Element löschen?" else "${selected.size} Elemente löschen?",
-            text = "Wird endgültig aus dem Tresor entfernt.",
-            confirm = "Löschen",
+            title = if (selected.size == 1) tl("Element löschen?") else tl("%1\$s Elemente löschen?", selected.size),
+            text = tl("Wird endgültig aus dem Tresor entfernt."),
+            confirm = tl("Löschen"),
             onDismiss = { confirmDelete = false }
         ) {
             val ids = selected
@@ -241,11 +242,11 @@ fun FolderScreen(fid: String, filter: ItemType?) {
         }
 
         Sheet(moveSheet, { moveSheet = false }) {
-            SheetHeader(Ic.move, "Verschieben nach", null)
+            SheetHeader(Ic.move, tl("Verschieben nach"), null)
             val targets = vault.folders.filter { it.kind == folder.kind && it.id != fid && it.id in vault.unlockedFolders }
             if (targets.isEmpty()) {
                 Text(
-                    "Kein anderer offener Ordner. Geschützte Ordner zuerst öffnen.",
+                    tl("Kein anderer offener Ordner. Geschützte Ordner zuerst öffnen."),
                     style = G.callout.copy(color = G.dim), modifier = Modifier.padding(bottom = 12.dp)
                 )
             }
@@ -258,7 +259,7 @@ fun FolderScreen(fid: String, filter: ItemType?) {
                             selected = emptySet(); selecting = false
                             scope.launch {
                                 withContext(Dispatchers.IO) { vault.moveItems(fid, t.id, ids) }
-                                App.toast("Verschoben nach „${t.name}“")
+                                App.toast(tl("Verschoben nach „%1\$s“", t.name))
                             }
                         }.glass(sq(18)).padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -331,12 +332,12 @@ private fun ListRow(
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(item.name.ifBlank { "Ohne Titel" }, style = G.body.copy(fontSize = 16.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(item.name.ifBlank { tl("Ohne Titel") }, style = G.body.copy(fontSize = 16.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 when {
                     isNote -> dateFmt.format(Date(item.modified))
-                    item.type == ItemType.AUDIO -> item.artist.ifBlank { "Unbekannter Interpret" } + " · " + formatDuration(item.durationMs)
-                    else -> "${formatSize(item.size)} · ${dateFmt.format(Date(item.created))}"
+                    item.type == ItemType.AUDIO -> item.artist.ifBlank { tl("Unbekannter Interpret") } + " · " + formatDuration(item.durationMs)
+                    else -> tl("%1\$s · %2\$s", formatSize(item.size), dateFmt.format(Date(item.created)))
                 },
                 style = G.footnote
             )

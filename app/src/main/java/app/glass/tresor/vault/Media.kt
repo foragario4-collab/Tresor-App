@@ -1,5 +1,6 @@
 package app.glass.tresor.vault
 
+import app.glass.tresor.ui.tl
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -44,7 +45,7 @@ object Media {
     data class Meta(val name: String, val mime: String, val size: Long)
 
     fun meta(ctx: Context, uri: Uri): Meta {
-        var name = "Datei"
+        var name = tl("Datei")
         var size = -1L
         try {
             ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)

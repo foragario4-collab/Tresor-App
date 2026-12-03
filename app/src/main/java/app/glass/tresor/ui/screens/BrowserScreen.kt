@@ -1,5 +1,6 @@
 package app.glass.tresor.ui.screens
 
+import app.glass.tresor.ui.tl
 import app.glass.tresor.ui.TresorTextField
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
@@ -112,11 +113,11 @@ import kotlinx.coroutines.delay
 
 private const val SEARCH = "https://duckduckgo.com/?q="
 
-private val quickLinks = listOf(
+private val quickLinks get() = listOf(
     Bookmark("DuckDuckGo", "https://duckduckgo.com"),
-    Bookmark("Wikipedia", "https://de.wikipedia.org"),
+    Bookmark(tl("Wikipedia"), "https://de.wikipedia.org"),
     Bookmark("ORF", "https://orf.at"),
-    Bookmark("Wetter", "https://www.wetter.com"),
+    Bookmark(tl("Wetter"), "https://www.wetter.com"),
 )
 
 /** Eingabe → Adresse: echte Adresse direkt, sonst Suche. */
@@ -248,8 +249,8 @@ fun BrowserScreen(disguise: Boolean = false) {
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, err: WebResourceError) {
                 if (request.isForMainFrame) {
-                    tab.error = if (torMode) "Seite über Tor nicht erreichbar (${err.description}).\nTor-Seiten brauchen manchmal etwas länger."
-                    else "Seite konnte nicht geladen werden (${err.description}).\nIst die Berechtigung „Netzwerk“ für die App erlaubt?"
+                    tab.error = if (torMode) tl("Seite über Tor nicht erreichbar (%1\$s).\nTor-Seiten brauchen manchmal etwas länger.", err.description)
+                    else tl("Seite konnte nicht geladen werden (%1\$s).\nIst die Berechtigung „Netzwerk“ für die App erlaubt?", err.description)
                 }
             }
         }
@@ -258,17 +259,17 @@ fun BrowserScreen(disguise: Boolean = false) {
         }
         setDownloadListener { url, userAgent, contentDisposition, mimetype, _ ->
             val v = vault
-            if (v == null) { App.toast("Downloads sind hier nicht möglich"); return@setDownloadListener }
+            if (v == null) { App.toast(tl("Downloads sind hier nicht möglich")); return@setDownloadListener }
             val name = URLUtil.guessFileName(url, contentDisposition, mimetype)
             downloads++
-            App.toast("Lade „$name“ verschlüsselt …")
+            App.toast(tl("Lade „%1\$s“ verschlüsselt …", name))
             scope.launch {
                 val ok = withContext(Dispatchers.IO) {
                     try {
-                        val folder = v.ensureFolder("Downloads", FolderKind.FILES)
+                        val folder = v.ensureFolder(tl("Downloads"), FolderKind.FILES)
                         val proxy = if (torMode && ChatService.socksPort > 0)
                             java.net.Proxy(java.net.Proxy.Type.SOCKS, java.net.InetSocketAddress("127.0.0.1", ChatService.socksPort)) else java.net.Proxy.NO_PROXY
-                        if (torMode && proxy == java.net.Proxy.NO_PROXY) throw IllegalStateException("Tor nicht bereit")
+                        if (torMode && proxy == java.net.Proxy.NO_PROXY) throw IllegalStateException(tl("Tor nicht bereit"))
                         val c = URL(url).openConnection(proxy) as HttpURLConnection
                         c.setRequestProperty("User-Agent", userAgent)
                         CookieManager.getInstance().getCookie(url)?.let { c.setRequestProperty("Cookie", it) }
@@ -288,7 +289,7 @@ fun BrowserScreen(disguise: Boolean = false) {
                     }
                 }
                 downloads--
-                App.toast(if (ok) "„$name“ liegt verschlüsselt in Dateien → Downloads" else "Download fehlgeschlagen")
+                App.toast(if (ok) tl("„%1\$s“ liegt verschlüsselt in Dateien → Downloads", name) else tl("Download fehlgeschlagen"))
             }
         }
     }
@@ -346,7 +347,7 @@ fun BrowserScreen(disguise: Boolean = false) {
             }
             return
         }
-        if (torMode && !BrowserTor.ready) { App.toast("Tor verbindet noch …"); return }
+        if (torMode && !BrowserTor.ready) { App.toast(tl("Tor verbindet noch …")); return }
         val url = toUrl(t)
         tab.started = true
         tab.error = null
@@ -391,18 +392,18 @@ fun BrowserScreen(disguise: Boolean = false) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (!disguise) {
-                    GlassIconButton(Ic.close, "Browser schließen") { App.nav.pop() }
+                    GlassIconButton(Ic.close, tl("Browser schließen")) { App.nav.pop() }
                     Spacer(Modifier.width(10.dp))
                 }
                 Column(Modifier.weight(1f)) {
                     Text(
-                        if (tab.started) tab.title.ifBlank { hostOf(tab.url) } else if (disguise) "Browser" else "Privater Browser",
+                        if (tab.started) tab.title.ifBlank { hostOf(tab.url) } else if (disguise) tl("Browser") else tl("Privater Browser"),
                         style = G.headline.copy(fontSize = 16.sp), maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     if (vault != null) {
                         // Bereich: tippen = wechseln, lange drücken = Code für geheime Bereiche
                         Text(
-                            (if (torMode) "Tor · " else "") + BrowserAreas.name(vault, area) + " ▾",
+                            (if (torMode) tl("Tor · ") else "") + BrowserAreas.name(vault, area) + " ▾",
                             style = G.footnote.copy(color = if (torMode) Color(0xFFB98CFF) else G.dim),
                             modifier = Modifier.pressable(Pill, haptic = Haptic.NONE, onLongClick = {
                                 view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); areaCode = true
@@ -410,21 +411,21 @@ fun BrowserScreen(disguise: Boolean = false) {
                         )
                     }
                 }
-                if (downloads > 0) Text("⬇ $downloads", style = G.footnote)
+                if (downloads > 0) Text(tl("⬇ %1\$s", downloads), style = G.footnote)
                 Spacer(Modifier.width(8.dp))
                 val active = adOn && hostOf(tab.url).removePrefix("www.") !in adOffSites
                 Row(
                     Modifier.pressable(Pill) { adSheet = true }.glass(Pill).padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Ic.shield, "Werbeblocker", tint = if (active) G.mint else G.faint, modifier = Modifier.size(16.dp))
+                    Icon(Ic.shield, tl("Werbeblocker"), tint = if (active) G.mint else G.faint, modifier = Modifier.size(16.dp))
                     if (active && tab.started) {
                         Spacer(Modifier.width(5.dp))
                         Text("$blockedCount", style = G.footnote.copy(color = Color.White))
                     }
                 }
                 Spacer(Modifier.width(8.dp))
-                GlassIconButton(Ic.dots, "Menü") { showMenu = true }
+                GlassIconButton(Ic.dots, tl("Menü")) { showMenu = true }
             }
 
             // Inhalt
@@ -449,7 +450,7 @@ fun BrowserScreen(disguise: Boolean = false) {
                     ) {
                         androidx.compose.material3.CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(10.dp))
-                        Text("Verbinde mit Tor …", style = G.footnote.copy(color = Color.White))
+                        Text(tl("Verbinde mit Tor …"), style = G.footnote.copy(color = Color.White))
                     }
                 }
                 val err = tab.error
@@ -463,7 +464,7 @@ fun BrowserScreen(disguise: Boolean = false) {
                         Spacer(Modifier.height(12.dp))
                         Text(err, style = G.callout.copy(color = G.dim), textAlign = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))
-                        PillButton("Erneut versuchen", height = 44.dp) { tab.error = null; tab.web?.reload() }
+                        PillButton(tl("Erneut versuchen"), height = 44.dp) { tab.error = null; tab.web?.reload() }
                     }
                 }
                 val shown by animateFloatAsState(if (tab.progress < 1f && tab.started) 1f else 0f, label = "prog")
@@ -491,7 +492,7 @@ fun BrowserScreen(disguise: Boolean = false) {
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     val shownText = if (editing) input else if (tab.started) hostOf(tab.url) else ""
-                    if (shownText.isEmpty()) Text(if (torMode) "Über Tor suchen oder Adresse" else "Suchen oder Adresse eingeben", style = G.body.copy(fontSize = 16.sp, color = G.faint))
+                    if (shownText.isEmpty()) Text(if (torMode) tl("Über Tor suchen oder Adresse") else tl("Suchen oder Adresse eingeben"), style = G.body.copy(fontSize = 16.sp, color = G.faint))
                     TresorTextField(
                         value = shownText,
                         onValueChange = { input = it; editing = true },
@@ -499,7 +500,7 @@ fun BrowserScreen(disguise: Boolean = false) {
                         textStyle = G.body.copy(fontSize = 16.sp, fontWeight = if (editing) FontWeight.Normal else FontWeight.Medium),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, autoCorrectEnabled = false),
                         keyboardActions = KeyboardActions(onGo = { go(input) }, onDone = { go(input) }, onSearch = { go(input) }),
-                        actionLabel = "Los", onAction = { go(input) }, own = !disguise,
+                        actionLabel = tl("Los"), onAction = { go(input) }, own = !disguise,
                         modifier = Modifier.fillMaxWidth()
                             .focusRequester(fieldFocus)
                             .onFocusChanged {
@@ -512,17 +513,17 @@ fun BrowserScreen(disguise: Boolean = false) {
                 }
                 if (editing && input.isNotEmpty()) {
                     Box(Modifier.size(36.dp).pressable(CircleShape, haptic = Haptic.NONE) { input = "" }, contentAlignment = Alignment.Center) {
-                        Icon(Ic.close, "Leeren", tint = G.dim, modifier = Modifier.size(16.dp))
+                        Icon(Ic.close, tl("Leeren"), tint = G.dim, modifier = Modifier.size(16.dp))
                     }
                     Spacer(Modifier.width(4.dp))
                     Box(
                         Modifier.height(38.dp).pressable(Pill, highlight = 0f, haptic = Haptic.CONFIRM) { go(input) }
                             .clip(Pill).background(G.accent).padding(horizontal = 16.dp),
                         contentAlignment = Alignment.Center
-                    ) { Text("Los", style = G.headline.copy(fontSize = 15.sp)) }
+                    ) { Text(tl("Los"), style = G.headline.copy(fontSize = 15.sp)) }
                 } else if (tab.started) {
                     Box(Modifier.size(38.dp).pressable(CircleShape) { tab.web?.reload() }, contentAlignment = Alignment.Center) {
-                        Icon(Ic.refresh, "Neu laden", tint = Color.White, modifier = Modifier.size(18.dp))
+                        Icon(Ic.refresh, tl("Neu laden"), tint = Color.White, modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -533,16 +534,16 @@ fun BrowserScreen(disguise: Boolean = false) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                BarIcon(Ic.back, "Zurück", tab.started) { if (tab.web?.canGoBack() == true) tab.web?.goBack() else home() }
-                BarIcon(Ic.forward, "Vor", tab.canForward) { tab.web?.goForward() }
-                BarIcon(if (isBookmarked) Ic.check else Ic.plus, if (isBookmarked) "Favorit entfernen" else "Als Favorit speichern", tab.started && tab.url.startsWith("http")) {
+                BarIcon(Ic.back, tl("Zurück"), tab.started) { if (tab.web?.canGoBack() == true) tab.web?.goBack() else home() }
+                BarIcon(Ic.forward, tl("Vor"), tab.canForward) { tab.web?.goForward() }
+                BarIcon(if (isBookmarked) Ic.check else Ic.plus, if (isBookmarked) tl("Favorit entfernen") else tl("Als Favorit speichern"), tab.started && tab.url.startsWith("http")) {
                     bookmarks = if (isBookmarked) bookmarks.filterNot { it.url == tab.url }
                     else bookmarks + Bookmark(tab.title.ifBlank { hostOf(tab.url) }, tab.url)
                     val list = bookmarks
                     scope.launch(Dispatchers.IO) { BrowserData.saveBookmarks(vault, list, area) }
-                    App.toast(if (isBookmarked) "Favorit entfernt" else if (vault != null) "Favorit verschlüsselt gespeichert" else "Favorit gespeichert")
+                    App.toast(if (isBookmarked) tl("Favorit entfernt") else if (vault != null) tl("Favorit verschlüsselt gespeichert") else tl("Favorit gespeichert"))
                 }
-                BarIcon(Ic.note, "Favoriten", true) { showBookmarks = true }
+                BarIcon(Ic.note, tl("Favoriten"), true) { showBookmarks = true }
                 // Tabs mit Anzahl
                 Box(
                     Modifier.size(46.dp).pressable(CircleShape, scaleTo = 0.9f, haptic = Haptic.TICK) { showTabs = true },
@@ -557,7 +558,7 @@ fun BrowserScreen(disguise: Boolean = false) {
 
         // ── Tabs ──
         Sheet(showTabs, { showTabs = false }) {
-            SheetHeader(Ic.grid, "Tabs", if (tabs.size == 1) "1 offener Tab" else "${tabs.size} offene Tabs")
+            SheetHeader(Ic.grid, tl("Tabs"), if (tabs.size == 1) tl("1 offener Tab") else tl("%1\$s offene Tabs", tabs.size))
             Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 tabs.toList().forEach { t ->
                     Row(
@@ -566,20 +567,20 @@ fun BrowserScreen(disguise: Boolean = false) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(if (t.started) t.title.ifBlank { hostOf(t.url) } else "Startseite", style = G.body.copy(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(if (t.started) t.title.ifBlank { hostOf(t.url) } else tl("Startseite"), style = G.body.copy(fontSize = 15.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             if (t.started) Text(hostOf(t.url), style = G.footnote, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Box(Modifier.size(38.dp).pressable(CircleShape) { closeTab(t) }, contentAlignment = Alignment.Center) {
-                            Icon(Ic.close, "Tab schließen", tint = G.dim, modifier = Modifier.size(16.dp))
+                            Icon(Ic.close, tl("Tab schließen"), tint = G.dim, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
             }
             Spacer(Modifier.height(12.dp))
             Row {
-                PillButton("Alle schließen", textColor = G.red, modifier = Modifier.weight(1f)) { closeAll(); showTabs = false }
+                PillButton(tl("Alle schließen"), textColor = G.red, modifier = Modifier.weight(1f)) { closeAll(); showTabs = false }
                 Spacer(Modifier.width(10.dp))
-                PillButton("Neuer Tab", icon = Ic.plus, primary = true, modifier = Modifier.weight(1f)) { showTabs = false; newTab() }
+                PillButton(tl("Neuer Tab"), icon = Ic.plus, primary = true, modifier = Modifier.weight(1f)) { showTabs = false; newTab() }
             }
             Spacer(Modifier.navigationBarsPadding())
         }
@@ -587,11 +588,11 @@ fun BrowserScreen(disguise: Boolean = false) {
         // ── Menü: Tor, JavaScript, VPN, Tor Browser ──
         Sheet(showMenu, { showMenu = false }) {
             val vpn = BrowserTor.vpnActive(ctx)
-            SheetHeader(Ic.globe, "Privatsphäre", if (vpn) "VPN aktiv ✓ – deine Verbindung läuft über ein VPN." else "Kein VPN aktiv.")
+            SheetHeader(Ic.globe, tl("Privatsphäre"), if (vpn) tl("VPN aktiv ✓ – deine Verbindung läuft über ein VPN.") else tl("Kein VPN aktiv."))
             Column(Modifier.fillMaxWidth().glass(sq(20)).padding(horizontal = 14.dp, vertical = 2.dp)) {
                 if (!disguise) {
-                    SettingRow("Über Tor surfen", if (!BrowserTor.supported) "Auf diesem Gerät nicht verfügbar" else if (torMode && BrowserTor.ready) "Verbunden – Webseiten sehen deine IP nicht" else "Versteckt deine IP, öffnet .onion-Seiten") {
-                        GlassSwitch(torMode, "Tor") { on ->
+                    SettingRow(tl("Über Tor surfen"), if (!BrowserTor.supported) tl("Auf diesem Gerät nicht verfügbar") else if (torMode && BrowserTor.ready) tl("Verbunden – Webseiten sehen deine IP nicht") else tl("Versteckt deine IP, öffnet .onion-Seiten")) {
+                        GlassSwitch(torMode, tl("Tor")) { on ->
                             if (!BrowserTor.supported) return@GlassSwitch
                             closeAll()
                             BrowserData.clearAll(); BrowserData.used = true
@@ -599,7 +600,7 @@ fun BrowserScreen(disguise: Boolean = false) {
                         }
                     }
                 }
-                SettingRow("JavaScript", if (jsOn) "An – Seiten funktionieren normal" else "Aus – sicherer, manche Seiten gehen nicht", showDivider = !disguise) {
+                SettingRow("JavaScript", if (jsOn) tl("An – Seiten funktionieren normal") else tl("Aus – sicherer, manche Seiten gehen nicht"), showDivider = !disguise) {
                     GlassSwitch(jsOn, "JavaScript") { on ->
                         jsOn = on; App.prefs.edit().putBoolean("browserJs", on).apply()
                         tabs.forEach { t -> t.web?.settings?.javaScriptEnabled = on; if (t.started) t.web?.reload() }
@@ -608,13 +609,13 @@ fun BrowserScreen(disguise: Boolean = false) {
             }
             if (torMode && BrowserTor.ready) {
                 Spacer(Modifier.height(10.dp))
-                PillButton("Neue Tor-Identität", icon = Ic.refresh, modifier = Modifier.fillMaxWidth()) {
-                    if (ChatService.newIdentity()) { closeAll(); BrowserData.clearAll(); BrowserData.used = true; App.toast("Neue Tor-Wege – alle Tabs geschlossen") }
+                PillButton(tl("Neue Tor-Identität"), icon = Ic.refresh, modifier = Modifier.fillMaxWidth()) {
+                    if (ChatService.newIdentity()) { closeAll(); BrowserData.clearAll(); BrowserData.used = true; App.toast(tl("Neue Tor-Wege – alle Tabs geschlossen")) }
                     showMenu = false
                 }
             }
             Spacer(Modifier.height(10.dp))
-            PillButton("Im echten Tor Browser öffnen", modifier = Modifier.fillMaxWidth()) {
+            PillButton(tl("Im echten Tor Browser öffnen"), modifier = Modifier.fillMaxWidth()) {
                 showMenu = false
                 val u = if (tab.started) tab.url else "https://duckduckgo.com"
                 try {
@@ -622,13 +623,13 @@ fun BrowserScreen(disguise: Boolean = false) {
                     ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).setPackage("org.torproject.torbrowser").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (e: Exception) {
                     App.suppressLock = false
-                    App.toast("Tor Browser ist nicht installiert")
+                    App.toast(tl("Tor Browser ist nicht installiert"))
                 }
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                if (torMode) "Tor versteckt deine IP-Adresse. Für höchste Anonymität (Schutz vor Wiedererkennung) nutze den echten Tor Browser."
-                else "Tipp: Mit einem VPN wie Proton VPN (kostenlos, auch ohne Konto) läuft auch dieser Browser automatisch darüber.",
+                if (torMode) tl("Tor versteckt deine IP-Adresse. Für höchste Anonymität (Schutz vor Wiedererkennung) nutze den echten Tor Browser.")
+                else tl("Tipp: Mit einem VPN wie Proton VPN (kostenlos, auch ohne Konto) läuft auch dieser Browser automatisch darüber."),
                 style = G.footnote.copy(color = G.faint), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.navigationBarsPadding())
@@ -638,18 +639,18 @@ fun BrowserScreen(disguise: Boolean = false) {
         Sheet(adSheet, { adSheet = false }) {
             val host = hostOf(tab.url).removePrefix("www.")
             SheetHeader(
-                Ic.shield, "Werbeblocker",
+                Ic.shield, tl("Werbeblocker"),
                 if (!adOn) "Ausgeschaltet."
-                else if (tab.started && host.isNotEmpty() && host !in adOffSites) "$blockedCount Werbe- und Tracker-Anfragen auf dieser Seite blockiert."
-                else "Blockiert Werbung und Tracker mit den Listen von uBlock und Brave (EasyList, EasyPrivacy)."
+                else if (tab.started && host.isNotEmpty() && host !in adOffSites) tl("%1\$s Werbe- und Tracker-Anfragen auf dieser Seite blockiert.", blockedCount)
+                else tl("Blockiert Werbung und Tracker mit den Listen von uBlock und Brave (EasyList, EasyPrivacy).")
             )
             Column(Modifier.fillMaxWidth().glass(sq(20)).padding(horizontal = 14.dp, vertical = 2.dp)) {
-                SettingRow("Werbeblocker", "${app.glass.tresor.browser.AdBlock.count} bekannte Werbe- und Tracker-Adressen") {
-                    GlassSwitch(adOn, "Werbeblocker") { adOn = it; App.prefs.edit().putBoolean("adblock", it).apply() }
+                SettingRow(tl("Werbeblocker"), tl("%1\$s bekannte Werbe- und Tracker-Adressen", app.glass.tresor.browser.AdBlock.count)) {
+                    GlassSwitch(adOn, tl("Werbeblocker")) { adOn = it; App.prefs.edit().putBoolean("adblock", it).apply() }
                 }
                 if (adOn && host.isNotEmpty()) {
-                    SettingRow("Für $host ausschalten", "Falls die Seite sonst nicht richtig funktioniert", showDivider = true) {
-                        GlassSwitch(host in adOffSites, "Für diese Seite aus") { off ->
+                    SettingRow(tl("Für %1\$s ausschalten", host), tl("Falls die Seite sonst nicht richtig funktioniert"), showDivider = true) {
+                        GlassSwitch(host in adOffSites, tl("Für diese Seite aus")) { off ->
                             adOffSites = if (off) adOffSites + host else adOffSites - host
                             BrowserData.saveAdOffSites(vault, adOffSites, area)
                             tab.web?.reload()
@@ -662,7 +663,7 @@ fun BrowserScreen(disguise: Boolean = false) {
 
         // ── Favoriten ──
         Sheet(showBookmarks, { showBookmarks = false }) {
-            SheetHeader(Ic.note, "Favoriten", if (bookmarks.isEmpty()) "Noch keine Favoriten. Tippe auf + in der Leiste." else if (vault != null) "Verschlüsselt gespeichert." else null)
+            SheetHeader(Ic.note, tl("Favoriten"), if (bookmarks.isEmpty()) tl("Noch keine Favoriten. Tippe auf + in der Leiste.") else if (vault != null) tl("Verschlüsselt gespeichert.") else null)
             Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 bookmarks.forEach { b ->
                     Row(
@@ -679,7 +680,7 @@ fun BrowserScreen(disguise: Boolean = false) {
                         }
                     }
                 }
-                if (bookmarks.isNotEmpty()) Text("Lange drücken zum Entfernen", style = G.footnote.copy(color = G.faint))
+                if (bookmarks.isNotEmpty()) Text(tl("Lange drücken zum Entfernen"), style = G.footnote.copy(color = G.faint))
             }
             Spacer(Modifier.navigationBarsPadding())
         }
@@ -687,9 +688,9 @@ fun BrowserScreen(disguise: Boolean = false) {
         // ── Bereiche (nur im Tresor) ──
         if (vault != null) {
             Sheet(showAreas, { showAreas = false }) {
-                SheetHeader(Ic.globe, "Browser-Bereiche", "Jeder Bereich hat eigene Tabs und Favoriten. Bereiche lassen sich wie Ordner schützen und verstecken.")
+                SheetHeader(Ic.globe, "Browser-Bereiche", tl("Jeder Bereich hat eigene Tabs und Favoriten. Bereiche lassen sich wie Ordner schützen und verstecken."))
                 Column(Modifier.fillMaxWidth().glass(sq(20)).padding(6.dp)) {
-                    AreaRow("Standard", null, area == null) { showAreas = false; if (area != null) switchArea(null) }
+                    AreaRow(tl("Standard"), null, area == null) { showAreas = false; if (area != null) switchArea(null) }
                     BrowserAreas.visible(vault).forEach { f ->
                         val open = vault.isFolderUnlocked(f.id)
                         AreaRow(f.name, if (!open) Ic.lock else if (f.hidden) Ic.eyeOff else null, area == f.id) {
@@ -699,20 +700,20 @@ fun BrowserScreen(disguise: Boolean = false) {
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                PillButton("Neuer Bereich", icon = Ic.plus, modifier = Modifier.fillMaxWidth()) { showAreas = false; newAreaName = ""; newArea = true }
+                PillButton(tl("Neuer Bereich"), icon = Ic.plus, modifier = Modifier.fillMaxWidth()) { showAreas = false; newAreaName = ""; newArea = true }
                 if (area != null) {
                     Spacer(Modifier.height(10.dp))
-                    PillButton("Schutz & Verstecken", icon = Ic.lock, modifier = Modifier.fillMaxWidth()) { showAreas = false; App.nav.push(Screen.FolderSettings(area)) }
+                    PillButton(tl("Schutz & Verstecken"), icon = Ic.lock, modifier = Modifier.fillMaxWidth()) { showAreas = false; App.nav.push(Screen.FolderSettings(area)) }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("Lange auf den Bereichsnamen drücken öffnet versteckte Bereiche per Code.", style = G.footnote.copy(color = G.faint), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                Text(tl("Lange auf den Bereichsnamen drücken öffnet versteckte Bereiche per Code."), style = G.footnote.copy(color = G.faint), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.navigationBarsPadding())
             }
             Sheet(newArea, { newArea = false }) {
-                SheetHeader(Ic.plus, "Neuer Bereich", "Zum Beispiel „Privat“. Eigene Tabs und Favoriten, getrennt vom Rest.")
-                GlassField(newAreaName, { newAreaName = it.take(40) }, "Name", autoFocus = newArea)
+                SheetHeader(Ic.plus, tl("Neuer Bereich"), tl("Zum Beispiel „Privat“. Eigene Tabs und Favoriten, getrennt vom Rest."))
+                GlassField(newAreaName, { newAreaName = it.take(40) }, tl("Name"), autoFocus = newArea)
                 Spacer(Modifier.height(12.dp))
-                PillButton("Anlegen", primary = true, enabled = newAreaName.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+                PillButton(tl("Anlegen"), primary = true, enabled = newAreaName.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
                     val f = BrowserAreas.create(vault, newAreaName)
                     newArea = false
                     switchArea(f.id)
@@ -737,7 +738,7 @@ private fun AreaRow(name: String, icon: ImageVector?, selected: Boolean, onClick
         Spacer(Modifier.width(12.dp))
         Text(name, style = G.headline.copy(fontSize = 16.sp), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (icon != null) Icon(icon, null, tint = G.dim, modifier = Modifier.size(16.dp))
-        if (selected) { Spacer(Modifier.width(8.dp)); Icon(Ic.check, "gewählt", tint = G.accentText, modifier = Modifier.size(18.dp)) }
+        if (selected) { Spacer(Modifier.width(8.dp)); Icon(Ic.check, tl("gewählt"), tint = G.accentText, modifier = Modifier.size(18.dp)) }
     }
 }
 
@@ -755,7 +756,7 @@ private fun StartPage(bookmarks: List<Bookmark>, disguise: Boolean, tor: Boolean
         ) {
             Icon(Ic.search, null, tint = G.dim, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(12.dp))
-            Text("Suchen oder Adresse eingeben", style = G.body.copy(color = G.faint))
+            Text(tl("Suchen oder Adresse eingeben"), style = G.body.copy(color = G.faint))
         }
 
         Text("FAVORITEN", style = G.caption, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
@@ -782,22 +783,22 @@ private fun StartPage(bookmarks: List<Bookmark>, disguise: Boolean, tor: Boolean
         }
 
         if (!disguise) {
-            TipCard("browser", "Mehr Privatsphäre", "Menü ⋯ → „Über Tor surfen“ versteckt deine IP. Ein VPN wie Proton VPN wirkt automatisch auch hier. Tippe oben auf den Bereichsnamen für eigene, geschützte Bereiche.")
+            TipCard("browser", tl("Mehr Privatsphäre"), tl("Menü ⋯ → „Über Tor surfen“ versteckt deine IP. Ein VPN wie Proton VPN wirkt automatisch auch hier. Tippe oben auf den Bereichsnamen für eigene, geschützte Bereiche."))
             Row(Modifier.fillMaxWidth().glass(sq(22)).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Ic.shield, null, tint = if (tor) Color(0xFFB98CFF) else G.mint, modifier = Modifier.size(26.dp))
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text(if (tor) "Tor-Modus" else "Kein Verlauf, keine Spuren", style = G.headline.copy(fontSize = 15.sp))
+                    Text(if (tor) "Tor-Modus" else tl("Kein Verlauf, keine Spuren"), style = G.headline.copy(fontSize = 15.sp))
                     Text(
-                        if (tor) "Alle Seiten laufen über Tor – Webseiten sehen deine IP nicht. .onion-Adressen funktionieren."
-                        else "Cookies und Website-Daten werden beim Sperren gelöscht. Downloads landen verschlüsselt im Tresor.",
+                        if (tor) tl("Alle Seiten laufen über Tor – Webseiten sehen deine IP nicht. .onion-Adressen funktionieren.")
+                        else tl("Cookies und Website-Daten werden beim Sperren gelöscht. Downloads landen verschlüsselt im Tresor."),
                         style = G.footnote
                     )
                 }
             }
             Text(
-                if (tor) "Für höchste Anonymität (Schutz vor Wiedererkennung) nutze den echten Tor Browser – Menü ⋯."
-                else "Webseiten sehen deine normale Internet-Adresse. Für mehr: Menü ⋯ → „Über Tor surfen“.",
+                if (tor) tl("Für höchste Anonymität (Schutz vor Wiedererkennung) nutze den echten Tor Browser – Menü ⋯.")
+                else tl("Webseiten sehen deine normale Internet-Adresse. Für mehr: Menü ⋯ → „Über Tor surfen“."),
                 style = G.footnote.copy(color = G.faint), modifier = Modifier.padding(horizontal = 4.dp)
             )
         }

@@ -1,5 +1,6 @@
 package app.glass.tresor.music
 
+import app.glass.tresor.ui.tl
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -53,17 +54,17 @@ class MusicService : Service() {
 
         private fun build(ctx: Context): Notification {
             val nm = ctx.getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(NotificationChannel(CH, "Musik", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+            nm.createNotificationChannel(NotificationChannel(CH, tl("Musik"), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
             val playing = MusicPlayer.playing
             return NotificationCompat.Builder(ctx, CH)
                 .setSmallIcon(R.drawable.ic_stat_sync)
-                .setContentTitle(if (playing) "Wiedergabe" else "Pausiert")
+                .setContentTitle(if (playing) tl("Wiedergabe") else tl("Pausiert"))
                 .setOngoing(playing)
                 .setSilent(true)
                 .setVisibility(NotificationCompat.VISIBILITY_SECRET)
-                .addAction(0, if (playing) "Pause" else "Abspielen", pi(ctx, ACTION_TOGGLE, 1))
-                .apply { if (!MusicPlayer.detached) addAction(0, "Weiter", pi(ctx, ACTION_NEXT, 2)) }
-                .addAction(0, "Stopp", pi(ctx, ACTION_STOP, 3))
+                .addAction(0, if (playing) tl("Pause") else tl("Abspielen"), pi(ctx, ACTION_TOGGLE, 1))
+                .apply { if (!MusicPlayer.detached) addAction(0, tl("Weiter"), pi(ctx, ACTION_NEXT, 2)) }
+                .addAction(0, tl("Stopp"), pi(ctx, ACTION_STOP, 3))
                 .build()
         }
     }

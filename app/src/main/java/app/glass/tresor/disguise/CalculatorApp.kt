@@ -1,5 +1,6 @@
 package app.glass.tresor.disguise
 
+import app.glass.tresor.ui.tl
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -121,7 +122,7 @@ fun CalculatorApp() {
             )
             // Live-Ergebnis
             Text(
-                if (error) "Ungültige Rechnung" else preview ?: "",
+                if (error) tl("Ungültige Rechnung") else preview ?: "",
                 style = androidx.compose.ui.text.TextStyle(fontSize = 26.sp, color = if (error) Color(0xFFFF8A8A) else Color.White.copy(alpha = 0.5f)),
                 textAlign = TextAlign.End,
                 maxLines = 1,

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_tresor">Trezor</string>
+    <string name="label_rechner">Kalkulator</string>
+    <string name="label_kalender">Kalendar</string>
+    <string name="label_checkliste">Lista</string>
+    <string name="label_news">Vesti</string>
+    <string name="label_musik">Muzika</string>
+    <string name="label_notizen">Beleške</string>
+    <string name="label_wetter">Vreme</string>
+    <string name="label_browser">Pregledač</string>
+    <string name="widget_weather">Trenutno vreme</string>
+</resources>

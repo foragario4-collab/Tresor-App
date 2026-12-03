@@ -1,5 +1,6 @@
 package app.glass.tresor.disguise
 
+import app.glass.tresor.ui.tl
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -105,14 +106,14 @@ fun CalendarApp() {
     var title by remember { mutableStateOf("") }
     var time by remember { mutableStateOf("") }
     val view = LocalView.current
-    val locale = Locale.GERMANY
+    val locale = app.glass.tresor.ui.I18n.locale
 
     GlassBackground(calBlobs) {
         Column(Modifier.fillMaxSize()) {
             TopBar(onBack = null) {
-                GlassIconButton(Ic.back, "Voriger Monat") { dir = -1; month = month.minusMonths(1) }
-                GlassIconButton(Ic.forward, "Nächster Monat") { dir = 1; month = month.plusMonths(1) }
-                GlassIconButton(Ic.plus, "Termin hinzufügen") { title = ""; time = ""; adding = true }
+                GlassIconButton(Ic.back, tl("Voriger Monat")) { dir = -1; month = month.minusMonths(1) }
+                GlassIconButton(Ic.forward, tl("Nächster Monat")) { dir = 1; month = month.plusMonths(1) }
+                GlassIconButton(Ic.plus, tl("Termin hinzufügen")) { title = ""; time = ""; adding = true }
             }
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp).padding(top = 14.dp, bottom = 40.dp),
@@ -133,7 +134,7 @@ fun CalendarApp() {
                 ) { m ->
                     Column(Modifier.fillMaxWidth().glass(sq(28)).padding(horizontal = 10.dp, vertical = 14.dp)) {
                         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-                            listOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So").forEach {
+                            listOf(tl("Mo"), tl("Di"), tl("Mi"), tl("Do"), tl("Fr"), tl("Sa"), tl("So")).forEach {
                                 Text(it, style = G.caption, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                             }
                         }
@@ -171,11 +172,11 @@ fun CalendarApp() {
                 }
 
                 val dayName = selected.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
-                Text("$dayName, ${selected.dayOfMonth}. ${selected.month.getDisplayName(TextStyle.FULL, locale)}", style = G.headline.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.85f)))
+                Text(tl("%1\$s, %2\$s. %3\$s", dayName, selected.dayOfMonth, selected.month.getDisplayName(TextStyle.FULL, locale)), style = G.headline.copy(fontSize = 15.sp, color = Color.White.copy(alpha = 0.85f)))
                 val todays = events.filter { it.date == selected.toString() }.sortedBy { it.time }
                 if (todays.isEmpty()) {
                     Text(
-                        "Keine Termine", style = G.callout.copy(color = G.dim),
+                        tl("Keine Termine"), style = G.callout.copy(color = G.dim),
                         modifier = Modifier.fillMaxWidth().glass(sq(22)).padding(18.dp),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
@@ -193,23 +194,23 @@ fun CalendarApp() {
                                 Spacer(Modifier.width(12.dp))
                                 Column {
                                     Text(e.title, style = G.body.copy(fontSize = 16.sp, fontWeight = FontWeight.Medium))
-                                    Text(e.time.ifBlank { "Ganztägig" }, style = G.footnote)
+                                    Text(e.time.ifBlank { tl("Ganztägig") }, style = G.footnote)
                                 }
                             }
                         }
                     }
-                    Text("Termin lange drücken zum Löschen", style = G.footnote.copy(color = G.faint), modifier = Modifier.padding(start = 4.dp))
+                    Text(tl("Termin lange drücken zum Löschen"), style = G.footnote.copy(color = G.faint), modifier = Modifier.padding(start = 4.dp))
                 }
             }
         }
 
         Sheet(adding, { adding = false }) {
-            SheetHeader(Ic.calendar, "Neuer Termin", "${selected.dayOfMonth}. ${selected.month.getDisplayName(TextStyle.FULL, locale)} ${selected.year}")
-            GlassField(title, { title = it }, "Titel", autoFocus = adding)
+            SheetHeader(Ic.calendar, tl("Neuer Termin"), tl("%1\$s. %2\$s %3\$s", selected.dayOfMonth, selected.month.getDisplayName(TextStyle.FULL, locale), selected.year))
+            GlassField(title, { title = it }, tl("Titel"), autoFocus = adding)
             Spacer(Modifier.height(10.dp))
-            GlassField(time, { time = it }, "Uhrzeit (z. B. 18:00)")
+            GlassField(time, { time = it }, tl("Uhrzeit (z. B. 18:00)"))
             Spacer(Modifier.height(14.dp))
-            PillButton("Hinzufügen", primary = true, enabled = title.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+            PillButton(tl("Hinzufügen"), primary = true, enabled = title.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
                 events = events + Event(selected.toString(), title.trim(), time.trim())
                 saveEvents(events)
                 adding = false

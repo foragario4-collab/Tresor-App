@@ -1,5 +1,6 @@
 package app.glass.tresor.ui.screens
 
+import app.glass.tresor.ui.tl
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
@@ -81,19 +82,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 fun kindTitle(kind: FolderKind, filter: ItemType?) = when {
-    kind == FolderKind.MEDIA && filter == ItemType.VIDEO -> "Videos"
-    kind == FolderKind.MEDIA -> "Fotos"
-    kind == FolderKind.FILES -> "Dateien"
-    kind == FolderKind.MUSIC -> "Musik"
-    kind == FolderKind.CHAT -> "Chat"
-    else -> "Notizen"
+    kind == FolderKind.MEDIA && filter == ItemType.VIDEO -> tl("Videos")
+    kind == FolderKind.MEDIA -> tl("Fotos")
+    kind == FolderKind.FILES -> tl("Dateien")
+    kind == FolderKind.MUSIC -> tl("Musik")
+    kind == FolderKind.CHAT -> tl("Chat")
+    else -> tl("Notizen")
 }
 
 fun protectionLabel(p: Protection) = when (p) {
     Protection.NONE -> ""
-    Protection.PIN -> "Tresor-PIN"
-    Protection.PASSWORD -> "Eigenes Passwort"
-    Protection.SYSTEM -> "Systemsperre"
+    Protection.PIN -> tl("Tresor-PIN")
+    Protection.PASSWORD -> tl("Eigenes Passwort")
+    Protection.SYSTEM -> tl("Systemsperre")
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -108,7 +109,7 @@ fun AlbumsScreen(kind: FolderKind, filter: ItemType?) {
     // Ältere Tresore haben noch keinen Musik-Ordner → beim ersten Öffnen anlegen
     androidx.compose.runtime.LaunchedEffect(kind) {
         if (kind == FolderKind.MUSIC && vault.folders.none { it.kind == FolderKind.MUSIC }) {
-            try { vault.createFolder("Musik", FolderKind.MUSIC) } catch (_: Exception) {}
+            try { vault.createFolder(tl("Musik"), FolderKind.MUSIC) } catch (_: Exception) {}
         }
     }
     val all = vault.folders.filter { it.kind == kind }
@@ -120,7 +121,7 @@ fun AlbumsScreen(kind: FolderKind, filter: ItemType?) {
     fun lockNow(f: Folder) {
         vault.revealed.remove(f.id)
         vault.relockFolder(f.id)
-        App.toast(if (f.hidden) "Wieder versteckt" else "Wieder gesperrt")
+        App.toast(if (f.hidden) tl("Wieder versteckt") else tl("Wieder gesperrt"))
     }
 
     fun open(f: Folder, settings: Boolean) {
@@ -157,7 +158,7 @@ fun AlbumsScreen(kind: FolderKind, filter: ItemType?) {
                     )
                     if (kind != FolderKind.BROWSER && kind != FolderKind.CHAT) {
                         Spacer(Modifier.height(10.dp))
-                        TipCard("albums", "Versteckte Ordner", "Unten „Neuer Ordner“ lange drücken und den Code eingeben – so holst du versteckte Ordner hervor. Das Schloss am Ordner versteckt ihn sofort wieder.")
+                        TipCard("albums", tl("Versteckte Ordner"), tl("Unten „Neuer Ordner“ lange drücken und den Code eingeben – so holst du versteckte Ordner hervor. Das Schloss am Ordner versteckt ihn sofort wieder."))
                     }
                 }
             }
@@ -165,7 +166,7 @@ fun AlbumsScreen(kind: FolderKind, filter: ItemType?) {
 
             if (protectedF.isNotEmpty()) {
                 item(span = { GridItemSpan(2) }) {
-                    Text("GESCHÜTZT", style = G.caption, modifier = Modifier.padding(start = 4.dp, top = 6.dp))
+                    Text(tl("GESCHÜTZT"), style = G.caption, modifier = Modifier.padding(start = 4.dp, top = 6.dp))
                 }
                 items(protectedF, key = { it.id }) { f ->
                     Box(Modifier.animateItem()) {
@@ -175,12 +176,12 @@ fun AlbumsScreen(kind: FolderKind, filter: ItemType?) {
             }
             if (all.isEmpty()) {
                 item(span = { GridItemSpan(2) }) {
-                    Text("Noch keine Ordner", style = G.callout.copy(color = G.dim))
+                    Text(tl("Noch keine Ordner"), style = G.callout.copy(color = G.dim))
                 }
             }
             item(span = { GridItemSpan(2) }) {
                 Text(
-                    "Ordner lange drücken für Schutz und Einstellungen. Schloss antippen sperrt sofort wieder.",
+                    tl("Ordner lange drücken für Schutz und Einstellungen. Schloss antippen sperrt sofort wieder."),
                     style = G.footnote.copy(color = G.faint),
                     modifier = Modifier.padding(top = 8.dp, start = 4.dp)
                 )
@@ -200,7 +201,7 @@ fun AlbumsScreen(kind: FolderKind, filter: ItemType?) {
         ) {
             Icon(Ic.plus, null, tint = Color.White, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Neuer Ordner", style = G.callout.copy(color = Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+            Text(tl("Neuer Ordner"), style = G.callout.copy(color = Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
         }
 
         NewFolderSheet(newFolder, kind, onDismiss = { newFolder = false })
@@ -265,14 +266,14 @@ private fun FolderCard(vault: Vault, f: Folder, filter: ItemType?, onLong: () ->
                         .pressable(CircleShape, scaleTo = 0.85f, enabled = onLockNow != null) { onLockNow?.invoke() }
                         .clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)),
                     contentAlignment = Alignment.Center
-                ) { Icon(if (f.hidden) Ic.eyeOff else Ic.unlock, if (f.hidden) "Wieder verstecken" else "Wieder sperren", tint = Color.White, modifier = Modifier.size(15.dp)) }
+                ) { Icon(if (f.hidden) Ic.eyeOff else Ic.unlock, if (f.hidden) tl("Wieder verstecken") else tl("Wieder sperren"), tint = Color.White, modifier = Modifier.size(15.dp)) }
             }
         }
         Column(Modifier.padding(horizontal = 4.dp)) {
             Text(f.name, style = G.headline.copy(fontSize = 16.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             val sub = when {
-                f.isProtected && !unlocked -> protectionLabel(f.protection) + if (f.hidden) " · ausgeblendet" else ""
-                f.hidden && !f.isProtected -> "${items.size} · ausgeblendet"
+                f.isProtected && !unlocked -> protectionLabel(f.protection) + if (f.hidden) tl(" · ausgeblendet") else ""
+                f.hidden && !f.isProtected -> tl("%1\$s · ausgeblendet", items.size)
                 else -> "${items.size}"
             }
             Text(sub, style = G.footnote)
@@ -285,10 +286,10 @@ private fun androidx.compose.foundation.layout.BoxScope.NewFolderSheet(visible: 
     var name by remember(visible) { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     Sheet(visible, onDismiss) {
-        SheetHeader(Ic.folder, "Neuer Ordner", null)
-        GlassField(name, { name = it }, "Name", autoFocus = visible)
+        SheetHeader(Ic.folder, tl("Neuer Ordner"), null)
+        GlassField(name, { name = it }, tl("Name"), autoFocus = visible)
         Spacer(Modifier.height(14.dp))
-        PillButton("Erstellen", primary = true, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+        PillButton(tl("Erstellen"), primary = true, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
             val v = App.vault ?: return@PillButton
             val n = name.trim()
             scope.launch {
@@ -324,7 +325,7 @@ fun androidx.compose.foundation.layout.BoxScope.FolderUnlockSheet(
             busy = false
             if (ok) onUnlocked(f) else {
                 view.performHapticFeedback(HapticFeedbackConstants.REJECT)
-                error = "Falsch – bitte nochmal."
+                error = tl("Falsch – bitte nochmal.")
                 secret = ""
             }
         }
@@ -332,11 +333,11 @@ fun androidx.compose.foundation.layout.BoxScope.FolderUnlockSheet(
 
     fun trySystem() {
         if (f == null) return
-        val c = vault.folderSysCipher(f.id) ?: run { error = "Systemsperre nicht verfügbar – nutze die PIN."; return }
-        Auth.prompt(activity, "„${f.name}“ öffnen", null, c, onSuccess = { ok ->
+        val c = vault.folderSysCipher(f.id) ?: run { error = tl("Systemsperre nicht verfügbar – nutze die PIN."); return }
+        Auth.prompt(activity, tl("„%1\$s“ öffnen", f.name), null, c, onSuccess = { ok ->
             scope.launch {
                 val success = withContext(Dispatchers.Default) { vault.unlockFolderSys(f.id, ok) }
-                if (success) onUnlocked(f) else error = "Entsperren fehlgeschlagen."
+                if (success) onUnlocked(f) else error = tl("Entsperren fehlgeschlagen.")
             }
         }, onFail = {})
     }
@@ -345,27 +346,27 @@ fun androidx.compose.foundation.layout.BoxScope.FolderUnlockSheet(
         if (f == null) return@Sheet
         val isPw = f.protection == Protection.PASSWORD
         SheetHeader(
-            Ic.lock, "„${f.name}“ ist geschützt",
+            Ic.lock, tl("„%1\$s“ ist geschützt", f.name),
             error ?: when (f.protection) {
-                Protection.PASSWORD -> "Gib das Passwort für diesen Ordner ein."
-                Protection.SYSTEM -> "Mit Systemsperre oder Tresor-PIN öffnen."
-                else -> "Gib deinen Tresor-Code ein."
+                Protection.PASSWORD -> tl("Gib das Passwort für diesen Ordner ein.")
+                Protection.SYSTEM -> tl("Mit Systemsperre oder Tresor-PIN öffnen.")
+                else -> tl("Gib deinen Tresor-Code ein.")
             }
         )
         GlassField(
             secret, { secret = it; error = null },
-            if (isPw) "Passwort" else "Tresor-Code",
+            if (isPw) tl("Passwort") else tl("Tresor-Code"),
             password = true, numeric = !isPw, autoFocus = f.protection != Protection.SYSTEM,
             onDone = { trySecret() }
         )
         Spacer(Modifier.height(14.dp))
         Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.Center) {
             if (busy) CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(26.dp))
-            else PillButton("Entsperren", primary = true, enabled = secret.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { trySecret() }
+            else PillButton(tl("Entsperren"), primary = true, enabled = secret.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { trySecret() }
         }
         if (f.protection == Protection.SYSTEM) {
             Spacer(Modifier.height(10.dp))
-            PillButton("Systemsperre verwenden", icon = Ic.fingerprint, modifier = Modifier.fillMaxWidth()) { trySystem() }
+            PillButton(tl("Systemsperre verwenden"), icon = Ic.fingerprint, modifier = Modifier.fillMaxWidth()) { trySystem() }
         }
         Spacer(Modifier.navigationBarsPadding())
     }
@@ -399,14 +400,14 @@ fun androidx.compose.foundation.layout.BoxScope.FolderCodeSheet(
     fun done(opened: List<String>) {
         if (opened.isEmpty()) {
             view.performHapticFeedback(HapticFeedbackConstants.REJECT)
-            error = "Kein Ordner gefunden."
+            error = tl("Kein Ordner gefunden.")
             code = ""
             wrong++
         } else {
             wrong = 0
             onDismiss()
-            val what = when (kind) { FolderKind.CHAT -> "Konto" to "Konten"; FolderKind.BROWSER -> "Bereich" to "Bereiche"; else -> "Ordner" to "Ordner" }
-            App.toast(if (opened.size == 1) "1 ${what.first} geöffnet" else "${opened.size} ${what.second} geöffnet")
+            val what = when (kind) { FolderKind.CHAT -> tl("Konto") to tl("Konten"); FolderKind.BROWSER -> tl("Bereich") to tl("Bereiche"); else -> tl("Ordner") to tl("Ordner") }
+            App.toast(if (opened.size == 1) tl("1 %1\$s geöffnet", what.first) else tl("%1\$s %2\$s geöffnet", opened.size, what.second))
             onOpened(opened)
         }
     }
@@ -437,7 +438,7 @@ fun androidx.compose.foundation.layout.BoxScope.FolderCodeSheet(
             done(emptyList())
             return
         }
-        Auth.prompt(activity, "Ordner öffnen", null, c, onSuccess = { ok ->
+        Auth.prompt(activity, tl("Ordner öffnen"), null, c, onSuccess = { ok ->
             scope.launch {
                 val opened = withContext(Dispatchers.Default) { vault.unlockAllSys(ok, kind) }
                 done(opened)
@@ -446,14 +447,14 @@ fun androidx.compose.foundation.layout.BoxScope.FolderCodeSheet(
     }
 
     Sheet(visible, onDismiss) {
-        SheetHeader(Ic.keypad, "Ordner öffnen", error ?: "Code eingeben – es erscheinen genau die Ordner mit diesem Code.")
+        SheetHeader(Ic.keypad, tl("Ordner öffnen"), error ?: tl("Code eingeben – es erscheinen genau die Ordner mit diesem Code."))
         if (!letters) {
             // Wie der Sperrbildschirm am iPhone: Punkte mittig, runde Glastasten
             val fingerKey: @Composable () -> Unit = {
                 Box(
                     Modifier.fillMaxSize().pressable(CircleShape, scaleTo = 0.9f) { tryFinger() },
                     contentAlignment = Alignment.Center
-                ) { Icon(Ic.fingerprint, "Mit Fingerabdruck oder Gesicht", tint = Color.White, modifier = Modifier.size(32.dp)) }
+                ) { Icon(Ic.fingerprint, tl("Mit Fingerabdruck oder Gesicht"), tint = Color.White, modifier = Modifier.size(32.dp)) }
             }
             CodePad(
                 code = code,
@@ -465,7 +466,7 @@ fun androidx.compose.foundation.layout.BoxScope.FolderCodeSheet(
         } else {
             GlassField(
                 code, { code = it; error = null },
-                "Code",
+                tl("Code"),
                 password = true, numeric = false, autoFocus = visible,
                 onDone = { tryCode() }
             )
@@ -473,10 +474,10 @@ fun androidx.compose.foundation.layout.BoxScope.FolderCodeSheet(
         }
         Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.Center) {
             if (busy) CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(26.dp))
-            else PillButton("Öffnen", primary = true, enabled = code.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { tryCode() }
+            else PillButton(tl("Öffnen"), primary = true, enabled = code.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { tryCode() }
         }
         Text(
-            if (letters) "Nur Zahlen" else "Code mit Buchstaben",
+            if (letters) tl("Nur Zahlen") else tl("Code mit Buchstaben"),
             style = G.footnote.copy(color = G.dim),
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
@@ -486,11 +487,11 @@ fun androidx.compose.foundation.layout.BoxScope.FolderCodeSheet(
         )
         if (letters && Auth.available(activity)) {
             Spacer(Modifier.height(6.dp))
-            PillButton("Mit Fingerabdruck / Gesicht", icon = Ic.fingerprint, enabled = !busy, modifier = Modifier.fillMaxWidth()) { tryFinger() }
+            PillButton(tl("Mit Fingerabdruck / Gesicht"), icon = Ic.fingerprint, enabled = !busy, modifier = Modifier.fillMaxWidth()) { tryFinger() }
         }
         if (anyRevealed) {
             Spacer(Modifier.height(10.dp))
-            PillButton("Wieder verstecken", icon = Ic.eyeOff, modifier = Modifier.fillMaxWidth()) {
+            PillButton(tl("Wieder verstecken"), icon = Ic.eyeOff, modifier = Modifier.fillMaxWidth()) {
                 vault.hideRevealed()
                 App.relockUnused()
                 onDismiss()

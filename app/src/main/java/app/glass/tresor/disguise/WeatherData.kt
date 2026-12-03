@@ -1,5 +1,6 @@
 package app.glass.tresor.disguise
 
+import app.glass.tresor.ui.tl
 import android.content.Context
 import android.content.SharedPreferences
 import org.json.JSONArray
@@ -103,26 +104,26 @@ object WeatherData {
 
     /** WMO-Wettercode → Beschreibung. */
     fun text(code: Int): String = when (code) {
-        0 -> "Klar"
-        1 -> "Überwiegend klar"
-        2 -> "Teilweise bewölkt"
-        3 -> "Bedeckt"
-        45, 48 -> "Nebel"
-        51, 53, 55 -> "Nieselregen"
-        56, 57 -> "Gefrierender Niesel"
-        61 -> "Leichter Regen"
-        63 -> "Regen"
-        65 -> "Starker Regen"
-        66, 67 -> "Gefrierender Regen"
-        71 -> "Leichter Schneefall"
-        73 -> "Schneefall"
-        75 -> "Starker Schneefall"
-        77 -> "Schneegriesel"
-        80, 81 -> "Regenschauer"
-        82 -> "Heftige Schauer"
-        85, 86 -> "Schneeschauer"
-        95 -> "Gewitter"
-        96, 99 -> "Gewitter mit Hagel"
+        0 -> tl("Klar")
+        1 -> tl("Überwiegend klar")
+        2 -> tl("Teilweise bewölkt")
+        3 -> tl("Bedeckt")
+        45, 48 -> tl("Nebel")
+        51, 53, 55 -> tl("Nieselregen")
+        56, 57 -> tl("Gefrierender Niesel")
+        61 -> tl("Leichter Regen")
+        63 -> tl("Regen")
+        65 -> tl("Starker Regen")
+        66, 67 -> tl("Gefrierender Regen")
+        71 -> tl("Leichter Schneefall")
+        73 -> tl("Schneefall")
+        75 -> tl("Starker Schneefall")
+        77 -> tl("Schneegriesel")
+        80, 81 -> tl("Regenschauer")
+        82 -> tl("Heftige Schauer")
+        85, 86 -> tl("Schneeschauer")
+        95 -> tl("Gewitter")
+        96, 99 -> tl("Gewitter mit Hagel")
         else -> "–"
     }
 

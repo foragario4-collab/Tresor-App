@@ -1,5 +1,6 @@
 package app.glass.tresor.browser
 
+import app.glass.tresor.ui.tl
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -26,10 +27,10 @@ object BrowserAreas {
         return null
     }
 
-    fun name(v: Vault, area: String?): String = if (area == null) "Standard" else v.folder(area)?.name ?: "Bereich"
+    fun name(v: Vault, area: String?): String = if (area == null) tl("Standard") else v.folder(area)?.name ?: tl("Bereich")
 
     fun visible(v: Vault): List<Folder> =
         v.folders.toList().filter { it.kind == FolderKind.BROWSER && (!it.hidden || it.id in v.revealed) }
 
-    fun create(v: Vault, name: String): Folder = v.createFolder(name.trim().take(40).ifBlank { "Bereich" }, FolderKind.BROWSER)
+    fun create(v: Vault, name: String): Folder = v.createFolder(name.trim().take(40).ifBlank { tl("Bereich") }, FolderKind.BROWSER)
 }

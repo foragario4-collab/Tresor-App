@@ -225,7 +225,7 @@ fun GlassField(
                 Modifier.size(40.dp).pressable(CircleShape, haptic = Haptic.NONE) { show = !show },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(if (show) Ic.eyeOff else Ic.eye, if (show) "Verbergen" else "Anzeigen", tint = G.dim, modifier = Modifier.size(20.dp))
+                Icon(if (show) Ic.eyeOff else Ic.eye, if (show) tl("Verbergen") else tl("Anzeigen"), tint = G.dim, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -278,7 +278,7 @@ fun CodePad(
                     Modifier.size(key).pressable(CircleShape, scaleTo = 0.9f, haptic = Haptic.TICK) { if (code.isNotEmpty()) onChange(code.dropLast(1)) },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(if (code.isEmpty()) "" else "Löschen", style = G.callout.copy(color = Color.White, fontWeight = FontWeight.Medium))
+                    Text(if (code.isEmpty()) "" else tl("Löschen"), style = G.callout.copy(color = Color.White, fontWeight = FontWeight.Medium))
                 }
             }
         }
@@ -340,7 +340,7 @@ fun rememberImport(vault: Vault, targetFid: () -> String?, onDone: (Int) -> Unit
     // Android fragt selbst nach, ob die Originale gelöscht werden dürfen (wie bei Photok)
     val deleter = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
         App.suppressLock = false
-        if (r.resultCode == android.app.Activity.RESULT_OK) App.toast("Originale gelöscht")
+        if (r.resultCode == android.app.Activity.RESULT_OK) App.toast(tl("Originale gelöscht"))
     }
 
     fun offerDeleteOriginals(imported: List<Uri>) {
@@ -353,7 +353,7 @@ fun rememberImport(vault: Vault, targetFid: () -> String?, onDone: (Int) -> Unit
             deleter.launch(androidx.activity.result.IntentSenderRequest.Builder(pi.intentSender).build())
         } catch (e: Exception) {
             App.suppressLock = false
-            App.toast("Originale bitte in der Galerie löschen")
+            App.toast(tl("Originale bitte in der Galerie löschen"))
         }
     }
 
@@ -371,8 +371,8 @@ fun rememberImport(vault: Vault, targetFid: () -> String?, onDone: (Int) -> Unit
             cleanup?.invoke()
             busy = 0
             onDone(n)
-            if (n > 0) App.toast(if (n == 1) "1 Element verschlüsselt" else "$n Elemente verschlüsselt")
-            else App.toast("Import fehlgeschlagen")
+            if (n > 0) App.toast(if (n == 1) tl("1 Element verschlüsselt") else tl("%1\$s Elemente verschlüsselt", n))
+            else App.toast(tl("Import fehlgeschlagen"))
             if (offerDelete) offerDeleteOriginals(done)
         }
     }
@@ -394,7 +394,7 @@ fun rememberImport(vault: Vault, targetFid: () -> String?, onDone: (Int) -> Unit
                     media.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
                 } catch (e: Exception) {
                     App.suppressLock = false
-                    App.toast("Keine Galerie-Auswahl verfügbar")
+                    App.toast(tl("Keine Galerie-Auswahl verfügbar"))
                 }
             },
             pickFiles = {
@@ -457,7 +457,7 @@ fun rememberExport(vault: Vault): (List<Pair<String, Item>>) -> Unit {
                 val parent = DocumentsContract.buildDocumentUriUsingTree(treeUri, DocumentsContract.getTreeDocumentId(treeUri))
                 for ((fid, item) in list) {
                     try {
-                        val name = if (item.type == ItemType.NOTE) "${item.name.ifBlank { "Notiz" }}.txt" else item.name
+                        val name = if (item.type == ItemType.NOTE) tl("%1\$s.txt", item.name.ifBlank { tl("Notiz") }) else item.name
                         val mime = if (item.type == ItemType.NOTE) "text/plain" else item.mime
                         val doc = DocumentsContract.createDocument(ctx.contentResolver, parent, mime, name) ?: continue
                         ctx.contentResolver.openOutputStream(doc)?.use { vault.exportTo(fid, item.id, it) }
@@ -467,7 +467,7 @@ fun rememberExport(vault: Vault): (List<Pair<String, Item>>) -> Unit {
                 }
                 count
             }
-            App.toast(if (n == 1) "1 Element exportiert" else "$n Elemente exportiert")
+            App.toast(if (n == 1) tl("1 Element exportiert") else tl("%1\$s Elemente exportiert", n))
         }
     }
     return { list ->
@@ -494,9 +494,9 @@ suspend fun openWith(ctx: android.content.Context, vault: Vault, fid: String, it
         .setDataAndType(fileUri(ctx, f), item.mime)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     try {
-        ctx.startActivity(Intent.createChooser(i, "Öffnen mit"))
+        ctx.startActivity(Intent.createChooser(i, tl("Öffnen mit")))
     } catch (e: Exception) {
-        App.toast("Keine passende App gefunden")
+        App.toast(tl("Keine passende App gefunden"))
     }
 }
 
@@ -519,11 +519,11 @@ fun BoxScope.ConfirmSheet(
             textColor = if (destructive) G.red else null
         ) { onConfirm() }
         Spacer(Modifier.height(10.dp))
-        PillButton("Abbrechen", modifier = Modifier.fillMaxWidth()) { onDismiss() }
+        PillButton(tl("Abbrechen"), modifier = Modifier.fillMaxWidth()) { onDismiss() }
     }
 }
 
-val dateFmt get() = SimpleDateFormat("d. MMM yyyy", Locale.GERMANY)
+val dateFmt get() = SimpleDateFormat(tl("d. MMM yyyy"), app.glass.tresor.ui.I18n.locale)
 
 @Composable
 fun BusyBanner(count: Int, modifier: Modifier = Modifier) {
@@ -534,7 +534,7 @@ fun BusyBanner(count: Int, modifier: Modifier = Modifier) {
         ) {
             androidx.compose.material3.CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(10.dp))
-            Text("Verschlüssele … noch $count", style = G.callout.copy(fontWeight = FontWeight.Medium))
+            Text(tl("Verschlüssele … noch %1\$s", count), style = G.callout.copy(fontWeight = FontWeight.Medium))
         }
     }
 }

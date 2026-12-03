@@ -1,5 +1,6 @@
 package app.glass.tresor.ui.screens
 
+import app.glass.tresor.ui.tl
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -146,13 +147,13 @@ fun CameraScreen(fid: String, startVideo: Boolean) {
                 scope.launch {
                     val ok = withContext(Dispatchers.IO) { savePhoto(vault, fid, raw, rot, front) }
                     busy = false
-                    if (ok) saved++ else App.toast("Foto konnte nicht gespeichert werden")
+                    if (ok) saved++ else App.toast(tl("Foto konnte nicht gespeichert werden"))
                 }
             }
 
             override fun onError(exception: ImageCaptureException) {
                 busy = false
-                App.toast("Foto fehlgeschlagen")
+                App.toast(tl("Foto fehlgeschlagen"))
             }
         })
     }
@@ -181,14 +182,14 @@ fun CameraScreen(fid: String, startVideo: Boolean) {
                             }
                         }
                         busy = false
-                        if (ok) saved++ else App.toast("Video konnte nicht gespeichert werden")
+                        if (ok) saved++ else App.toast(tl("Video konnte nicht gespeichert werden"))
                     }
                 }
             }
         } catch (e: Exception) {
             recording = null
             shred(file)
-            App.toast("Videoaufnahme nicht möglich")
+            App.toast(tl("Videoaufnahme nicht möglich"))
         }
     }
 
@@ -202,9 +203,9 @@ fun CameraScreen(fid: String, startVideo: Boolean) {
             Column(Modifier.align(Alignment.Center).padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Ic.camera, null, tint = G.dim, modifier = Modifier.size(40.dp))
                 Spacer(Modifier.height(12.dp))
-                Text("Kamera-Zugriff fehlt", style = G.headline)
+                Text(tl("Kamera-Zugriff fehlt"), style = G.headline)
                 Spacer(Modifier.height(12.dp))
-                PillButton("Erlauben", primary = true) { App.suppressLock = true; perms.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)) }
+                PillButton(tl("Erlauben"), primary = true) { App.suppressLock = true; perms.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)) }
             }
         }
 
@@ -213,7 +214,7 @@ fun CameraScreen(fid: String, startVideo: Boolean) {
             Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            CamRound(Ic.close, "Schließen") { App.nav.pop() }
+            CamRound(Ic.close, tl("Schließen")) { App.nav.pop() }
             Spacer(Modifier.weight(1f))
             if (recording != null) {
                 Row(Modifier.glass(Pill).padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -222,10 +223,10 @@ fun CameraScreen(fid: String, startVideo: Boolean) {
                     Text(formatDuration(now - recStart), style = G.callout.copy(color = Color.White))
                 }
             } else if (saved > 0) {
-                Text("$saved verschlüsselt", style = G.footnote.copy(color = Color.White), modifier = Modifier.glass(Pill).padding(horizontal = 14.dp, vertical = 8.dp))
+                Text(tl("%1\$s verschlüsselt", saved), style = G.footnote.copy(color = Color.White), modifier = Modifier.glass(Pill).padding(horizontal = 14.dp, vertical = 8.dp))
             }
             Spacer(Modifier.weight(1f))
-            if (!videoMode) CamRound(Ic.flash, if (flash) "Blitz an" else "Blitz aus", active = flash) { flash = !flash }
+            if (!videoMode) CamRound(Ic.flash, if (flash) tl("Blitz an") else tl("Blitz aus"), active = flash) { flash = !flash }
             else Spacer(Modifier.size(48.dp))
         }
 
@@ -235,8 +236,8 @@ fun CameraScreen(fid: String, startVideo: Boolean) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(Modifier.glass(Pill).padding(4.dp)) {
-                ModeTab("Foto", !videoMode, enabled = recording == null) { videoMode = false }
-                ModeTab("Video", videoMode, enabled = recording == null) { videoMode = true }
+                ModeTab(tl("Foto"), !videoMode, enabled = recording == null) { videoMode = false }
+                ModeTab(tl("Video"), videoMode, enabled = recording == null) { videoMode = true }
             }
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 36.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -249,7 +250,7 @@ fun CameraScreen(fid: String, startVideo: Boolean) {
                         .clip(if (recording != null) app.glass.tresor.ui.sq(10) else CircleShape)
                         .background(if (videoMode) G.red else Color.White)
                 )
-                CamRound(Ic.refresh, "Kamera wechseln", enabled = recording == null) { front = !front }
+                CamRound(Ic.refresh, tl("Kamera wechseln"), enabled = recording == null) { front = !front }
             }
         }
     }

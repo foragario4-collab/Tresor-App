@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_tresor">金庫</string>
+    <string name="label_rechner">電卓</string>
+    <string name="label_kalender">カレンダー</string>
+    <string name="label_checkliste">チェックリスト</string>
+    <string name="label_news">ニュース</string>
+    <string name="label_musik">ミュージック</string>
+    <string name="label_notizen">メモ</string>
+    <string name="label_wetter">天気</string>
+    <string name="label_browser">ブラウザ</string>
+    <string name="widget_weather">現在の天気</string>
+</resources>

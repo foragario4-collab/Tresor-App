@@ -1,5 +1,6 @@
 package app.glass.tresor.disguise
 
+import app.glass.tresor.ui.tl
 import android.Manifest
 import android.content.ContentUris
 import android.content.pm.PackageManager
@@ -164,7 +165,7 @@ fun MusicApp() {
         ) {
             item {
                 Column(Modifier.statusBarsPadding().padding(top = 18.dp, bottom = 12.dp)) {
-                    Text("Musik", style = G.largeTitle)
+                    Text(tl("Musik"), style = G.largeTitle)
                     Spacer(Modifier.height(12.dp))
                     Row(
                         Modifier.fillMaxWidth().height(44.dp).glass(Pill).padding(horizontal = 16.dp),
@@ -173,7 +174,7 @@ fun MusicApp() {
                         Icon(Ic.search, null, tint = G.dim, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Box(Modifier.weight(1f)) {
-                            if (query.isEmpty()) Text("Titel, Interpreten suchen", style = G.body.copy(fontSize = 16.sp, color = G.faint))
+                            if (query.isEmpty()) Text(tl("Titel, Interpreten suchen"), style = G.body.copy(fontSize = 16.sp, color = G.faint))
                             BasicTextField(
                                 value = query, onValueChange = { query = it.take(60) }, singleLine = true,
                                 textStyle = G.body.copy(fontSize = 16.sp), cursorBrush = SolidColor(G.accentText),
@@ -184,16 +185,16 @@ fun MusicApp() {
                         }
                         if (query.isNotEmpty()) {
                             Box(Modifier.size(28.dp).pressable(CircleShape, haptic = Haptic.NONE) { query = "" }, contentAlignment = Alignment.Center) {
-                                Icon(Ic.close, "Leeren", tint = G.dim, modifier = Modifier.size(16.dp))
+                                Icon(Ic.close, tl("Leeren"), tint = G.dim, modifier = Modifier.size(16.dp))
                             }
                         }
                     }
                     if (allowed && shown.isNotEmpty()) {
                         Spacer(Modifier.height(14.dp))
                         Row {
-                            PillButton("Abspielen", icon = Ic.play, height = 42.dp, modifier = Modifier.weight(1f)) { playList(shown, 0) }
+                            PillButton(tl("Abspielen"), icon = Ic.play, height = 42.dp, modifier = Modifier.weight(1f)) { playList(shown, 0) }
                             Spacer(Modifier.width(10.dp))
-                            PillButton("Zufällig", icon = Ic.shuffle, height = 42.dp, modifier = Modifier.weight(1f)) {
+                            PillButton(tl("Zufällig"), icon = Ic.shuffle, height = 42.dp, modifier = Modifier.weight(1f)) {
                                 val l = shown.shuffled(); playList(l, 0)
                             }
                         }
@@ -204,14 +205,14 @@ fun MusicApp() {
                 Column(Modifier.fillMaxWidth().glass(sq(24)).padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Ic.music, null, tint = Color.White, modifier = Modifier.size(36.dp))
                     Spacer(Modifier.height(10.dp))
-                    Text("Deine Musik", style = G.headline)
+                    Text(tl("Deine Musik"), style = G.headline)
                     Spacer(Modifier.height(4.dp))
-                    Text("Erlaube den Zugriff auf Audiodateien, um deine Musik abzuspielen.", style = G.footnote, textAlign = TextAlign.Center)
+                    Text(tl("Erlaube den Zugriff auf Audiodateien, um deine Musik abzuspielen."), style = G.footnote, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(14.dp))
-                    PillButton("Zugriff erlauben", primary = true) { App.suppressLock = true; perm.launch(audioPermission) }
+                    PillButton(tl("Zugriff erlauben"), primary = true) { App.suppressLock = true; perm.launch(audioPermission) }
                 }
             } else if (loaded && songs.isEmpty()) item {
-                Text("Keine Musik auf diesem Gerät gefunden.", style = G.callout.copy(color = G.dim), modifier = Modifier.padding(vertical = 24.dp))
+                Text(tl("Keine Musik auf diesem Gerät gefunden."), style = G.callout.copy(color = G.dim), modifier = Modifier.padding(vertical = 24.dp))
             }
             items(shown, key = { it.id }) { s ->
                 val active = current?.id == s.id
@@ -248,7 +249,7 @@ fun MusicApp() {
                     Icon(if (playing) Ic.pause else Ic.play, "Abspielen/Pause", tint = Color.White, modifier = Modifier.size(22.dp))
                 }
                 Box(Modifier.size(44.dp).pressable(CircleShape, scaleTo = 0.85f) { if (player.hasNextMediaItem()) player.seekToNextMediaItem() }, contentAlignment = Alignment.Center) {
-                    Icon(Ic.next, "Weiter", tint = Color.White, modifier = Modifier.size(22.dp))
+                    Icon(Ic.next, tl("Weiter"), tint = Color.White, modifier = Modifier.size(22.dp))
                 }
             }
         }
@@ -290,8 +291,8 @@ private fun loadSongs(ctx: android.content.Context): List<Song> {
             val iA = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
             val iD = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             while (c.moveToNext()) {
-                val artist = c.getString(iA)?.takeIf { it != "<unknown>" } ?: "Unbekannter Interpret"
-                out += Song(c.getLong(iId), c.getString(iT) ?: "Ohne Titel", artist, c.getLong(iD))
+                val artist = c.getString(iA)?.takeIf { it != "<unknown>" } ?: tl("Unbekannter Interpret")
+                out += Song(c.getLong(iId), c.getString(iT) ?: tl("Ohne Titel"), artist, c.getLong(iD))
             }
         }
     } catch (_: Exception) {

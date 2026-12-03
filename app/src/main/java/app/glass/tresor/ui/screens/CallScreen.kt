@@ -1,5 +1,6 @@
 package app.glass.tresor.ui.screens
 
+import app.glass.tresor.ui.tl
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -87,7 +88,7 @@ private fun CallContent() {
 
     val micPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         App.suppressLock = false
-        if (granted) Calls.accept() else App.toast("Ohne Mikrofon kann der Anruf nicht angenommen werden")
+        if (granted) Calls.accept() else App.toast(tl("Ohne Mikrofon kann der Anruf nicht angenommen werden"))
     }
 
     fun acceptWithMic() {
@@ -137,11 +138,11 @@ private fun CallContent() {
     }
 
     val status = when (phase) {
-        CallPhase.CONNECTING -> "Verbinde über Tor …"
-        CallPhase.RINGING_OUT -> "Klingelt …"
-        CallPhase.INCOMING -> "Eingehender Anruf"
+        CallPhase.CONNECTING -> tl("Verbinde über Tor …")
+        CallPhase.RINGING_OUT -> tl("Klingelt …")
+        CallPhase.INCOMING -> tl("Eingehender Anruf")
         CallPhase.ACTIVE -> Calls.duration(now - Calls.startedAt)
-        CallPhase.ENDED -> Calls.endText.ifBlank { "Beendet" }
+        CallPhase.ENDED -> Calls.endText.ifBlank { tl("Beendet") }
         CallPhase.IDLE -> ""
     }
 
@@ -166,27 +167,27 @@ private fun CallContent() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Ic.lock, null, tint = G.faint, modifier = Modifier.size(12.dp))
                 Spacer(Modifier.width(5.dp))
-                Text("Ende-zu-Ende verschlüsselt · über Tor", style = G.footnote.copy(color = G.faint))
+                Text(tl("Ende-zu-Ende verschlüsselt · über Tor"), style = G.footnote.copy(color = G.faint))
             }
             if (phase == CallPhase.ACTIVE) {
                 Spacer(Modifier.height(6.dp))
-                Text("Über Tor kann die Sprache etwas verzögert ankommen.", style = G.footnote.copy(color = G.faint), textAlign = TextAlign.Center)
+                Text(tl("Über Tor kann die Sprache etwas verzögert ankommen."), style = G.footnote.copy(color = G.faint), textAlign = TextAlign.Center)
             }
 
             Spacer(Modifier.weight(1f))
 
             when (phase) {
                 CallPhase.INCOMING -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    CallButton(Ic.hangup, "Ablehnen", G.red) { Calls.hangup() }
-                    CallButton(Ic.phone, "Annehmen", G.green) { acceptWithMic() }
+                    CallButton(Ic.hangup, tl("Ablehnen"), G.red) { Calls.hangup() }
+                    CallButton(Ic.phone, tl("Annehmen"), G.green) { acceptWithMic() }
                 }
                 CallPhase.ACTIVE -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    CallButton(if (Calls.muted) Ic.micOff else Ic.mic, if (Calls.muted) "Stumm an" else "Stumm", Color.White.copy(alpha = 0.14f), active = Calls.muted) { Calls.toggleMute() }
-                    CallButton(Ic.hangup, "Auflegen", G.red) { Calls.hangup() }
-                    CallButton(Ic.speaker, "Lautsprecher", Color.White.copy(alpha = 0.14f), active = Calls.speaker) { Calls.toggleSpeaker() }
+                    CallButton(if (Calls.muted) Ic.micOff else Ic.mic, if (Calls.muted) tl("Stumm an") else tl("Stumm"), Color.White.copy(alpha = 0.14f), active = Calls.muted) { Calls.toggleMute() }
+                    CallButton(Ic.hangup, tl("Auflegen"), G.red) { Calls.hangup() }
+                    CallButton(Ic.speaker, tl("Lautsprecher"), Color.White.copy(alpha = 0.14f), active = Calls.speaker) { Calls.toggleSpeaker() }
                 }
                 CallPhase.CONNECTING, CallPhase.RINGING_OUT -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    CallButton(Ic.hangup, "Abbrechen", G.red) { Calls.hangup() }
+                    CallButton(Ic.hangup, tl("Abbrechen"), G.red) { Calls.hangup() }
                 }
                 else -> Spacer(Modifier.height(96.dp))
             }

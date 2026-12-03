@@ -1,5 +1,6 @@
 package app.glass.tresor
 
+import app.glass.tresor.ui.tl
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -52,16 +53,16 @@ object Updater {
 
     /** Holt das neueste Release. null = keins gefunden. Wirft bei Netzwerk-/Zugriffsfehlern. */
     fun latest(): Release? {
-        require(repo.isNotEmpty()) { "Kein Repo hinterlegt – bitte über GitHub Actions bauen." }
+        require(repo.isNotEmpty()) { tl("Kein Repo hinterlegt – bitte über GitHub Actions bauen.") }
         val c = open("https://api.github.com/repos/$repo/releases/latest", true, "application/vnd.github+json")
         try {
             when (c.responseCode) {
                 200 -> {}
                 404 -> throw IllegalStateException(
-                    if (token().isEmpty()) "Nicht gefunden. Ist das Repo privat? Dann Token eintragen." else "Kein Release gefunden."
+                    if (token().isEmpty()) tl("Nicht gefunden. Ist das Repo privat? Dann Token eintragen.") else tl("Kein Release gefunden.")
                 )
-                401, 403 -> throw IllegalStateException("Kein Zugriff – Token prüfen.")
-                else -> throw IllegalStateException("GitHub antwortet mit Fehler ${c.responseCode}.")
+                401, 403 -> throw IllegalStateException(tl("Kein Zugriff – Token prüfen."))
+                else -> throw IllegalStateException(tl("GitHub antwortet mit Fehler %1\$s.", c.responseCode))
             }
             val o = JSONObject(c.inputStream.bufferedReader().readText())
             val build = o.optString("tag_name").removePrefix("v").toLongOrNull() ?: return null
@@ -92,11 +93,11 @@ object Updater {
             try {
                 val code = c.responseCode
                 if (code in 300..399) {
-                    url = c.getHeaderField("Location") ?: throw IllegalStateException("Download fehlgeschlagen.")
+                    url = c.getHeaderField("Location") ?: throw IllegalStateException(tl("Download fehlgeschlagen."))
                     auth = false // Weiterleitung zum Speicher von GitHub: ohne Token
                     return@repeat
                 }
-                if (code != 200) throw IllegalStateException("Download fehlgeschlagen ($code).")
+                if (code != 200) throw IllegalStateException(tl("Download fehlgeschlagen (%1\$s).", code))
                 val total = c.contentLengthLong.takeIf { it > 0 } ?: r.size
                 c.inputStream.use { input ->
                     out.outputStream().use { os ->
@@ -116,7 +117,7 @@ object Updater {
                 c.disconnect()
             }
         }
-        throw IllegalStateException("Zu viele Weiterleitungen.")
+        throw IllegalStateException(tl("Zu viele Weiterleitungen."))
     }
 
     /** Laufnummer aus "1.<n>" bzw. "Tresor 1.<n>". */

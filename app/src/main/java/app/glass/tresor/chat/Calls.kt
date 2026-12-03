@@ -1,5 +1,6 @@
 package app.glass.tresor.chat
 
+import app.glass.tresor.ui.tl
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -77,11 +78,11 @@ object Calls {
 
     fun call(e: ChatEngine, c: Contact) {
         val keys = e.keysForCall() ?: return
-        if (!e.callsAllowed(c)) { App.toast("Anrufe sind in diesem Chat ausgeschaltet"); return }
+        if (!e.callsAllowed(c)) { App.toast(tl("Anrufe sind in diesem Chat ausgeschaltet")); return }
         val myGen: Int
         synchronized(lock) {
             if (phase != CallPhase.IDLE && phase != CallPhase.ENDED || pending != null) {
-                App.toast("Es läuft bereits ein Anruf"); return
+                App.toast(tl("Es läuft bereits ein Anruf")); return
             }
             myGen = ++gen
             engine = e; contactId = c.id; myKeys = keys; outgoing = true
@@ -100,12 +101,12 @@ object Calls {
             Thread.sleep(500); port = ChatService.socksPort
         }
         if (gen != myGen) return
-        if (port <= 0) { end(myGen, "Tor ist noch nicht bereit"); return }
+        if (port <= 0) { end(myGen, tl("Tor ist noch nicht bereit")); return }
 
         val s = try {
             Socks.connect(port, c.onion, 80, 60_000)
         } catch (ex: Exception) {
-            end(myGen, "Nicht erreichbar – ist das andere Handy online?"); return
+            end(myGen, tl("Nicht erreichbar – ist das andere Handy online?")); return
         }
         synchronized(lock) {
             if (gen != myGen) { try { s.close() } catch (_: Exception) {}; return }
@@ -124,18 +125,18 @@ object Calls {
             while (answer == null) {
                 when (val st = inp.readInt()) {
                     CallProto.RINGING -> if (gen == myGen) phase = CallPhase.RINGING_OUT
-                    CallProto.DECLINE -> { end(myGen, "Nicht angenommen"); return }
+                    CallProto.DECLINE -> { end(myGen, tl("Nicht angenommen")); return }
                     in 1..CallProto.MAX_HANDSHAKE -> answer = ByteArray(st).also { inp.readFully(it) }
-                    else -> { end(myGen, "Verbindung fehlgeschlagen"); return }
+                    else -> { end(myGen, tl("Verbindung fehlgeschlagen")); return }
                 }
             }
             val peerEph = CallProto.parseAnswer(keys, c.pub, offer.callId, answer)
             val (sk, rk) = CallProto.sessionKeys(offer.eph, peerEph, offer.callId, keys.pub, c.pub, iAmCaller = true)
             startActive(myGen, SecureChannel(s, sk, rk))
         } catch (ex: SocketTimeoutException) {
-            end(myGen, "Keine Antwort")
+            end(myGen, tl("Keine Antwort"))
         } catch (ex: Exception) {
-            end(myGen, if (gen == myGen) "Verbindung fehlgeschlagen" else "")
+            end(myGen, if (gen == myGen) tl("Verbindung fehlgeschlagen") else "")
         } finally {
             Crypto.wipe(offer.eph.priv)
         }
@@ -264,7 +265,7 @@ object Calls {
                 Crypto.wipe(eph.priv)
                 startActive(myGen, SecureChannel(s, sk, rk))
             } catch (ex: Exception) {
-                end(myGen, "Verbindung fehlgeschlagen")
+                end(myGen, tl("Verbindung fehlgeschlagen"))
             }
         }, "call-accept").start()
     }
@@ -296,7 +297,7 @@ object Calls {
                     if (f != null) ch.send(CallProto.T_AUDIO, f) else ch.send(CallProto.T_PING)
                 }
             } catch (ex: Exception) {
-                end(myGen, "Verbindung verloren")
+                end(myGen, tl("Verbindung verloren"))
             }
         }, "call-send").start()
         // Empfangen
@@ -307,11 +308,11 @@ object Calls {
                     val (t, p) = ch.receive()
                     when (t) {
                         CallProto.T_AUDIO -> a.play(p)
-                        CallProto.T_HANGUP -> { end(myGen, "Aufgelegt"); break }
+                        CallProto.T_HANGUP -> { end(myGen, tl("Aufgelegt")); break }
                     }
                 }
             } catch (ex: Exception) {
-                end(myGen, "Verbindung verloren")
+                end(myGen, tl("Verbindung verloren"))
             }
         }, "call-recv").start()
     }
@@ -333,13 +334,13 @@ object Calls {
         when (phase) {
             CallPhase.INCOMING -> {
                 synchronized(lock) { socket?.let { decline(it) }; socket = null }
-                end(g, "Abgelehnt")
+                end(g, tl("Abgelehnt"))
             }
             CallPhase.ACTIVE -> {
                 val ch = channel
-                Thread({ try { ch?.send(CallProto.T_HANGUP) } catch (_: Exception) {}; end(g, "Beendet") }, "call-bye").start()
+                Thread({ try { ch?.send(CallProto.T_HANGUP) } catch (_: Exception) {}; end(g, tl("Beendet")) }, "call-bye").start()
             }
-            CallPhase.CONNECTING, CallPhase.RINGING_OUT -> end(g, "Abgebrochen")
+            CallPhase.CONNECTING, CallPhase.RINGING_OUT -> end(g, tl("Abgebrochen"))
             else -> {}
         }
     }
@@ -350,7 +351,7 @@ object Calls {
             val ch = channel
             if (phase == CallPhase.ACTIVE) Thread({ try { ch?.send(CallProto.T_HANGUP) } catch (_: Exception) {} }).start()
             if (phase == CallPhase.INCOMING) socket?.let { decline(it) }
-            end(gen, "Beendet")
+            end(gen, tl("Beendet"))
         }
     }
 
@@ -434,7 +435,7 @@ object Calls {
     private fun notifyIncoming(c: Context) {
         try {
             val nm = c.getSystemService(NotificationManager::class.java)
-            val ch = NotificationChannel(CH_CALL, "Anrufe", NotificationManager.IMPORTANCE_HIGH).apply {
+            val ch = NotificationChannel(CH_CALL, tl("Anrufe"), NotificationManager.IMPORTANCE_HIGH).apply {
                 setSound(
                     RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),
                     AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).build()
@@ -447,8 +448,8 @@ object Calls {
             val pi = launch?.let { PendingIntent.getActivity(c, 1, it, PendingIntent.FLAG_IMMUTABLE) }
             val n = NotificationCompat.Builder(c, CH_CALL)
                 .setSmallIcon(R.drawable.ic_stat_sync)
-                .setContentTitle("Eingehender Anruf")
-                .setContentText("Öffnen und entsperren zum Annehmen")
+                .setContentTitle(tl("Eingehender Anruf"))
+                .setContentText(tl("Öffnen und entsperren zum Annehmen"))
                 .setCategory(NotificationCompat.CATEGORY_CALL)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setVisibility(NotificationCompat.VISIBILITY_SECRET)

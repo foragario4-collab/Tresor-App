@@ -1,5 +1,6 @@
 package app.glass.tresor.chat
 
+import app.glass.tresor.ui.tl
 import java.util.Locale
 
 /** Liest aus Tor, über welche Knoten (Relays) die Verbindungen gerade laufen – nur zur Anzeige. */
@@ -54,14 +55,14 @@ object TorRelays {
     }
 
     fun purposeLabel(p: String): String = when {
-        p == "GENERAL" -> "Verbindung ins Internet"
-        p.startsWith("HS_SERVICE") -> "Deine Chat-Adresse"
-        p.startsWith("HS_CLIENT") -> "Verbindung zu einem Kontakt"
-        p == "CONFLUX_LINKED" -> "Verbindung ins Internet"
+        p == "GENERAL" -> tl("Verbindung ins Internet")
+        p.startsWith("HS_SERVICE") -> tl("Deine Chat-Adresse")
+        p.startsWith("HS_CLIENT") -> tl("Verbindung zu einem Kontakt")
+        p == "CONFLUX_LINKED" -> tl("Verbindung ins Internet")
         else -> "Tor-Verbindung"
     }
 
-    fun countryName(cc: String?): String = if (cc == null) "Unbekannt" else Locale("", cc.uppercase()).getDisplayCountry(Locale.GERMAN).ifBlank { cc.uppercase() }
+    fun countryName(cc: String?): String = if (cc == null) app.glass.tresor.ui.tl("Unbekannt") else Locale("", cc.uppercase()).getDisplayCountry(app.glass.tresor.ui.I18n.locale).ifBlank { cc.uppercase() }
 
     fun flag(cc: String?): String {
         if (cc == null || cc.length != 2) return "🏳"
@@ -71,8 +72,8 @@ object TorRelays {
     }
 
     fun roleLabel(i: Int, size: Int, purpose: String): String = when {
-        i == 0 -> "Eingang (Guard)"
-        i == size - 1 && purpose == "GENERAL" -> "Ausgang (Exit)"
-        else -> "Mittelknoten"
+        i == 0 -> tl("Eingang (Guard)")
+        i == size - 1 && purpose == "GENERAL" -> tl("Ausgang (Exit)")
+        else -> tl("Mittelknoten")
     }
 }

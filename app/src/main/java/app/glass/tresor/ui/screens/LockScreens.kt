@@ -1,5 +1,6 @@
 package app.glass.tresor.ui.screens
 
+import app.glass.tresor.ui.tl
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -118,7 +119,7 @@ fun PinPad(
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                "${WEEKDAYS[cal.get(java.util.Calendar.DAY_OF_WEEK) - 1]}, ${cal.get(java.util.Calendar.DAY_OF_MONTH)}. ${MONTHS[cal.get(java.util.Calendar.MONTH)]}",
+                tl("%1\$s, %2\$s. %3\$s", WEEKDAYS[cal.get(java.util.Calendar.DAY_OF_WEEK) - 1], cal.get(java.util.Calendar.DAY_OF_MONTH), MONTHS[cal.get(java.util.Calendar.MONTH)]),
                 style = G.callout.copy(color = Color.White.copy(alpha = 0.85f), fontWeight = FontWeight.Medium)
             )
             Text(
@@ -157,7 +158,7 @@ fun PinPad(
                     for (k in r) {
                         when (k) {
                             "bio" -> if (showBio) {
-                                GlassIconButton(Ic.fingerprint, "Systemsperre", size = key, iconSize = 30.dp, fill = Color.Transparent, onClick = onBio)
+                                GlassIconButton(Ic.fingerprint, tl("Systemsperre"), size = key, iconSize = 30.dp, fill = Color.Transparent, onClick = onBio)
                             } else Spacer(Modifier.size(key))
                             "del" -> Box(
                                 Modifier.size(key).pressable(CircleShape, scaleTo = 0.9f, haptic = Haptic.KEY) {
@@ -165,7 +166,7 @@ fun PinPad(
                                 },
                                 contentAlignment = Alignment.Center
                             ) {
-                                if (pin.isNotEmpty()) Text("Löschen", style = G.callout.copy(color = Color.White, fontWeight = FontWeight.Medium))
+                                if (pin.isNotEmpty()) Text(tl("Löschen"), style = G.callout.copy(color = Color.White, fontWeight = FontWeight.Medium))
                             }
                             else -> Box(
                                 Modifier
@@ -229,7 +230,7 @@ fun LockScreen(asRoot: Boolean = false) {
     fun tryBio() {
         val bv = bioVault ?: return
         val c = bv.bioDecryptCipher() ?: return
-        Auth.prompt(activity, "Entsperren", null, c, onSuccess = { ok ->
+        Auth.prompt(activity, tl("Entsperren"), null, c, onSuccess = { ok ->
             scope.launch {
                 val success = withContext(Dispatchers.Default) { bv.unlockWithBio(ok) }
                 if (success) App.onBioUnlocked(bv)
@@ -240,18 +241,18 @@ fun LockScreen(asRoot: Boolean = false) {
     Box(Modifier.fillMaxSize().background(WALL)) {
         Wallpaper()
         val sub = when {
-            lockout > 0 -> "Zu viele Versuche. Warte ${(lockout / 1000) + 1} s."
-            App.failedCount() > 0 -> "Falscher Code"
-            else -> "Tresor ist gesperrt"
+            lockout > 0 -> tl("Zu viele Versuche. Warte %1\$s s.", (lockout / 1000) + 1)
+            App.failedCount() > 0 -> tl("Falscher Code")
+            else -> tl("Tresor ist gesperrt")
         }
         PinPad(
-            title = "Code eingeben",
+            title = tl("Code eingeben"),
             subtitle = sub,
             pin = pin,
             onPin = { pin = it },
             shakeKey = shake,
             busy = busy,
-            confirmLabel = "Entsperren",
+            confirmLabel = tl("Entsperren"),
             showBio = bio,
             onBio = { tryBio() },
             showClock = true,
@@ -271,7 +272,7 @@ fun LockScreen(asRoot: Boolean = false) {
         )
         if (!asRoot) {
             Box(Modifier.statusBarsPadding().padding(start = 20.dp, top = 12.dp)) {
-                GlassIconButton(Ic.close, "Abbrechen") { App.nav.pop() }
+                GlassIconButton(Ic.close, tl("Abbrechen")) { App.nav.pop() }
             }
         }
     }
@@ -285,6 +286,13 @@ fun LockScreen(asRoot: Boolean = false) {
 @Composable
 fun SetupScreen() {
     val scope = rememberCoroutineScope()
+    val ctx0 = androidx.compose.ui.platform.LocalContext.current
+    // Beim allerersten Start zuerst die Sprache wählen
+    var langDone by remember { mutableStateOf(app.glass.tresor.ui.I18n.chosen(ctx0)) }
+    if (!langDone) {
+        LanguagePicker(firstStart = true) { langDone = true }
+        return
+    }
     var step by remember { mutableIntStateOf(0) }
     var first by remember { mutableStateOf("") }
     var pin by remember { mutableStateOf("") }
@@ -310,32 +318,32 @@ fun SetupScreen() {
                         Icon(Ic.shield, null, tint = G.mint, modifier = Modifier.size(40.dp))
                     }
                     Spacer(Modifier.height(24.dp))
-                    Text("Dein Tresor", style = G.largeTitle)
+                    Text(tl("Dein Tresor"), style = G.largeTitle)
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "Fotos, Videos, Dateien und Notizen – mit AES-256 verschlüsselt und hinter einer unauffälligen App versteckt.",
+                        tl("Fotos, Videos, Dateien und Notizen – mit AES-256 verschlüsselt und hinter einer unauffälligen App versteckt."),
                         style = G.callout.copy(color = G.dim), textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(28.dp))
                     Column(Modifier.fillMaxWidth().glass(app.glass.tresor.ui.sq(24)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        SetupPoint(Ic.lock, "Nur mit deinem Code", "Ohne Code bleibt alles unlesbarer Datensalat.")
-                        SetupPoint(Ic.calc, "Tarnung auf Wunsch", "Später als Rechner, Kalender, Checkliste oder News tarnbar.")
-                        SetupPoint(Ic.shield, "Kein Zugriff von außen", "Keine Cloud, keine Werbung, keine Tracker.")
+                        SetupPoint(Ic.lock, tl("Nur mit deinem Code"), tl("Ohne Code bleibt alles unlesbarer Datensalat."))
+                        SetupPoint(Ic.calc, tl("Tarnung auf Wunsch"), tl("Später als Rechner, Kalender, Checkliste oder News tarnbar."))
+                        SetupPoint(Ic.shield, tl("Kein Zugriff von außen"), tl("Keine Cloud, keine Werbung, keine Tracker."))
                     }
                     Spacer(Modifier.weight(1f))
-                    PillButton("Code festlegen", primary = true, modifier = Modifier.fillMaxWidth()) { step = 1 }
+                    PillButton(tl("Code festlegen"), primary = true, modifier = Modifier.fillMaxWidth()) { step = 1 }
                     Spacer(Modifier.height(12.dp))
                 }
                 1 -> PinPad(
-                    title = "Code festlegen",
-                    subtitle = error ?: "6 bis 12 Ziffern. Je länger, desto sicherer.",
+                    title = tl("Code festlegen"),
+                    subtitle = error ?: tl("6 bis 12 Ziffern. Je länger, desto sicherer."),
                     pin = pin, onPin = { pin = it; error = null }, shakeKey = shake, busy = false,
-                    confirmLabel = "Weiter",
+                    confirmLabel = tl("Weiter"),
                     minLen = 6,
                     onConfirm = {
                         val weak = pin.toSet().size == 1 || "0123456789".contains(pin) || "9876543210".contains(pin)
                         if (weak) {
-                            error = "Zu einfach. Bitte einen anderen Code."
+                            error = tl("Zu einfach. Bitte einen anderen Code.")
                             pin = ""; shake++
                         } else {
                             first = pin; pin = ""; step = 2
@@ -343,14 +351,14 @@ fun SetupScreen() {
                     }
                 )
                 else -> PinPad(
-                    title = "Code bestätigen",
-                    subtitle = error ?: "Gib den Code noch einmal ein.",
+                    title = tl("Code bestätigen"),
+                    subtitle = error ?: tl("Gib den Code noch einmal ein."),
                     pin = pin, onPin = { pin = it; error = null }, shakeKey = shake, busy = busy,
-                    confirmLabel = "Tresor erstellen",
+                    confirmLabel = tl("Tresor erstellen"),
                     minLen = 6,
                     onConfirm = {
                         if (pin != first) {
-                            error = "Stimmt nicht überein."
+                            error = tl("Stimmt nicht überein.")
                             pin = ""; shake++
                             return@PinPad
                         }

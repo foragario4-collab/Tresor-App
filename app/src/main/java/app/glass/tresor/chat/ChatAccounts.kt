@@ -1,5 +1,6 @@
 package app.glass.tresor.chat
 
+import app.glass.tresor.ui.tl
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -34,5 +35,5 @@ object ChatAccounts {
     fun visible(v: Vault): List<Folder> =
         v.folders.toList().filter { it.kind == FolderKind.CHAT && (!it.hidden || it.id in v.revealed) }
 
-    fun create(v: Vault, name: String): Folder = v.createFolder(name.trim().take(40).ifBlank { "Konto" }, FolderKind.CHAT)
+    fun create(v: Vault, name: String): Folder = v.createFolder(name.trim().take(40).ifBlank { tl("Konto") }, FolderKind.CHAT)
 }

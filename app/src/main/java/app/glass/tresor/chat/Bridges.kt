@@ -1,5 +1,6 @@
 package app.glass.tresor.chat
 
+import app.glass.tresor.ui.tl
 import android.content.Context
 import java.io.File
 
@@ -62,9 +63,9 @@ object Bridges {
     /** Prüft eingefügte Brücken. null = in Ordnung, sonst Fehlermeldung. */
     fun check(text: String): String? {
         val raw = text.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
-        if (raw.isEmpty()) return "Bitte mindestens eine Brücke einfügen."
+        if (raw.isEmpty()) return tl("Bitte mindestens eine Brücke einfügen.")
         val ok = parse(text)
-        if (ok.size < raw.size) return "Nur obfs4-, webtunnel- und snowflake-Brücken werden unterstützt (eine pro Zeile)."
+        if (ok.size < raw.size) return tl("Nur obfs4-, webtunnel- und snowflake-Brücken werden unterstützt (eine pro Zeile).")
         return null
     }
 

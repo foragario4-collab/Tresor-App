@@ -1,5 +1,6 @@
 package app.glass.tresor.disguise
 
+import app.glass.tresor.ui.tl
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -108,9 +109,9 @@ fun ChecklistApp() {
             item {
                 TopBar(onBack = null, horizontalPadding = 0.dp)
                 Spacer(Modifier.height(14.dp))
-                Text("Checkliste", style = G.largeTitle)
+                Text(tl("Checkliste"), style = G.largeTitle)
                 val open = todos.count { !it.done }
-                Text(if (open == 1) "1 offen" else "$open offen", style = G.footnote)
+                Text(if (open == 1) tl("1 offen") else tl("%1\$s offen", open), style = G.footnote)
                 Spacer(Modifier.height(10.dp))
             }
             items(todos, key = { it.id }) { t ->
@@ -121,7 +122,7 @@ fun ChecklistApp() {
                 }
             }
             if (todos.isEmpty()) item {
-                Text("Alles erledigt", style = G.callout.copy(color = G.dim), modifier = Modifier.padding(top = 24.dp))
+                Text(tl("Alles erledigt"), style = G.callout.copy(color = G.dim), modifier = Modifier.padding(top = 24.dp))
             }
         }
 
@@ -138,7 +139,7 @@ fun ChecklistApp() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.weight(1f)) {
-                if (input.isEmpty()) Text("Neuer Eintrag", style = G.body.copy(color = G.faint))
+                if (input.isEmpty()) Text(tl("Neuer Eintrag"), style = G.body.copy(color = G.faint))
                 BasicTextField(
                     value = input, onValueChange = { input = it }, singleLine = true,
                     textStyle = G.body, cursorBrush = SolidColor(G.accentText),
@@ -151,7 +152,7 @@ fun ChecklistApp() {
                 Modifier.size(44.dp).pressable(CircleShape, scaleTo = 0.9f, highlight = 0f, haptic = Haptic.CONFIRM) { add() }
                     .clip(CircleShape).background(Color(0xFF2F9E5B)),
                 contentAlignment = Alignment.Center
-            ) { Icon(Ic.plus, "Hinzufügen", tint = Color.White, modifier = Modifier.size(22.dp)) }
+            ) { Icon(Ic.plus, tl("Hinzufügen"), tint = Color.White, modifier = Modifier.size(22.dp)) }
         }
     }
 }

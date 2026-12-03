@@ -1,5 +1,6 @@
 package app.glass.tresor.disguise
 
+import app.glass.tresor.ui.tl
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -86,8 +87,8 @@ private fun saveNotes(l: List<DNote>) {
 
 private fun noteDate(t: Long): String {
     val now = System.currentTimeMillis()
-    return if (now - t < 24 * 3600_000L) SimpleDateFormat("HH:mm", Locale.GERMANY).format(Date(t))
-    else SimpleDateFormat("d. MMM yyyy", Locale.GERMANY).format(Date(t))
+    return if (now - t < 24 * 3600_000L) SimpleDateFormat("HH:mm", app.glass.tresor.ui.I18n.locale).format(Date(t))
+    else SimpleDateFormat(tl("d. MMM yyyy"), app.glass.tresor.ui.I18n.locale).format(Date(t))
 }
 
 /** Funktionierende Notizen-App. Geheim: den Code ins Suchfeld tippen und „Suchen“ drücken. */
@@ -136,8 +137,8 @@ fun NotesApp() {
             item {
                 TopBar(onBack = null, horizontalPadding = 0.dp)
                 Spacer(Modifier.height(14.dp))
-                Text("Notizen", style = G.largeTitle)
-                Text(if (notes.size == 1) "1 Notiz" else "${notes.size} Notizen", style = G.footnote)
+                Text(tl("Notizen"), style = G.largeTitle)
+                Text(if (notes.size == 1) tl("1 Notiz") else tl("%1\$s Notizen", notes.size), style = G.footnote)
                 Spacer(Modifier.height(12.dp))
                 // Suchfeld
                 Row(
@@ -147,7 +148,7 @@ fun NotesApp() {
                     Icon(Ic.search, null, tint = G.dim, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(10.dp))
                     Box(Modifier.weight(1f)) {
-                        if (query.isEmpty()) Text("Suchen", style = G.body.copy(color = G.faint, fontSize = 16.sp))
+                        if (query.isEmpty()) Text(tl("Suchen"), style = G.body.copy(color = G.faint, fontSize = 16.sp))
                         BasicTextField(
                             value = query, onValueChange = { query = it.take(60) }, singleLine = true,
                             textStyle = G.body.copy(fontSize = 16.sp), cursorBrush = SolidColor(NOTE_YELLOW),
@@ -158,14 +159,14 @@ fun NotesApp() {
                     }
                     if (query.isNotEmpty()) {
                         Box(Modifier.size(32.dp).pressable(CircleShape) { query = "" }, contentAlignment = Alignment.Center) {
-                            Icon(Ic.close, "Leeren", tint = G.dim, modifier = Modifier.size(14.dp))
+                            Icon(Ic.close, tl("Leeren"), tint = G.dim, modifier = Modifier.size(14.dp))
                         }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
             }
             items(shown, key = { it.id }) { n ->
-                val title = n.text.lineSequence().firstOrNull { it.isNotBlank() }?.trim() ?: "Neue Notiz"
+                val title = n.text.lineSequence().firstOrNull { it.isNotBlank() }?.trim() ?: tl("Neue Notiz")
                 val rest = n.text.lines().dropWhile { it.isBlank() }.drop(1).joinToString(" ") { it.trim() }.trim()
                 Column(
                     Modifier.fillMaxWidth().pressable(sq(20)) { editing = n }.glass(sq(20)).padding(horizontal = 16.dp, vertical = 14.dp)
@@ -173,14 +174,14 @@ fun NotesApp() {
                     Text(title, style = G.headline.copy(fontSize = 16.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        noteDate(n.changed) + "  " + rest.ifEmpty { "Kein zusätzlicher Text" },
+                        noteDate(n.changed) + "  " + rest.ifEmpty { tl("Kein zusätzlicher Text") },
                         style = G.footnote, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
             }
             if (shown.isEmpty()) item {
                 Text(
-                    if (query.isBlank()) "Keine Notizen" else "Keine Treffer",
+                    if (query.isBlank()) tl("Keine Notizen") else tl("Keine Treffer"),
                     style = G.callout.copy(color = G.dim), modifier = Modifier.padding(top = 24.dp)
                 )
             }
@@ -192,7 +193,7 @@ fun NotesApp() {
                 }
                 .clip(CircleShape).background(NOTE_YELLOW),
             contentAlignment = Alignment.Center
-        ) { Icon(Ic.edit, "Neue Notiz", tint = Color(0xFF2A2000), modifier = Modifier.size(24.dp)) }
+        ) { Icon(Ic.edit, tl("Neue Notiz"), tint = Color(0xFF2A2000), modifier = Modifier.size(24.dp)) }
     }
 }
 
@@ -212,14 +213,14 @@ private fun NoteEditor(note: DNote, onDone: (String) -> Unit, onDelete: () -> Un
                 ) {
                     Icon(Ic.back, null, tint = NOTE_YELLOW, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Notizen", style = G.body.copy(color = NOTE_YELLOW, fontSize = 16.sp))
+                    Text(tl("Notizen"), style = G.body.copy(color = NOTE_YELLOW, fontSize = 16.sp))
                 }
                 Spacer(Modifier.weight(1f))
-                if (note.text.isNotEmpty()) GlassIconButton(Ic.trash, "Löschen") { onDelete() }
+                if (note.text.isNotEmpty()) GlassIconButton(Ic.trash, tl("Löschen")) { onDelete() }
                 Spacer(Modifier.width(8.dp))
                 Box(
                     Modifier.pressable(Pill) { onDone(text) }.padding(horizontal = 12.dp, vertical = 8.dp)
-                ) { Text("Fertig", style = G.body.copy(color = NOTE_YELLOW, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)) }
+                ) { Text(tl("Fertig"), style = G.body.copy(color = NOTE_YELLOW, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)) }
             }
             Text(
                 noteDate(note.changed),
@@ -227,7 +228,7 @@ private fun NoteEditor(note: DNote, onDone: (String) -> Unit, onDelete: () -> Un
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
             Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
-                if (text.isEmpty()) Text("Schreib etwas …", style = G.body.copy(color = G.faint))
+                if (text.isEmpty()) Text(tl("Schreib etwas …"), style = G.body.copy(color = G.faint))
                 BasicTextField(
                     value = text, onValueChange = { text = it },
                     textStyle = G.body.copy(lineHeight = 24.sp), cursorBrush = SolidColor(NOTE_YELLOW),

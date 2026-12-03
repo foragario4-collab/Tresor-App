@@ -1,5 +1,6 @@
 package app.glass.tresor.vault
 
+import app.glass.tresor.ui.tl
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import app.glass.tresor.crypto.Chunked
@@ -102,10 +103,10 @@ class Vault(val slot: String, val dir: File) {
         saveHeader(JSONObject().put("v", 1).put("pin", wrapSecret(pin, key, aadVault)))
         mk = key
         folders.clear(); items.clear(); unlockedFolders.clear(); fkeys.clear()
-        newFolderInternal("Fotos", FolderKind.MEDIA)
-        newFolderInternal("Dateien", FolderKind.FILES)
-        newFolderInternal("Notizen", FolderKind.NOTES)
-        newFolderInternal("Musik", FolderKind.MUSIC)
+        newFolderInternal(tl("Fotos"), FolderKind.MEDIA)
+        newFolderInternal(tl("Dateien"), FolderKind.FILES)
+        newFolderInternal(tl("Notizen"), FolderKind.NOTES)
+        newFolderInternal(tl("Musik"), FolderKind.MUSIC)
         saveRoot()
     }
 
@@ -229,10 +230,10 @@ class Vault(val slot: String, val dir: File) {
         catKeys.values.forEach { Crypto.wipe(it) }
         catKeys.clear(); cats.clear(); openCategories.clear()
         ThumbCache.clearSlot(slot)
-        newFolderInternal("Fotos", FolderKind.MEDIA)
-        newFolderInternal("Dateien", FolderKind.FILES)
-        newFolderInternal("Notizen", FolderKind.NOTES)
-        newFolderInternal("Musik", FolderKind.MUSIC)
+        newFolderInternal(tl("Fotos"), FolderKind.MEDIA)
+        newFolderInternal(tl("Dateien"), FolderKind.FILES)
+        newFolderInternal(tl("Notizen"), FolderKind.NOTES)
+        newFolderInternal(tl("Musik"), FolderKind.MUSIC)
         saveRoot()
     }
 

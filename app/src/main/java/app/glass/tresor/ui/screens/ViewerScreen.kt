@@ -1,5 +1,6 @@
 package app.glass.tresor.ui.screens
 
+import app.glass.tresor.ui.tl
 import android.graphics.BitmapFactory
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
@@ -131,7 +132,7 @@ fun ViewerScreen(fid: String, iid: String, filter: ItemType?) {
                 TopBar(onBack = { App.nav.pop() }) {
                     if (current != null) {
                         Text(
-                            "${pager.currentPage + 1} / ${list.size}",
+                            tl("%1\$s / %2\$s", pager.currentPage + 1, list.size),
                             style = G.callout.copy(color = G.dim),
                             modifier = Modifier.glass(app.glass.tresor.ui.Pill).padding(horizontal = 14.dp, vertical = 10.dp)
                         )
@@ -147,7 +148,7 @@ fun ViewerScreen(fid: String, iid: String, filter: ItemType?) {
                             modifier = Modifier.padding(horizontal = 40.dp)
                         )
                         Text(
-                            "${dateFmt.format(Date(current.created))} · ${formatSize(current.size)}",
+                            tl("%1\$s · %2\$s", dateFmt.format(Date(current.created)), formatSize(current.size)),
                             style = G.footnote.copy(color = G.faint)
                         )
                         Spacer(Modifier.height(10.dp))
@@ -155,8 +156,8 @@ fun ViewerScreen(fid: String, iid: String, filter: ItemType?) {
                             Modifier.glass(app.glass.tresor.ui.Pill, G.fillStrong).padding(6.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            GlassIconButton(Ic.export, "Exportieren", fill = Color.Transparent) { export(listOf(fid to current)) }
-                            GlassIconButton(Ic.trash, "Löschen", tint = G.red, fill = Color.Transparent) { confirmDelete = true }
+                            GlassIconButton(Ic.export, tl("Exportieren"), fill = Color.Transparent) { export(listOf(fid to current)) }
+                            GlassIconButton(Ic.trash, tl("Löschen"), tint = G.red, fill = Color.Transparent) { confirmDelete = true }
                         }
                     }
                 }
@@ -165,9 +166,9 @@ fun ViewerScreen(fid: String, iid: String, filter: ItemType?) {
 
         ConfirmSheet(
             visible = confirmDelete,
-            title = "Löschen?",
-            text = "Wird endgültig aus dem Tresor entfernt.",
-            confirm = "Löschen",
+            title = tl("Löschen?"),
+            text = tl("Wird endgültig aus dem Tresor entfernt."),
+            confirm = tl("Löschen"),
             onDismiss = { confirmDelete = false }
         ) {
             val target = current ?: return@ConfirmSheet
@@ -267,7 +268,7 @@ private fun ImagePage(vault: Vault, fid: String, item: Item, onTap: () -> Unit, 
                     translationX = offset.x; translationY = offset.y
                 }
             )
-            failed -> Text("Bild konnte nicht geöffnet werden", style = G.callout.copy(color = G.dim))
+            failed -> Text(tl("Bild konnte nicht geöffnet werden"), style = G.callout.copy(color = G.dim))
             else -> CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
         }
     }
@@ -339,19 +340,19 @@ fun TextViewScreen(fid: String, iid: String) {
     GlassBackground {
         if (item == null) {
             TopBar(onBack = { App.nav.pop() })
-            EmptyState(Ic.file, "Nicht gefunden", "Die Datei existiert nicht mehr.", Modifier.align(Alignment.Center))
+            EmptyState(Ic.file, tl("Nicht gefunden"), tl("Die Datei existiert nicht mehr."), Modifier.align(Alignment.Center))
             return@GlassBackground
         }
         Column(Modifier.fillMaxSize()) {
             TopBar(onBack = { App.nav.pop() }) {
-                GlassIconButton(Ic.export, "Exportieren") { export(listOf(fid to item)) }
-                GlassIconButton(Ic.trash, "Löschen", tint = G.red) { confirmDelete = true }
+                GlassIconButton(Ic.export, tl("Exportieren")) { export(listOf(fid to item)) }
+                GlassIconButton(Ic.trash, tl("Löschen"), tint = G.red) { confirmDelete = true }
             }
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp).padding(bottom = 40.dp)
             ) {
                 Text(item.name, style = G.title3, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Text("${formatSize(item.size)} · ${dateFmt.format(Date(item.created))}", style = G.footnote)
+                Text(tl("%1\$s · %2\$s", formatSize(item.size), dateFmt.format(Date(item.created))), style = G.footnote)
                 Spacer(Modifier.height(18.dp))
                 val t = text
                 if (t != null) {
@@ -368,12 +369,12 @@ fun TextViewScreen(fid: String, iid: String) {
                         Spacer(Modifier.height(12.dp))
                         Text(item.mime, style = G.footnote)
                         Spacer(Modifier.height(16.dp))
-                        PillButton("Öffnen mit …", primary = true, modifier = Modifier.fillMaxWidth()) {
+                        PillButton(tl("Öffnen mit …"), primary = true, modifier = Modifier.fillMaxWidth()) {
                             scope.launch { openWith(ctx, vault, fid, item) }
                         }
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "Zum Öffnen wird kurz eine entschlüsselte Kopie an die andere App übergeben und danach gelöscht.",
+                            tl("Zum Öffnen wird kurz eine entschlüsselte Kopie an die andere App übergeben und danach gelöscht."),
                             style = G.footnote.copy(color = G.faint), textAlign = TextAlign.Center
                         )
                     }
@@ -381,8 +382,8 @@ fun TextViewScreen(fid: String, iid: String) {
             }
         }
         ConfirmSheet(
-            visible = confirmDelete, title = "Datei löschen?", text = "Wird endgültig aus dem Tresor entfernt.",
-            confirm = "Löschen", onDismiss = { confirmDelete = false }
+            visible = confirmDelete, title = tl("Datei löschen?"), text = tl("Wird endgültig aus dem Tresor entfernt."),
+            confirm = tl("Löschen"), onDismiss = { confirmDelete = false }
         ) {
             confirmDelete = false
             scope.launch {
