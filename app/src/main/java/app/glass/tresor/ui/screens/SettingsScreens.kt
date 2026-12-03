@@ -231,7 +231,7 @@ fun SettingsScreen() {
                 SectionLabel(tl("Sprache"))
                 GlassGroup {
                     SettingRow(app.glass.tresor.ui.I18n.current.name, app.glass.tresor.ui.I18n.current.english) {
-                        PillButton(tl("Ändern"), height = 36.dp) { App.nav.push(Screen.Language) }
+                        PillButton(tl("Ändern"), height = 36.dp) { App.nav.push(app.glass.tresor.Screen.Language) }
                     }
                 }
                 SectionLabel(tl("Schutz"))
