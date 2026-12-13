@@ -1036,5 +1036,12 @@
 "Hardware-Schutz": "Аппаратная защита",
 "Sicherheitschip (StrongBox) ✓": "Чип безопасности (StrongBox) ✓",
 "Geschützter Prozessorbereich (TEE)": "Защищённая область процессора (TEE)",
-"Nur Software": "Только программно"
+"Nur Software": "Только программно",
+"1 neue Aufnahme übernommen": "Добавлен 1 новый снимок",
+"%1$s neue Aufnahmen übernommen": "Добавлено новых снимков: %1$s",
+"Fotos gesperrt": "Фото заблокированы",
+"Letzte Aufnahme": "Последний снимок",
+"%1$s von %2$s": "%1$s из %2$s",
+"Nur Aufnahmen von jetzt – der Rest bleibt gesperrt": "Только снимки сейчас – остальное заблокировано",
+"Aufnahmen von jetzt – verschlüsselt gespeichert": "Снимки сейчас – сохранены зашифрованно"
 }

@@ -1036,5 +1036,12 @@
 "Hardware-Schutz": "硬件保护",
 "Sicherheitschip (StrongBox) ✓": "安全芯片（StrongBox）✓",
 "Geschützter Prozessorbereich (TEE)": "处理器受保护区域（TEE）",
-"Nur Software": "仅软件"
+"Nur Software": "仅软件",
+"1 neue Aufnahme übernommen": "已添加 1 张新拍摄",
+"%1$s neue Aufnahmen übernommen": "已添加 %1$s 张新拍摄",
+"Fotos gesperrt": "照片已锁定",
+"Letzte Aufnahme": "最近拍摄",
+"%1$s von %2$s": "第 %1$s / %2$s 张",
+"Nur Aufnahmen von jetzt – der Rest bleibt gesperrt": "仅显示刚才的拍摄 – 其余仍保持锁定",
+"Aufnahmen von jetzt – verschlüsselt gespeichert": "刚才的拍摄 – 已加密保存"
 }

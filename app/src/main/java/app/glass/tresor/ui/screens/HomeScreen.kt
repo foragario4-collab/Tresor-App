@@ -117,8 +117,15 @@ fun HomeScreen() {
     fun catSettings(kind: FolderKind) = openCat(kind, Screen.CategorySettings(kind))
     val import = rememberImport(vault, { defaultMedia })
     fun camera(video: Boolean) {
-        if (defaultMedia == null) { App.toast(tl("Kein offener Foto-Ordner")); return }
-        if (video) import.takeVideo() else import.takePhoto()
+        if (defaultMedia != null) { if (video) import.takeVideo() else import.takePhoto(); return }
+        if (locked(FolderKind.MEDIA)) {
+            // Fotos gesperrt: Kamera trotzdem öffnen – neue Aufnahmen werden verschlüsselt eingeworfen.
+            // Fehlt der Einwurf-Schlüssel noch (vor dem Update geschützt), einmal entsperren – danach geht es direkt.
+            val target = Screen.Camera(app.glass.tresor.ui.screens.DROP_PREFIX + FolderKind.MEDIA.name, video)
+            if (vault.canDrop(FolderKind.MEDIA)) App.nav.push(target) else openCat(FolderKind.MEDIA, target)
+            return
+        }
+        App.toast(tl("Kein offener Foto-Ordner"))
     }
 
     // Uhr läuft live mit

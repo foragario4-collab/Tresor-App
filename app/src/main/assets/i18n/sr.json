@@ -1036,5 +1036,12 @@
 "Hardware-Schutz": "Хардверска заштита",
 "Sicherheitschip (StrongBox) ✓": "Сигурносни чип (StrongBox) ✓",
 "Geschützter Prozessorbereich (TEE)": "Заштићени дио процесора (TEE)",
-"Nur Software": "Само софтвер"
+"Nur Software": "Само софтвер",
+"1 neue Aufnahme übernommen": "1 нови снимак преузет",
+"%1$s neue Aufnahmen übernommen": "Преузето нових снимака: %1$s",
+"Fotos gesperrt": "Фотографије закључане",
+"Letzte Aufnahme": "Посљедњи снимак",
+"%1$s von %2$s": "%1$s од %2$s",
+"Nur Aufnahmen von jetzt – der Rest bleibt gesperrt": "Само снимци од сада – остало остаје закључано",
+"Aufnahmen von jetzt – verschlüsselt gespeichert": "Снимци од сада – сачувани шифровано"
 }

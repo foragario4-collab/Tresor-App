@@ -223,6 +223,7 @@ class Vault(val slot: String, val dir: File) {
         }
         File(dir, "f").deleteRecursively()
         File(dir, "blobs").deleteRecursively()
+        File(dir, "drop").deleteRecursively()
         HwKeys.delete(groupAlias())
         sysGroup = null
         fkeys.values.forEach { Crypto.wipe(it) }
@@ -762,6 +763,141 @@ class Vault(val slot: String, val dir: File) {
             }
         }
         if (kind !in openCategories) openCategories.add(kind)
+        ensureDropKey(kind, kc)
+        if (hasPendingDrops()) {
+            Thread {
+                val n = try { importPendingDrops() } catch (_: Exception) { 0 }
+                if (n > 0) app.glass.tresor.App.toast(if (n == 1) tl("1 neue Aufnahme übernommen") else tl("%1\$s neue Aufnahmen übernommen", n))
+            }.start()
+        }
+    }
+
+    /** Gibt es noch eingeworfene Aufnahmen, die übernommen werden können? */
+    fun hasPendingDrops(): Boolean = (dropDir().list()?.any { it.endsWith(".json") } == true) && catKeys.isNotEmpty()
+
+    /**
+     * Eingeworfene Aufnahmen in jede gerade offene Kategorie übernehmen (im Hintergrund aufrufen).
+     * Gibt zurück, wie viele übernommen wurden.
+     */
+    fun importPendingDrops(): Int {
+        var n = 0
+        for (kind in cats.keys.toList()) {
+            val kc = catKeys[kind]?.copyOf() ?: continue
+            try { n += importDrops(kind, kc) } finally { Crypto.wipe(kc) }
+        }
+        return n
+    }
+
+    // ───── Einwurf: neue Fotos/Videos in eine gesperrte Kategorie legen, ohne sie zu öffnen ─────
+    // Jede Kategorie mit eigenem Schlüssel bekommt ein Schlüsselpaar. Der öffentliche Teil liegt offen im
+    // Tresor-Index, der private nur verschlüsselt mit dem Kategorie-Schlüssel. Die Kamera verschlüsselt
+    // neue Aufnahmen mit dem öffentlichen Teil – lesen kann sie erst wieder, wer die Kategorie öffnet.
+
+    private fun dropDir() = File(dir, "drop")
+    private fun dropAad(kind: FolderKind) = "drop-$slot-${kind.name}".toByteArray()
+
+    /** Kann man in die (gesperrte) Kategorie etwas einwerfen? */
+    fun canDrop(kind: FolderKind): Boolean = kind in cats && !isCategoryOpen(kind) && cats[kind]?.optString("dPub").isNullOrEmpty().not()
+
+    @Synchronized
+    private fun ensureDropKey(kind: FolderKind, kc: ByteArray) {
+        val e = cats[kind] ?: return
+        if (e.optString("dPub").isNotEmpty()) return
+        val kp = app.glass.tresor.chat.ChatCrypto.newKeyPair()
+        e.put("dPub", Crypto.b64(kp.pub))
+        e.put("dPriv", Crypto.b64(Crypto.seal(kc, kp.priv, dropAad(kind))))
+        Crypto.wipe(kp.priv)
+        saveRoot()
+    }
+
+    private fun dropKey(shared: ByteArray, epk: ByteArray, pub: ByteArray): ByteArray {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        md.update("tresor-drop-v1".toByteArray()); md.update(shared); md.update(epk); md.update(pub)
+        return md.digest()
+    }
+
+    /** Neue Aufnahme verschlüsselt einwerfen (nur mit dem öffentlichen Schlüssel – danach nicht mehr lesbar). */
+    fun drop(kind: FolderKind, input: InputStream, meta: Item, thumb: ByteArray?) {
+        val pub = Crypto.unb64(cats[kind]?.optString("dPub")?.ifEmpty { null } ?: throw IllegalStateException("kein Einwurf"))
+        val eph = app.glass.tresor.chat.ChatCrypto.newKeyPair()
+        val shared = app.glass.tresor.chat.ChatCrypto.agree(eph.priv, pub)
+        val key = dropKey(shared, eph.pub, pub)
+        Crypto.wipe(eph.priv); Crypto.wipe(shared)
+        try {
+            val id = newId()
+            dropDir().mkdirs()
+            Chunked.encrypt(input, File(dropDir(), "$id.bin"), key, "drop-data-$id".toByteArray())
+            val m = JSONObject().put("item", meta.toJson())
+            thumb?.let { m.put("th", Crypto.b64(it)) }
+            val hdr = JSONObject().put("k", kind.name).put("e", Crypto.b64(eph.pub))
+                .put("m", Crypto.b64(Crypto.seal(key, m.toString().toByteArray(), "drop-meta-$id".toByteArray())))
+            Crypto.writeAtomic(File(dropDir(), "$id.json"), hdr.toString().toByteArray())
+        } finally {
+            Crypto.wipe(key)
+        }
+    }
+
+    /** Beim Öffnen der Kategorie: eingeworfene Aufnahmen in den ersten offenen Ordner übernehmen. */
+    private val dropLock = Any()
+
+    private fun importDrops(kind: FolderKind, kc: ByteArray): Int = synchronized(dropLock) { importDropsLocked(kind, kc) }
+
+    private fun importDropsLocked(kind: FolderKind, kc: ByteArray): Int {
+        var count = 0
+        val files = dropDir().listFiles { f -> f.name.endsWith(".json") } ?: return 0
+        if (files.isEmpty()) return 0
+        val e = cats[kind] ?: return 0
+        val priv = try { Crypto.open(kc, Crypto.unb64(e.optString("dPriv")), dropAad(kind)) } catch (x: Exception) { return 0 }
+        val pub = Crypto.unb64(e.optString("dPub"))
+        val target = folders.firstOrNull { it.kind == kind && !it.hidden && fkeys[it.id] != null }
+            ?: folders.firstOrNull { it.kind == kind && fkeys[it.id] != null }
+        try {
+            for (hf in files.sortedBy { it.name }) {
+                val id = hf.name.removeSuffix(".json")
+                val df = File(dropDir(), "$id.bin")
+                try {
+                    val hdr = JSONObject(String(hf.readBytes()))
+                    if (hdr.optString("k") != kind.name) continue
+                    if (target == null) return count
+                    val epk = Crypto.unb64(hdr.getString("e"))
+                    val shared = app.glass.tresor.chat.ChatCrypto.agree(priv, epk)
+                    val key = dropKey(shared, epk, pub)
+                    Crypto.wipe(shared)
+                    try {
+                        val m = JSONObject(String(Crypto.open(key, Crypto.unb64(hdr.getString("m")), "drop-meta-$id".toByteArray())))
+                        val meta = Item.fromJson(m.getJSONObject("item")).copy(id = newItemId())
+                        val th = m.optString("th").ifEmpty { null }?.let { Crypto.unb64(it) }
+                        EncryptedReader(df, key, "drop-data-$id".toByteArray()).use { r ->
+                            importStream(target.id, ReaderStream(r), meta, th)
+                        }
+                    } finally {
+                        Crypto.wipe(key)
+                    }
+                    df.delete(); hf.delete()
+                    count++
+                } catch (x: Exception) {
+                    // beschädigt → überspringen, beim nächsten Öffnen erneut versuchen
+                }
+            }
+        } finally {
+            Crypto.wipe(priv)
+        }
+        return count
+    }
+
+    /** Liest eine verschlüsselte Datei der Reihe nach als Stream. */
+    private class ReaderStream(private val r: EncryptedReader) : InputStream() {
+        private var pos = 0L
+        override fun read(): Int {
+            val b = ByteArray(1)
+            return if (read(b, 0, 1) <= 0) -1 else (b[0].toInt() and 0xff)
+        }
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            if (pos >= r.length) return -1
+            val n = r.read(pos, b, off, minOf(len.toLong(), r.length - pos).toInt())
+            if (n > 0) pos += n
+            return n
+        }
     }
 
     /** Geschützte Kategorie wieder schließen: alle ihre Ordner-Schlüssel aus dem Speicher. */
@@ -793,6 +929,8 @@ class Vault(val slot: String, val dir: File) {
         // Alle ungeschützten Ordner müssen offen sein, sonst ginge ihr Schlüssel verloren
         if (plain.any { fkeys[it.id] == null }) return false
         if (prot == Protection.NONE) {
+            // Noch eingeworfene Aufnahmen vorher übernehmen – danach gibt es keinen Kategorie-Schlüssel mehr
+            catKeys[kind]?.copyOf()?.let { kc -> try { importDrops(kind, kc) } finally { Crypto.wipe(kc) } }
             plain.forEach { f ->
                 val fk = fkeys[f.id]!!
                 replaceFolder(f.copy(wrapMk = Crypto.b64(Crypto.seal(k, fk, f.id.toByteArray())), wrapCat = null))
@@ -828,9 +966,14 @@ class Vault(val slot: String, val dir: File) {
             val fk = fkeys[f.id]!!
             replaceFolder(f.copy(wrapMk = null, wrapCat = Crypto.b64(Crypto.seal(kc, fk, cataad(f.id)))))
         }
+        // Einwurf-Schlüssel behalten (gleicher Kategorie-Schlüssel), sonst neu anlegen
+        cats[kind]?.let { old ->
+            if (old.optString("dPub").isNotEmpty()) { entry.put("dPub", old.optString("dPub")); entry.put("dPriv", old.optString("dPriv")) }
+        }
         cats[kind] = entry
         catKeys.remove(kind)?.let { if (it !== kc) Crypto.wipe(it) }
         catKeys[kind] = kc
+        ensureDropKey(kind, kc)
         if (kind !in openCategories) openCategories.add(kind)
         saveRoot()
         return true

@@ -1036,5 +1036,12 @@
 "Hardware-Schutz": "Hardware protection",
 "Sicherheitschip (StrongBox) ✓": "Security chip (StrongBox) ✓",
 "Geschützter Prozessorbereich (TEE)": "Protected processor area (TEE)",
-"Nur Software": "Software only"
+"Nur Software": "Software only",
+"1 neue Aufnahme übernommen": "1 new capture added",
+"%1$s neue Aufnahmen übernommen": "%1$s new captures added",
+"Fotos gesperrt": "Photos locked",
+"Letzte Aufnahme": "Last capture",
+"%1$s von %2$s": "%1$s of %2$s",
+"Nur Aufnahmen von jetzt – der Rest bleibt gesperrt": "Only captures from now – the rest stays locked",
+"Aufnahmen von jetzt – verschlüsselt gespeichert": "Captures from now – saved encrypted"
 }

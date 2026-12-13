@@ -1036,5 +1036,12 @@
 "Hardware-Schutz": "ハードウェア保護",
 "Sicherheitschip (StrongBox) ✓": "セキュリティチップ（StrongBox）✓",
 "Geschützter Prozessorbereich (TEE)": "プロセッサの保護領域（TEE）",
-"Nur Software": "ソフトウェアのみ"
+"Nur Software": "ソフトウェアのみ",
+"1 neue Aufnahme übernommen": "新しい撮影 1 件を追加しました",
+"%1$s neue Aufnahmen übernommen": "新しい撮影 %1$s 件を追加しました",
+"Fotos gesperrt": "写真はロック中",
+"Letzte Aufnahme": "最後の撮影",
+"%1$s von %2$s": "%1$s / %2$s",
+"Nur Aufnahmen von jetzt – der Rest bleibt gesperrt": "今の撮影のみ – 他はロックされたまま",
+"Aufnahmen von jetzt – verschlüsselt gespeichert": "今の撮影 – 暗号化して保存済み"
 }

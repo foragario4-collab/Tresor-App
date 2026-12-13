@@ -50,6 +50,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
@@ -67,6 +77,7 @@ import app.glass.tresor.ui.fileUri
 import app.glass.tresor.ui.formatDuration
 import app.glass.tresor.ui.glass
 import app.glass.tresor.ui.pressable
+import app.glass.tresor.vault.FolderKind
 import app.glass.tresor.vault.Item
 import app.glass.tresor.vault.ItemType
 import app.glass.tresor.vault.Media
@@ -84,9 +95,42 @@ import java.io.RandomAccessFile
  * keine Galerie, keine Datei. Ortsdaten (EXIF) werden dabei automatisch entfernt.
  * Videos liegen während der Aufnahme kurz im privaten App-Speicher und werden danach verschlüsselt und überschrieben.
  */
+/** Kennung für „gesperrte Kategorie – nur einwerfen“, z. B. "drop:MEDIA". */
+const val DROP_PREFIX = "drop:"
+
+/** Eine Aufnahme dieser Kamera-Sitzung – nur im Arbeitsspeicher, weg beim Schließen. */
+private class Shot(val key: Long, val thumb: ImageBitmap, var preview: ByteArray?, val video: Boolean, val durationMs: Long)
+
+/** Wohin die Kamera speichert: offener Ordner oder Einwurf in die gesperrte Kategorie. */
+private class CamTarget(val vault: app.glass.tresor.vault.Vault, val fid: String?, val dropKind: FolderKind?) {
+    fun store(input: java.io.InputStream, item: Item, thumb: ByteArray?) {
+        if (fid != null) vault.importStream(fid, input, item, thumb)
+        else vault.drop(dropKind!!, input, item, thumb)
+    }
+}
+
 @Composable
 fun CameraScreen(fid: String, startVideo: Boolean) {
     val vault = App.vault ?: return
+    // Gesperrte Kategorie: neue Aufnahmen werden nur eingeworfen. Ist sie inzwischen offen, normal speichern.
+    val target = remember(fid) {
+        if (fid.startsWith(DROP_PREFIX)) {
+            val kind = try { FolderKind.valueOf(fid.removePrefix(DROP_PREFIX)) } catch (e: Exception) { FolderKind.MEDIA }
+            val open = if (vault.isCategoryOpen(kind))
+                vault.folders.firstOrNull { it.kind == kind && !it.isProtected && !it.hidden && it.id in vault.unlockedFolders }?.id
+            else null
+            if (open != null) CamTarget(vault, open, null) else CamTarget(vault, null, kind)
+        } else CamTarget(vault, fid, null)
+    }
+    val dropMode = target.fid == null
+    val shots = remember { androidx.compose.runtime.mutableStateListOf<Shot>() }
+    var viewer by remember { mutableStateOf<Int?>(null) }
+    DisposableEffect(Unit) {
+        onDispose {
+            shots.forEach { s -> s.preview?.let { java.util.Arrays.fill(it, 0) }; s.preview = null }
+            shots.clear()
+        }
+    }
     val ctx = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
@@ -145,9 +189,9 @@ fun CameraScreen(fid: String, startVideo: Boolean) {
                 val raw = ByteArray(buf.remaining()).also { buf.get(it) }
                 image.close()
                 scope.launch {
-                    val ok = withContext(Dispatchers.IO) { savePhoto(vault, fid, raw, rot, front) }
+                    val shot = withContext(Dispatchers.IO) { savePhoto(target, raw, rot, front) }
                     busy = false
-                    if (ok) saved++ else App.toast(tl("Foto konnte nicht gespeichert werden"))
+                    if (shot != null) { saved++; shots.add(0, shot) } else App.toast(tl("Foto konnte nicht gespeichert werden"))
                 }
             }
 
@@ -171,18 +215,18 @@ fun CameraScreen(fid: String, startVideo: Boolean) {
                     recording = null
                     busy = true
                     scope.launch {
-                        val ok = withContext(Dispatchers.IO) {
+                        val shot = withContext(Dispatchers.IO) {
                             try {
-                                if (ev.hasError() && file.length() == 0L) false
-                                else Media.importUri(ctx, vault, fid, fileUri(ctx, file), "Video_${System.currentTimeMillis()}.mp4") != null
+                                if (ev.hasError() && file.length() == 0L) null
+                                else saveVideo(ctx, target, file)
                             } catch (e: Exception) {
-                                false
+                                null
                             } finally {
                                 shred(file)
                             }
                         }
                         busy = false
-                        if (ok) saved++ else App.toast(tl("Video konnte nicht gespeichert werden"))
+                        if (shot != null) { saved++; shots.add(0, shot) } else App.toast(tl("Video konnte nicht gespeichert werden"))
                     }
                 }
             }
@@ -222,8 +266,17 @@ fun CameraScreen(fid: String, startVideo: Boolean) {
                     Spacer(Modifier.width(8.dp))
                     Text(formatDuration(now - recStart), style = G.callout.copy(color = Color.White))
                 }
-            } else if (saved > 0) {
-                Text(tl("%1\$s verschlüsselt", saved), style = G.footnote.copy(color = Color.White), modifier = Modifier.glass(Pill).padding(horizontal = 14.dp, vertical = 8.dp))
+            } else if (saved > 0 || dropMode) {
+                Row(Modifier.glass(Pill).padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (dropMode) {
+                        Icon(Ic.lock, null, tint = Color.White, modifier = Modifier.size(13.dp))
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    Text(
+                        if (saved > 0) tl("%1\$s verschlüsselt", saved) else tl("Fotos gesperrt"),
+                        style = G.footnote.copy(color = Color.White)
+                    )
+                }
             }
             Spacer(Modifier.weight(1f))
             if (!videoMode) CamRound(Ic.flash, if (flash) tl("Blitz an") else tl("Blitz aus"), active = flash) { flash = !flash }
@@ -241,7 +294,7 @@ fun CameraScreen(fid: String, startVideo: Boolean) {
             }
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 36.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Spacer(Modifier.size(52.dp))
+                LastShotButton(shots.firstOrNull()) { if (shots.isNotEmpty()) viewer = 0 }
                 Box(
                     Modifier.size(78.dp).border(4.dp, Color.White, CircleShape).padding(7.dp)
                         .pressable(CircleShape, scaleTo = 0.9f, highlight = 0f, haptic = Haptic.CONFIRM, enabled = camOk && !busy) {
@@ -252,6 +305,104 @@ fun CameraScreen(fid: String, startVideo: Boolean) {
                 )
                 CamRound(Ic.refresh, tl("Kamera wechseln"), enabled = recording == null) { front = !front }
             }
+        }
+
+        viewer?.let { start ->
+            SessionViewer(shots, start, dropMode) { viewer = null }
+        }
+    }
+}
+
+/** Unten links: die letzte Aufnahme als kleines Vorschaubild (wie beim iPhone). */
+@Composable
+private fun LastShotButton(last: Shot?, onClick: () -> Unit) {
+    val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(last?.key) {
+        if (last != null) {
+            pop.snapTo(0.6f)
+            pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 500f))
+        }
+    }
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
+    Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
+        if (last != null) {
+            Box(
+                Modifier.size(48.dp)
+                    .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
+                    .pressable(shape, scaleTo = 0.9f) { onClick() }
+                    .clip(shape)
+                    .border(1.5.dp, Color.White, shape)
+            ) {
+                Image(last.thumb, tl("Letzte Aufnahme"), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            }
+        }
+    }
+}
+
+/**
+ * Nur die Aufnahmen dieser Sitzung ansehen – auch wenn die Foto-Kategorie gesperrt ist.
+ * Ältere Fotos bleiben verborgen, bis man die Kategorie mit dem Code öffnet.
+ */
+@Composable
+private fun SessionViewer(shots: List<Shot>, start: Int, dropMode: Boolean, onClose: () -> Unit) {
+    androidx.activity.compose.BackHandler { onClose() }
+    LaunchedEffect(shots.isEmpty()) { if (shots.isEmpty()) onClose() }
+    if (shots.isEmpty()) return
+    val pager = rememberPagerState(initialPage = start.coerceIn(0, shots.size - 1)) { shots.size }
+    Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) { detectTapGestures { } }) {
+        HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), key = { shots[it].key }) { page ->
+            val s = shots[page]
+            val full by produceState<ImageBitmap?>(null, s.key) {
+                value = withContext(Dispatchers.IO) {
+                    s.preview?.let { p -> try { BitmapFactory.decodeByteArray(p, 0, p.size)?.asImageBitmap() } catch (e: Exception) { null } }
+                }
+            }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Image(full ?: s.thumb, null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+                if (s.video) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(64.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
+                            Icon(Ic.video, null, tint = Color.White, modifier = Modifier.size(28.dp))
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            formatDuration(s.durationMs),
+                            style = G.callout.copy(color = Color.White, fontWeight = FontWeight.SemiBold),
+                            modifier = Modifier.glass(Pill).padding(horizontal = 12.dp, vertical = 5.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        // Oben: Schließen und Zähler
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CamRound(Ic.close, tl("Schließen")) { onClose() }
+            Spacer(Modifier.weight(1f))
+            Text(
+                tl("%1\$s von %2\$s", pager.currentPage + 1, shots.size),
+                style = G.callout.copy(color = Color.White, fontWeight = FontWeight.SemiBold),
+                modifier = Modifier.glass(Pill).padding(horizontal = 14.dp, vertical = 8.dp)
+            )
+            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.size(48.dp))
+        }
+
+        // Unten: Hinweis, dass nur die neuen Aufnahmen sichtbar sind
+        Row(
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 28.dp, start = 24.dp, end = 24.dp)
+                .glass(Pill).padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Ic.lock, null, tint = Color.White, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                if (dropMode) tl("Nur Aufnahmen von jetzt – der Rest bleibt gesperrt") else tl("Aufnahmen von jetzt – verschlüsselt gespeichert"),
+                style = G.footnote.copy(color = Color.White)
+            )
         }
     }
 }
@@ -277,7 +428,7 @@ private fun ModeTab(label: String, selected: Boolean, enabled: Boolean, onClick:
 }
 
 /** Foto drehen, Metadaten (Ort, Gerät) entfernen, verschlüsselt speichern. Nichts landet als Datei. */
-private fun savePhoto(vault: app.glass.tresor.vault.Vault, fid: String, jpeg: ByteArray, rotation: Int, mirror: Boolean): Boolean = try {
+private fun savePhoto(target: CamTarget, jpeg: ByteArray, rotation: Int, mirror: Boolean): Shot? = try {
     val src = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size) ?: throw IllegalStateException()
     val m = Matrix().apply {
         postRotate(rotation.toFloat())
@@ -290,17 +441,44 @@ private fun savePhoto(vault: app.glass.tresor.vault.Vault, fid: String, jpeg: By
     val longest = maxOf(bmp.width, bmp.height)
     val small = Bitmap.createScaledBitmap(bmp, bmp.width * 480 / longest, bmp.height * 480 / longest, true)
     val thumb = Media.jpeg(small)
+    // Ansicht für diese Sitzung (nur im Arbeitsspeicher, kleiner als das Original)
+    val pv = if (longest > 1600) Bitmap.createScaledBitmap(bmp, bmp.width * 1600 / longest, bmp.height * 1600 / longest, true) else bmp
+    val preview = Media.jpeg(pv, 85)
+    if (pv !== bmp) pv.recycle()
     val now = System.currentTimeMillis()
     val name = "Foto_" + java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.GERMANY).format(java.util.Date(now)) + ".jpg"
-    val item = Item(vault.newItemId(), name, "image/jpeg", ItemType.IMAGE, data.size.toLong(), now, now, bmp.width, bmp.height, hasThumb = true)
-    vault.importStream(fid, ByteArrayInputStream(data), item, thumb)
-    if (small !== bmp) small.recycle()
-    if (bmp !== src) bmp.recycle()
-    src.recycle()
+    val item = Item(target.vault.newItemId(), name, "image/jpeg", ItemType.IMAGE, data.size.toLong(), now, now, bmp.width, bmp.height, hasThumb = true)
+    target.store(ByteArrayInputStream(data), item, thumb)
+    val shot = Shot(System.nanoTime(), small.asImageBitmap(), preview, false, 0)
+    if (bmp !== src && bmp !== small) bmp.recycle()
+    if (src !== small) src.recycle()
     java.util.Arrays.fill(data, 0)
-    true
+    shot
 } catch (e: Exception) {
-    false
+    null
+}
+
+/** Video mit Vorschaubild und Länge verschlüsselt speichern. */
+private fun saveVideo(ctx: android.content.Context, target: CamTarget, file: File): Shot? {
+    val vi = Media.videoInfo(ctx, fileUri(ctx, file))
+    var thumb: ByteArray? = null
+    var thumbBmp: Bitmap? = null
+    vi.thumb?.let { b ->
+        val longest = maxOf(b.width, b.height)
+        val s = if (longest > 480) Bitmap.createScaledBitmap(b, b.width * 480 / longest, b.height * 480 / longest, true) else b
+        thumb = Media.jpeg(s)
+        if (s !== b) b.recycle()
+        thumbBmp = s
+    }
+    val now = System.currentTimeMillis()
+    val name = "Video_" + java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.GERMANY).format(java.util.Date(now)) + ".mp4"
+    val item = Item(
+        target.vault.newItemId(), name, "video/mp4", ItemType.VIDEO, file.length(), now, now,
+        vi.w, vi.h, durationMs = vi.durationMs, hasThumb = thumb != null
+    )
+    java.io.FileInputStream(file).use { target.store(it, item, thumb) }
+    val img = thumbBmp?.asImageBitmap() ?: Bitmap.createBitmap(16, 9, Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.DKGRAY) }.asImageBitmap()
+    return Shot(System.nanoTime(), img, null, true, vi.durationMs)
 }
 
 /** Temporäre Videodatei überschreiben und löschen. */

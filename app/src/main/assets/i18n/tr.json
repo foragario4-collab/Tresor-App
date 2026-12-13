@@ -1036,5 +1036,12 @@
 "Hardware-Schutz": "Donanım koruması",
 "Sicherheitschip (StrongBox) ✓": "Güvenlik çipi (StrongBox) ✓",
 "Geschützter Prozessorbereich (TEE)": "Korumalı işlemci alanı (TEE)",
-"Nur Software": "Yalnızca yazılım"
+"Nur Software": "Yalnızca yazılım",
+"1 neue Aufnahme übernommen": "1 yeni çekim eklendi",
+"%1$s neue Aufnahmen übernommen": "%1$s yeni çekim eklendi",
+"Fotos gesperrt": "Fotoğraflar kilitli",
+"Letzte Aufnahme": "Son çekim",
+"%1$s von %2$s": "%1$s / %2$s",
+"Nur Aufnahmen von jetzt – der Rest bleibt gesperrt": "Yalnızca şimdiki çekimler – geri kalanı kilitli kalır",
+"Aufnahmen von jetzt – verschlüsselt gespeichert": "Şimdiki çekimler – şifreli kaydedildi"
 }

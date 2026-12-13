@@ -1036,5 +1036,12 @@
 "Hardware-Schutz": "Аппаратан ларъяр",
 "Sicherheitschip (StrongBox) ✓": "Кхерамзаллин чип (StrongBox) ✓",
 "Geschützter Prozessorbereich (TEE)": "Процессоран ларйина дакъа (TEE)",
-"Nur Software": "Программа бен"
+"Nur Software": "Программа бен",
+"1 neue Aufnahme übernommen": "1 керла сурт тІеэцна",
+"%1$s neue Aufnahmen übernommen": "Керла суьрташ тІеэцна: %1$s",
+"Fotos gesperrt": "Суьрташ дІакъевлина",
+"Letzte Aufnahme": "ТІаьххьара сурт",
+"%1$s von %2$s": "%1$s / %2$s",
+"Nur Aufnahmen von jetzt – der Rest bleibt gesperrt": "Только снимки сейчас – остальное заблокировано",
+"Aufnahmen von jetzt – verschlüsselt gespeichert": "Снимки сейчас – сохранены зашифрованно"
 }

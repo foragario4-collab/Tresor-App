@@ -1036,5 +1036,12 @@
 "Hardware-Schutz": "الحماية بالعتاد",
 "Sicherheitschip (StrongBox) ✓": "شريحة الأمان (StrongBox) ✓",
 "Geschützter Prozessorbereich (TEE)": "منطقة محمية في المعالج (TEE)",
-"Nur Software": "برمجيًا فقط"
+"Nur Software": "برمجيًا فقط",
+"1 neue Aufnahme übernommen": "تمت إضافة لقطة جديدة واحدة",
+"%1$s neue Aufnahmen übernommen": "تمت إضافة %1$s لقطات جديدة",
+"Fotos gesperrt": "الصور مقفلة",
+"Letzte Aufnahme": "آخر لقطة",
+"%1$s von %2$s": "%1$s من %2$s",
+"Nur Aufnahmen von jetzt – der Rest bleibt gesperrt": "لقطات الآن فقط – يبقى الباقي مقفلاً",
+"Aufnahmen von jetzt – verschlüsselt gespeichert": "لقطات الآن – محفوظة مشفّرة"
 }
