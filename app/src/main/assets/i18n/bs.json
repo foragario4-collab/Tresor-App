@@ -1032,5 +1032,9 @@
 "Stadt in der App wählen": "Odaberi grad u aplikaciji",
 "Wird geladen …": "Učitava se …",
 "Anruf · %1$s": "Poziv · %1$s",
-"Verpasster Anruf": "Propušten poziv"
+"Verpasster Anruf": "Propušten poziv",
+"Hardware-Schutz": "Hardverska zaštita",
+"Sicherheitschip (StrongBox) ✓": "Sigurnosni čip (StrongBox) ✓",
+"Geschützter Prozessorbereich (TEE)": "Zaštićeni dio procesora (TEE)",
+"Nur Software": "Samo softver"
 }

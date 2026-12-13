@@ -1032,5 +1032,9 @@
 "Stadt in der App wählen": "Choose city in the app",
 "Wird geladen …": "Loading …",
 "Anruf · %1$s": "Call · %1$s",
-"Verpasster Anruf": "Missed call"
+"Verpasster Anruf": "Missed call",
+"Hardware-Schutz": "Hardware protection",
+"Sicherheitschip (StrongBox) ✓": "Security chip (StrongBox) ✓",
+"Geschützter Prozessorbereich (TEE)": "Protected processor area (TEE)",
+"Nur Software": "Software only"
 }

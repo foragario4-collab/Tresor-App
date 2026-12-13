@@ -1032,5 +1032,9 @@
 "Stadt in der App wählen": "Выбери город в приложении",
 "Wird geladen …": "Загрузка …",
 "Anruf · %1$s": "Звонок · %1$s",
-"Verpasster Anruf": "Пропущенный звонок"
+"Verpasster Anruf": "Пропущенный звонок",
+"Hardware-Schutz": "Аппаратная защита",
+"Sicherheitschip (StrongBox) ✓": "Чип безопасности (StrongBox) ✓",
+"Geschützter Prozessorbereich (TEE)": "Защищённая область процессора (TEE)",
+"Nur Software": "Только программно"
 }

@@ -368,24 +368,30 @@ private fun IconTile(
     overlay: (@Composable BoxScope.() -> Unit)?,
     onLong: (() -> Unit)?, onClick: () -> Unit
 ) {
-    Box(
-        Modifier.size(62.dp)
-            .pressable(ICON_SHAPE, scaleTo = 0.9f, highlight = 0.12f, onLongClick = onLong, onClick = onClick)
-            .shadow(10.dp, ICON_SHAPE, clip = false, ambientColor = Color(0xFF050A28), spotColor = Color(0xFF050A28))
-    ) {
-        Image(
-            painterResource(res), label,
-            modifier = Modifier.fillMaxSize().clip(ICON_SHAPE),
-            contentScale = androidx.compose.ui.layout.ContentScale.Fit
-        )
-        overlay?.invoke(this)
+    // Äußere Box ohne Zuschnitt: das Schloss sitzt über der Ecke und wird nie abgeschnitten
+    Box(Modifier.size(62.dp)) {
+        Box(
+            Modifier.fillMaxSize()
+                .pressable(ICON_SHAPE, scaleTo = 0.9f, highlight = 0.12f, onLongClick = onLong, onClick = onClick)
+                .shadow(10.dp, ICON_SHAPE, clip = false, ambientColor = Color(0xFF050A28), spotColor = Color(0xFF050A28))
+        ) {
+            Image(
+                painterResource(res), label,
+                modifier = Modifier.fillMaxSize().clip(ICON_SHAPE),
+                contentScale = androidx.compose.ui.layout.ContentScale.Fit
+            )
+            overlay?.invoke(this)
+        }
         if (locked) {
+            // Schloss-Plakette wie bei iOS: runder Glasknopf mit weichem Schatten, rechts oben über der Ecke
             Box(
-                Modifier.align(Alignment.TopEnd).offset(x = 5.dp, y = (-5).dp).size(22.dp)
-                    .clip(CircleShape).background(Color(0xE60B1030))
-                    .border(1.dp, Color.White.copy(alpha = 0.45f), CircleShape),
+                Modifier.align(Alignment.TopEnd).offset(x = 7.dp, y = (-7).dp).size(24.dp)
+                    .shadow(6.dp, CircleShape, clip = false, ambientColor = Color(0xFF050A28), spotColor = Color(0xFF050A28))
+                    .clip(CircleShape)
+                    .background(Brush.verticalGradient(listOf(Color(0xFF2A3266), Color(0xFF121735))))
+                    .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape),
                 contentAlignment = Alignment.Center
-            ) { Icon(Ic.lock, tl("Geschützt"), tint = Color.White, modifier = Modifier.size(12.dp)) }
+            ) { Icon(Ic.lock, tl("Geschützt"), tint = Color.White, modifier = Modifier.size(13.dp)) }
         }
     }
 }

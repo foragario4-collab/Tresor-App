@@ -1032,5 +1032,9 @@
 "Stadt in der App wählen": "Выбери город в приложении",
 "Wird geladen …": "Чуйолу …",
 "Anruf · %1$s": "Звонок · %1$s",
-"Verpasster Anruf": "ТӀеца ийцина зӀе"
+"Verpasster Anruf": "ТӀеца ийцина зӀе",
+"Hardware-Schutz": "Аппаратан ларъяр",
+"Sicherheitschip (StrongBox) ✓": "Кхерамзаллин чип (StrongBox) ✓",
+"Geschützter Prozessorbereich (TEE)": "Процессоран ларйина дакъа (TEE)",
+"Nur Software": "Программа бен"
 }

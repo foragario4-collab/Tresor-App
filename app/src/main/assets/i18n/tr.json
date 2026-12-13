@@ -1032,5 +1032,9 @@
 "Stadt in der App wählen": "Uygulamada şehir seç",
 "Wird geladen …": "Yükleniyor …",
 "Anruf · %1$s": "Arama · %1$s",
-"Verpasster Anruf": "Cevapsız arama"
+"Verpasster Anruf": "Cevapsız arama",
+"Hardware-Schutz": "Donanım koruması",
+"Sicherheitschip (StrongBox) ✓": "Güvenlik çipi (StrongBox) ✓",
+"Geschützter Prozessorbereich (TEE)": "Korumalı işlemci alanı (TEE)",
+"Nur Software": "Yalnızca yazılım"
 }

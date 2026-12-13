@@ -146,6 +146,33 @@ object HwKeys {
             init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
         }
 
+    /**
+     * Wo liegt der Hardware-Schlüssel wirklich?
+     * 2 = eigener Sicherheitschip (StrongBox, z. B. Titan M), 1 = geschützter Prozessorbereich (TEE),
+     * 0 = nur Software, -1 = unbekannt / noch kein Schlüssel.
+     */
+    fun level(alias: String = PEPPER_ALIAS): Int = try {
+        val key = ks().getKey(alias, null) as? SecretKey
+        if (key == null) -1
+        else {
+            val info = javax.crypto.SecretKeyFactory.getInstance(key.algorithm, PROVIDER)
+                .getKeySpec(key, android.security.keystore.KeyInfo::class.java) as android.security.keystore.KeyInfo
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                when (info.securityLevel) {
+                    KeyProperties.SECURITY_LEVEL_STRONGBOX -> 2
+                    KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT, KeyProperties.SECURITY_LEVEL_UNKNOWN_SECURE -> 1
+                    KeyProperties.SECURITY_LEVEL_SOFTWARE -> 0
+                    else -> -1
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                if (info.isInsideSecureHardware) 1 else 0
+            }
+        }
+    } catch (e: Exception) {
+        -1
+    }
+
     /** Zusätzliche Hardware-Schicht: Brute-Force geht nur noch auf diesem Gerät. */
     fun pepperSeal(plain: ByteArray): ByteArray {
         val c = encryptCipher(PEPPER_ALIAS, false)

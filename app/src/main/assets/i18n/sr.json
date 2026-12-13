@@ -1032,5 +1032,9 @@
 "Stadt in der App wählen": "Одабери град у апликацији",
 "Wird geladen …": "Учитава се …",
 "Anruf · %1$s": "Позив · %1$s",
-"Verpasster Anruf": "Пропуштен позив"
+"Verpasster Anruf": "Пропуштен позив",
+"Hardware-Schutz": "Хардверска заштита",
+"Sicherheitschip (StrongBox) ✓": "Сигурносни чип (StrongBox) ✓",
+"Geschützter Prozessorbereich (TEE)": "Заштићени дио процесора (TEE)",
+"Nur Software": "Само софтвер"
 }

@@ -1032,5 +1032,9 @@
 "Stadt in der App wählen": "在应用中选择城市",
 "Wird geladen …": "正在加载……",
 "Anruf · %1$s": "通话 · %1$s",
-"Verpasster Anruf": "未接来电"
+"Verpasster Anruf": "未接来电",
+"Hardware-Schutz": "硬件保护",
+"Sicherheitschip (StrongBox) ✓": "安全芯片（StrongBox）✓",
+"Geschützter Prozessorbereich (TEE)": "处理器受保护区域（TEE）",
+"Nur Software": "仅软件"
 }

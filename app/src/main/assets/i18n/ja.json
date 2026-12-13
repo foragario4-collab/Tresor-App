@@ -1032,5 +1032,9 @@
 "Stadt in der App wählen": "アプリで都市を選択",
 "Wird geladen …": "読み込み中…",
 "Anruf · %1$s": "通話 · %1$s",
-"Verpasster Anruf": "不在着信"
+"Verpasster Anruf": "不在着信",
+"Hardware-Schutz": "ハードウェア保護",
+"Sicherheitschip (StrongBox) ✓": "セキュリティチップ（StrongBox）✓",
+"Geschützter Prozessorbereich (TEE)": "プロセッサの保護領域（TEE）",
+"Nur Software": "ソフトウェアのみ"
 }

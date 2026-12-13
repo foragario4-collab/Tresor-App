@@ -1032,5 +1032,9 @@
 "Stadt in der App wählen": "اختر مدينة في التطبيق",
 "Wird geladen …": "جارٍ التحميل …",
 "Anruf · %1$s": "مكالمة · %1$s",
-"Verpasster Anruf": "مكالمة فائتة"
+"Verpasster Anruf": "مكالمة فائتة",
+"Hardware-Schutz": "الحماية بالعتاد",
+"Sicherheitschip (StrongBox) ✓": "شريحة الأمان (StrongBox) ✓",
+"Geschützter Prozessorbereich (TEE)": "منطقة محمية في المعالج (TEE)",
+"Nur Software": "برمجيًا فقط"
 }

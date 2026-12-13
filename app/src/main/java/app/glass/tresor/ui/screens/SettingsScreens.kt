@@ -322,7 +322,17 @@ fun SettingsScreen() {
                 GlassGroup {
                     InfoRow(tl("Verschlüsselung"), "AES-256-GCM")
                     InfoRow(tl("Schlüssel aus Code"), tl("PBKDF2-SHA512, 210.000 Runden"), true)
-                    InfoRow("Hardware-Schutz", tl("Android Keystore"), true)
+                    val hwLevel = remember { app.glass.tresor.crypto.HwKeys.level() }
+                    InfoRow(
+                        tl("Hardware-Schutz"),
+                        when (hwLevel) {
+                            2 -> tl("Sicherheitschip (StrongBox) ✓")
+                            1 -> tl("Geschützter Prozessorbereich (TEE)")
+                            0 -> tl("Nur Software")
+                            else -> tl("Android Keystore")
+                        },
+                        true
+                    )
                     InfoRow(tl("Internet"), tl("Nur Browser, Chat (Tor), News, Updates"), true)
                 }
 
