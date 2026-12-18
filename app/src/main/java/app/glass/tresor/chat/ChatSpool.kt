@@ -74,6 +74,18 @@ object ChatSpool {
 
     private fun dir(ctx: Context, slot: String, name: String) = File(slotDir(ctx, slot), name).apply { mkdirs() }
 
+    /** Anruf, der klingelte, während dieser Tresor zu war – wird beim Öffnen als „Verpasster Anruf“ eingetragen. */
+    fun putMissed(ctx: Context, slot: String, frame: ByteArray) {
+        val d = dir(ctx, slot, "missed")
+        if ((d.list()?.size ?: 0) >= 50) return
+        Crypto.writeAtomic(File(d, "${System.currentTimeMillis()}_${Crypto.b64(Crypto.random(6)).replace('/', '_')}.bin"), seal(frame))
+    }
+
+    fun drainMissed(ctx: Context, slot: String): List<ByteArray> {
+        val files = File(slotDir(ctx, slot), "missed").listFiles()?.sortedBy { it.name } ?: return emptyList()
+        return files.mapNotNull { f -> try { open(f.readBytes()) } catch (_: Exception) { null } finally { f.delete() } }
+    }
+
     fun putInbox(ctx: Context, slot: String, frame: ByteArray) {
         Crypto.writeAtomic(File(dir(ctx, slot, "inbox"), "${System.currentTimeMillis()}_${Crypto.b64(Crypto.random(6)).replace('/', '_')}.bin"), seal(frame))
     }

@@ -207,6 +207,8 @@ object Calls {
             g = gen
             if (p != null && pending === p) {
                 pending = null
+                // Tresor war zu (oder ein anderer offen): beim nächsten Öffnen als verpasst nachtragen
+                try { ChatSpool.putMissed(ctx, p.slot, p.frame) } catch (_: Exception) {}
                 decline(p.socket)
                 cancelNotification()
                 return
@@ -214,6 +216,16 @@ object Calls {
             missed = phase == CallPhase.INCOMING && p != null && socket === p.socket
         }
         if (missed) end(g, "Verpasst", missed = true)
+    }
+
+    /** Beim Öffnen eines Tresors: Anrufe eintragen, die klingelten, während er zu war. */
+    fun logMissed(e: ChatEngine) {
+        val keys = e.keysForCall() ?: return
+        for (frame in ChatSpool.drainMissed(ctx, e.spool)) {
+            val offer = try { CallProto.parseOffer(keys, frame) } catch (ex: Exception) { null } ?: continue
+            val c = e.contacts.firstOrNull { it.accepted && it.pub.contentEquals(offer.senderPub) } ?: continue
+            e.logCall(c.id, false, "Verpasster Anruf")
+        }
     }
 
     /** Nach dem Entsperren: Anruf entschlüsseln und anzeigen, wenn er an diesen Tresor geht. */

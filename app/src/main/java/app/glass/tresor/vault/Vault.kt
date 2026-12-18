@@ -399,7 +399,7 @@ class Vault(val slot: String, val dir: File) {
         Crypto.writeAtomic(rootBak, sealed)
     }
 
-    private fun folderDir(id: String) = File(dir, "f/$id")
+    private fun folderDir(id: String) = File(dir, "f/${safeBlobName(id)}")
     private fun indexFile(id: String) = File(folderDir(id), "index.bin")
     private fun aadIndex(id: String) = "index-$id".toByteArray()
 

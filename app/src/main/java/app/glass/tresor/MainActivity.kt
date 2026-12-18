@@ -189,7 +189,7 @@ private fun Root() {
             try {
                 // Jedes sichtbare offene Chat-Konto prüfen – der Anruf gehört zu genau einem
                 app.glass.tresor.chat.ChatEngine.openEngines(v, visibleOnly = true)
-                    .forEach { app.glass.tresor.chat.Calls.resolveIncoming(it) }
+                    .forEach { app.glass.tresor.chat.Calls.resolveIncoming(it); app.glass.tresor.chat.Calls.logMissed(it) }
             } catch (_: Exception) {
             }
         }
