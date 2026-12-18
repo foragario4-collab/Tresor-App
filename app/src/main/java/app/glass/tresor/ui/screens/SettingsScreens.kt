@@ -364,44 +364,54 @@ fun SettingsScreen() {
                     else -> null
                 }
             )
-            if (!newOnly) {
-                GlassField(p1, { p1 = it; err = null }, tl("Aktueller Code"), password = true, numeric = true, autoFocus = true)
-                Spacer(Modifier.height(10.dp))
-            }
+            // Immer erst den Code dieses Tresors verlangen – auch für Schein-Tresor und Löschcode
+            GlassField(p1, { p1 = it; err = null }, tl("Aktueller Code"), password = true, numeric = true, autoFocus = true)
+            Spacer(Modifier.height(10.dp))
             GlassField(
                 p2, { p2 = it; err = null },
                 when { decoy -> tl("Code für den neuen Tresor"); panic -> tl("Löschcode"); else -> tl("Neuer Code") },
-                password = true, numeric = true, autoFocus = newOnly
+                password = true, numeric = true, autoFocus = false
             )
             Spacer(Modifier.height(10.dp))
             GlassField(p3, { p3 = it; err = null }, tl("Wiederholen"), password = true, numeric = true)
             Spacer(Modifier.height(14.dp))
             Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.Center) {
                 if (busy) CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(26.dp))
-                else PillButton(tl("Speichern"), primary = true, modifier = Modifier.fillMaxWidth(), enabled = p2.length >= (if (panic) 4 else 6) && p3.isNotEmpty()) {
+                else PillButton(tl("Speichern"), primary = true, modifier = Modifier.fillMaxWidth(), enabled = p1.length >= 6 && p2.length >= (if (panic) 4 else 6) && p3.isNotEmpty()) {
                     if (p2 != p3) { err = tl("Stimmt nicht überein."); return@PillButton }
                     if (!p2.all { it.isDigit() } || p2.length > 12) { err = if (panic) tl("4 bis 12 Ziffern.") else tl("6 bis 12 Ziffern."); return@PillButton }
                     busy = true
                     scope.launch {
+                        // Nie verraten, WOFÜR ein Code schon vergeben ist (anderer Tresor? Löschcode?) –
+                        // nur eine neutrale Meldung, und jeder Treffer zählt als Fehlversuch.
+                        val unusable = tl("Dieser Code kann nicht verwendet werden.")
+                        var failed = false
                         val msg = withContext(Dispatchers.Default) {
-                            if (panic) {
-                                val c = p2.toCharArray()
-                                if (App.vaults.any { it.exists() && it.verifyPin(c) }) tl("Dieser Code öffnet schon einen Tresor.")
-                                else if (vaultPanic && App.isPanicCode(c)) tl("Das ist schon der Universal-Löschcode.")
-                                else if (vaultPanic && App.vaultPanicTarget(c).let { it != null && it !== vault }) tl("Dieser Löschcode gehört schon zu einem anderen Tresor.")
-                                else if (!vaultPanic && App.vaultPanicTarget(c) != null) tl("Das ist schon ein Tresor-Löschcode.")
-                                else { if (vaultPanic) App.setVaultPanicCode(vault, c) else App.setPanicCode(c); null }
-                            } else if (App.isAnyPanicCode(p2.toCharArray())) {
-                                tl("Das ist dein Löschcode.")
-                            } else if (decoy) {
-                                if (App.createVault(p2.toCharArray()) == null) tl("Dieser Code ist schon vergeben.") else null
+                            if (App.lockoutRemainingMs() > 0) return@withContext tl("Zu viele Versuche – bitte später erneut.")
+                            if (!vault.verifyPin(p1.toCharArray())) {
+                                failed = true
+                                return@withContext tl("Aktueller Code ist falsch.")
+                            }
+                            val c = p2.toCharArray()
+                            val taken = App.vaults.any { it !== vault && it.exists() && it.verifyPin(c) } ||
+                                (panic && vault.verifyPin(c)) ||
+                                (App.isPanicCode(c) && (vaultPanic || !panic)) ||
+                                App.vaultPanicTarget(c).let { it != null && !(vaultPanic && it === vault) }
+                            if (taken) {
+                                failed = true
+                                unusable
+                            } else if (vaultPanic) { App.setVaultPanicCode(vault, c); null }
+                            else if (panic) { App.setPanicCode(c); null }
+                            else if (decoy) {
+                                if (App.createVault(c) == null) { failed = true; unusable } else null
                             } else {
-                                if (App.vaults.any { it !== vault && it.exists() && it.verifyPin(p2.toCharArray()) }) tl("Dieser Code ist schon vergeben.")
-                                else if (vault.changePin(p1.toCharArray(), p2.toCharArray())) null
+                                if (vault.changePin(p1.toCharArray(), c)) null
                                 else tl("Aktueller Code ist falsch.")
                             }
                         }
                         busy = false
+                        // Fehlversuch erst hier zählen (Haupt-Thread) – kann Sperrzeit oder Selbstlöschung auslösen
+                        if (failed) App.settingsCodeFailed()
                         if (msg != null) err = msg else {
                             if (vaultPanic) vaultPanicOn = true else if (panic) panicOn = true
                             closeSheet()

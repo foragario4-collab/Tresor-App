@@ -294,6 +294,9 @@ object App {
         if (countForWipe && wipe && n >= 10) wipeEverything()
     }
 
+    /** Ein Code in den Einstellungen war vergeben oder falsch: zählt wie ein Fehlversuch (Sperrzeit, Selbstlöschung). */
+    fun settingsCodeFailed() = registerFailure(true)
+
     private fun resetFailures() {
         prefs.edit().putInt("failed", 0).putLong("lockout", 0L).putLong("lockMs", 0L).apply()
         writeCounters(0, wipeAfter10)

@@ -126,6 +126,9 @@ data class Card(val onion: String, val pub: ByteArray, val name: String) {
  * Chat eines Tresors (bzw. eines Chat-Kontos). Identität, Kontakte und Verlauf liegen
  * verschlüsselt im Tresor. Jedes Konto hat eine eigene Tor-Adresse und eigene Kontakte.
  */
+/** Erlaubte Nachrichten-Kennungen von außen. */
+private val SAFE_ID = Regex("^[A-Za-z0-9_-]{1,40}$")
+
 class ChatEngine private constructor(val vault: Vault, val account: String) {
     companion object {
         /** Sprachnachrichten: höchstens 5 Minuten / 3 MB. */
@@ -448,6 +451,9 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                 val from = contacts.firstOrNull { it.pub.contentEquals(opened.senderPub) }
                 // Neuer wechselnder Empfangsschlüssel des anderen (steckt in jeder Nachricht)
                 if (from != null && takePre(from, p.optJSONObject("pk"))) changed = true
+                // Kennungen werden zu Dateinamen – nur einfache Zeichen zulassen (kein „/“, kein „..“)
+                val pid = p.optString("id")
+                if (pid.isNotEmpty() && !SAFE_ID.matches(pid)) continue
                 when (p.getString("t")) {
                     "pre" -> {}   // nur Schlüsselwechsel, oben schon übernommen
                     "hello" -> {
@@ -540,13 +546,17 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                         changed = true
                     }
                     "cfgok" -> {
-                        if (from == null) continue
-                        val s = ChatSettings.fromJson(p.optJSONObject("s"))
+                        if (from == null || !from.accepted) continue
                         val id = p.getString("id")
+                        // Nur eine Zustimmung zu MEINEM offenen Vorschlag zählt – und es gelten genau meine
+                        // vorgeschlagenen Einstellungen, nie die mitgeschickten. Allein ändern kann der andere nichts.
+                        val mine = from.proposalOut
+                        if (mine == null || mine.id != id) continue
+                        val s = mine.settings
                         update(from.id) {
                             it.copy(
                                 settings = s,
-                                proposalOut = if (it.proposalOut?.id == id) null else it.proposalOut,
+                                proposalOut = null,
                                 proposalIn = if (it.proposalIn?.settings == s) null else it.proposalIn,
                             )
                         }
@@ -578,7 +588,7 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                         changed = true
                     }
                     "wipe" -> {
-                        if (from == null || !from.settings.deleteBoth) continue
+                        if (from == null || !from.accepted || !from.settings.deleteBoth) continue
                         drop(from.id)
                         sys(from.id, tl("%1\$s hat den Verlauf für beide gelöscht", from.name))
                         changed = true

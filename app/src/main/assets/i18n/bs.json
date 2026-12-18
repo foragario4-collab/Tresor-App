@@ -1049,5 +1049,7 @@
 "Updates, Wetter und News laden nie direkt – ohne Tor wird nichts geladen. Etwas langsamer.": "Ažuriranja, vrijeme i vijesti se nikad ne povezuju direktno – bez Tora se ništa ne učitava. Malo sporije.",
 "Update abgelehnt: Die Datei ist nicht mit dem Schlüssel dieser App signiert. Zur Sicherheit wurde sie gelöscht.": "Ažuriranje odbijeno: datoteka nije potpisana ključem ove aplikacije. Iz sigurnosnih razloga je obrisana.",
 "Nicht genug Speicherplatz für %1$s": "Nema dovoljno prostora za %1$s",
-"Code kopiert – wird in 45 Sekunden gelöscht": "Kod kopiran – briše se za 45 sekundi"
+"Code kopiert – wird in 45 Sekunden gelöscht": "Kod kopiran – briše se za 45 sekundi",
+"Dieser Code kann nicht verwendet werden.": "Ovaj kod se ne može koristiti.",
+"Zu viele Versuche – bitte später erneut.": "Previše pokušaja – pokušaj ponovo kasnije."
 }

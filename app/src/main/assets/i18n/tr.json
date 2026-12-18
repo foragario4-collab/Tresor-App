@@ -1049,5 +1049,7 @@
 "Updates, Wetter und News laden nie direkt – ohne Tor wird nichts geladen. Etwas langsamer.": "Güncellemeler, hava durumu ve haberler asla doğrudan bağlanmaz – Tor olmadan hiçbir şey yüklenmez. Biraz daha yavaş.",
 "Update abgelehnt: Die Datei ist nicht mit dem Schlüssel dieser App signiert. Zur Sicherheit wurde sie gelöscht.": "Güncelleme reddedildi: Dosya bu uygulamanın anahtarıyla imzalanmamış. Güvenlik için silindi.",
 "Nicht genug Speicherplatz für %1$s": "%1$s için yeterli depolama alanı yok",
-"Code kopiert – wird in 45 Sekunden gelöscht": "Kod kopyalandı – 45 saniye içinde silinecek"
+"Code kopiert – wird in 45 Sekunden gelöscht": "Kod kopyalandı – 45 saniye içinde silinecek",
+"Dieser Code kann nicht verwendet werden.": "Bu kod kullanılamaz.",
+"Zu viele Versuche – bitte später erneut.": "Çok fazla deneme – lütfen daha sonra tekrar deneyin."
 }

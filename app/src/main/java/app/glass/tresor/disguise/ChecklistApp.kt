@@ -92,7 +92,8 @@ fun ChecklistApp() {
             // Könnte der Code sein – still prüfen. Klappt es nicht, wird ganz normal ein Eintrag angelegt.
             scope.launch {
                 val ok = App.tryUnlock(t, silent = true)
-                if (!ok) { todos = listOf(Todo(System.nanoTime(), t, false)) + todos; saveTodos(todos) }
+                // Während einer Sperrzeit schlägt auch der richtige Code fehl – dann nie als Eintrag speichern
+                if (!ok && App.lockoutRemainingMs() == 0L) { todos = listOf(Todo(System.nanoTime(), t, false)) + todos; saveTodos(todos) }
             }
             return
         }

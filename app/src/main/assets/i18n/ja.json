@@ -1049,5 +1049,7 @@
 "Updates, Wetter und News laden nie direkt – ohne Tor wird nichts geladen. Etwas langsamer.": "アップデート・天気・ニュースは直接接続しません – Tor なしでは読み込みません。少し遅くなります。",
 "Update abgelehnt: Die Datei ist nicht mit dem Schlüssel dieser App signiert. Zur Sicherheit wurde sie gelöscht.": "アップデートを拒否しました：このアプリの鍵で署名されていません。安全のため削除しました。",
 "Nicht genug Speicherplatz für %1$s": "%1$s を保存する空き容量がありません",
-"Code kopiert – wird in 45 Sekunden gelöscht": "コードをコピーしました – 45 秒後に消去されます"
+"Code kopiert – wird in 45 Sekunden gelöscht": "コードをコピーしました – 45 秒後に消去されます",
+"Dieser Code kann nicht verwendet werden.": "このコードは使用できません。",
+"Zu viele Versuche – bitte später erneut.": "試行回数が多すぎます – しばらくしてからもう一度お試しください。"
 }

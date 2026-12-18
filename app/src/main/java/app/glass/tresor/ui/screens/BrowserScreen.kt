@@ -342,8 +342,10 @@ fun BrowserScreen(disguise: Boolean = false) {
         if (disguise && t.length in 4..12 && t.all { it.isDigit() } && !secretTried) {
             editing = false; focus.clearFocus()
             scope.launch {
-                // Passt der Code nicht, wird ganz normal danach gesucht
-                if (App.tryUnlock(t, silent = true)) input = "" else { secretTried = true; go(t); secretTried = false }
+                // Eine reine Zahlenfolge wird nie an eine Suchmaschine geschickt – sie könnte der Code sein
+                // (z. B. während einer Sperrzeit). Passt sie nicht, wird das Feld einfach geleert.
+                App.tryUnlock(t, silent = true)
+                input = ""
             }
             return
         }

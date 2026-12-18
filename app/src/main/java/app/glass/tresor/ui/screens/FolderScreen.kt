@@ -243,7 +243,8 @@ fun FolderScreen(fid: String, filter: ItemType?) {
 
         Sheet(moveSheet, { moveSheet = false }) {
             SheetHeader(Ic.move, tl("Verschieben nach"), null)
-            val targets = vault.folders.filter { it.kind == folder.kind && it.id != fid && it.id in vault.unlockedFolders }
+            // Versteckte Ordner nur zeigen, wenn sie gerade sichtbar gemacht wurden
+            val targets = vault.folders.filter { it.kind == folder.kind && it.id != fid && it.id in vault.unlockedFolders && (!it.hidden || it.id in vault.revealed) }
             if (targets.isEmpty()) {
                 Text(
                     tl("Kein anderer offener Ordner. Geschützte Ordner zuerst öffnen."),

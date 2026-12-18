@@ -8,5 +8,6 @@
     <color name="icon_musik">#FFF2545B</color>
     <color name="icon_notizen">#FFF5C451</color>
     <color name="icon_wetter">#FF2F80ED</color>
+    <color name="icon_system">#FF6B7280</color>
     <color name="icon_browser">#FF0E9F8E</color>
 </resources>

@@ -25,9 +25,13 @@ import javax.crypto.Cipher
  *  Ordner-Passwort/PIN/Systemsperre ─▶ Ordner-Schlüssel (geschützte Ordner)
  *  Ordner-Schlüssel ─AES-GCM─▶ Index, Dateien, Vorschaubilder, Notizen
  */
+/** Erlaubte Namen für verschlüsselte Datenblöcke: nur Buchstaben, Ziffern, _ . - */
+private val BLOB_NAME = Regex("^[A-Za-z0-9_.-]{1,120}$")
+
 class Vault(val slot: String, val dir: File) {
     private val headerFile get() = File(dir, "header.json")
     private val rootFile get() = File(dir, "root.bin")
+    private val rootBak get() = File(dir, "root.bak")
 
     @Volatile
     private var mk: ByteArray? = null
@@ -115,8 +119,15 @@ class Vault(val slot: String, val dir: File) {
     fun tryUnlock(pin: CharArray): Boolean {
         if (!exists()) return false
         val key = unwrapSecret(header().getString("pin"), pin, aadVault) ?: return false
-        openWith(key)
-        return true
+        return try {
+            openWith(key)
+            true
+        } catch (e: Exception) {
+            // Index nicht lesbar: nicht abstürzen, Tresor geschlossen lassen
+            mk = null
+            Crypto.wipe(key)
+            false
+        }
     }
 
     fun verifyPin(pin: CharArray): Boolean {
@@ -242,12 +253,21 @@ class Vault(val slot: String, val dir: File) {
 
     // ───────────────────────── Verschlüsselte Zusatzdaten (Chat, Browser) ─────────────────────────
 
-    private fun blobFile(name: String) = File(dir, "blobs/$name.bin")
+    /**
+     * Nur einfache Namen erlauben – nie „/“ oder „..“. Sonst könnte ein manipulierter Name (z. B. aus einer
+     * Chat-Nachricht) aus dem Ordner ausbrechen und fremde Dateien überschreiben oder löschen.
+     */
+    private fun safeBlobName(name: String): String {
+        require(BLOB_NAME.matches(name) && !name.contains("..")) { "Ungültiger Name" }
+        return name
+    }
+
+    private fun blobFile(name: String) = File(dir, "blobs/${safeBlobName(name)}.bin")
 
     /** Liest einen verschlüsselten Datenblock dieses Tresors (mit dem Hauptschlüssel). */
     fun readBlob(name: String): ByteArray? {
         val k = mk ?: return null
-        val f = blobFile(name)
+        val f = try { blobFile(name) } catch (e: Exception) { return null }
         if (!f.exists()) return null
         return try {
             Crypto.open(k, f.readBytes(), "blob-$slot-$name".toByteArray())
@@ -262,18 +282,18 @@ class Vault(val slot: String, val dir: File) {
     }
 
     fun deleteBlob(name: String) {
-        blobFile(name).delete()
+        try { blobFile(name).delete() } catch (_: Exception) {}
     }
 
     // ───── Verschlüsselte Datenblöcke innerhalb eines Ordners (mit dessen eigenem Schlüssel) ─────
     // Für Chat-Konten: Ist das Konto geschützt, sind seine Daten ohne Konto-Code nicht lesbar.
 
-    private fun folderBlobFile(fid: String, name: String) = File(folderDir(fid), "blobs/$name.bin")
+    private fun folderBlobFile(fid: String, name: String) = File(folderDir(safeBlobName(fid)), "blobs/${safeBlobName(name)}.bin")
     private fun folderBlobAad(fid: String, name: String) = "fblob-$slot-$fid-$name".toByteArray()
 
     fun readFolderBlob(fid: String, name: String): ByteArray? {
         val fk = fkeys[fid] ?: return null
-        val f = folderBlobFile(fid, name)
+        val f = try { folderBlobFile(fid, name) } catch (e: Exception) { return null }
         if (!f.exists()) return null
         return try {
             Crypto.open(fk, f.readBytes(), folderBlobAad(fid, name))
@@ -288,7 +308,7 @@ class Vault(val slot: String, val dir: File) {
     }
 
     fun deleteFolderBlob(fid: String, name: String) {
-        folderBlobFile(fid, name).delete()
+        try { folderBlobFile(fid, name).delete() } catch (_: Exception) {}
     }
 
     /** Ordner für Downloads finden oder anlegen. */
@@ -308,9 +328,15 @@ class Vault(val slot: String, val dir: File) {
 
     private fun loadRoot() {
         val k = mk ?: return
-        val root = if (rootFile.exists()) {
-            JSONObject(String(Crypto.open(k, rootFile.readBytes(), aadRoot)))
-        } else JSONObject().put("folders", JSONArray())
+        // Ist root.bin beschädigt, die Sicherungskopie nehmen – nie wegen einer kaputten Datei alles verlieren
+        fun read(f: File): JSONObject? = try {
+            if (f.exists()) JSONObject(String(Crypto.open(k, f.readBytes(), aadRoot))) else null
+        } catch (e: Exception) {
+            null
+        }
+        val root = read(rootFile) ?: read(rootBak)
+            ?: if (!rootFile.exists() && !rootBak.exists()) JSONObject().put("folders", JSONArray())
+            else throw IllegalStateException("Tresor-Index beschädigt")
         val arr = root.getJSONArray("folders")
         sysGroup = root.optJSONObject("sysg")
         revealed.clear()
@@ -352,7 +378,9 @@ class Vault(val slot: String, val dir: File) {
             root.put("cats", c)
         }
         val json = root.toString().toByteArray()
-        Crypto.writeAtomic(rootFile, Crypto.seal(k, json, aadRoot))
+        val sealed = Crypto.seal(k, json, aadRoot)
+        Crypto.writeAtomic(rootFile, sealed)
+        Crypto.writeAtomic(rootBak, sealed)
     }
 
     private fun folderDir(id: String) = File(dir, "f/$id")

@@ -1049,5 +1049,7 @@
 "Updates, Wetter und News laden nie direkt – ohne Tor wird nichts geladen. Etwas langsamer.": "更新、天气和新闻从不直接连接 – 没有 Tor 就不加载。稍慢一些。",
 "Update abgelehnt: Die Datei ist nicht mit dem Schlüssel dieser App signiert. Zur Sicherheit wurde sie gelöscht.": "更新已拒绝：该文件未使用此应用的密钥签名。为安全起见已删除。",
 "Nicht genug Speicherplatz für %1$s": "存储空间不足，无法保存 %1$s",
-"Code kopiert – wird in 45 Sekunden gelöscht": "代码已复制 – 将在 45 秒后清除"
+"Code kopiert – wird in 45 Sekunden gelöscht": "代码已复制 – 将在 45 秒后清除",
+"Dieser Code kann nicht verwendet werden.": "此代码无法使用。",
+"Zu viele Versuche – bitte später erneut.": "尝试次数过多 – 请稍后再试。"
 }

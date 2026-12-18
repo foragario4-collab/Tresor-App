@@ -120,6 +120,30 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         App.suppressLock = false
+        applyTaskLook()
+    }
+
+    /**
+     * Name und Symbol in der Liste der letzten Apps passend zur Tarnung (z. B. „Rechner“).
+     * Ist die App ganz versteckt, erscheint dort nur der neutrale System-Name.
+     */
+    @Suppress("DEPRECATION")
+    fun applyTaskLook() {
+        try {
+            val (label, icon) = if (App.appHidden) R.string.label_system to R.mipmap.ic_system else when (App.disguise) {
+                Disguise.TRESOR -> R.string.label_tresor to R.mipmap.ic_tresor
+                Disguise.RECHNER -> R.string.label_rechner to R.mipmap.ic_rechner
+                Disguise.KALENDER -> R.string.label_kalender to R.mipmap.ic_kalender
+                Disguise.CHECKLISTE -> R.string.label_checkliste to R.mipmap.ic_checkliste
+                Disguise.NEWS -> R.string.label_news to R.mipmap.ic_news
+                Disguise.MUSIK -> R.string.label_musik to R.mipmap.ic_musik
+                Disguise.NOTIZEN -> R.string.label_notizen to R.mipmap.ic_notizen
+                Disguise.WETTER -> R.string.label_wetter to R.mipmap.ic_wetter
+                Disguise.BROWSER -> R.string.label_browser to R.mipmap.ic_browser
+            }
+            setTaskDescription(android.app.ActivityManager.TaskDescription(getString(label), icon, android.graphics.Color.BLACK))
+        } catch (_: Exception) {
+        }
     }
 
     /** Sperre beim Verlassen – je nach Einstellung sofort oder später. */

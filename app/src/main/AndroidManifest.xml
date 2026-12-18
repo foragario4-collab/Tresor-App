@@ -52,9 +52,9 @@
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:icon="@mipmap/ic_tresor"
-        android:roundIcon="@mipmap/ic_tresor"
-        android:label="@string/label_tresor"
+        android:icon="@mipmap/ic_system"
+        android:roundIcon="@mipmap/ic_system"
+        android:label="@string/label_system"
         android:supportsRtl="true"
         android:theme="@style/Theme.Tresor"
         tools:targetApi="35">

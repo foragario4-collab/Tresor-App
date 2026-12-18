@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="label_tresor">Tresor</string>
+    <!-- Name im System (Einstellungen → Apps, Mitteilungen): neutral, verrät die App nicht -->
+    <string name="label_system" translatable="false">Sync</string>
     <string name="label_rechner">Rechner</string>
     <string name="label_kalender">Kalender</string>
     <string name="label_checkliste">Checkliste</string>

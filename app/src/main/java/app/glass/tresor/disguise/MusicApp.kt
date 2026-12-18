@@ -146,7 +146,8 @@ fun MusicApp() {
         if (q.length in 6..12 && q.all { it.isDigit() }) {
             focus.clearFocus()
             scope.launch {
-                if (App.tryUnlock(q, silent = true)) { player.pause(); query = "" }
+                if (App.tryUnlock(q, silent = true)) player.pause()
+                query = ""
             }
         } else focus.clearFocus()
     }

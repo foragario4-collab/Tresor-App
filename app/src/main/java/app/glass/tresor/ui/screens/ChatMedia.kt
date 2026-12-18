@@ -255,7 +255,7 @@ fun MediaViewer(m: Msg, engine: ChatEngine, onClose: () -> Unit) {
 /** Kopie in einen offenen Foto-Ordner legen. Gibt den Hinweis-Text zurück. */
 private fun saveToVault(vault: Vault, m: Msg, bytes: ByteArray, thumb: ByteArray?): String {
     val folder = vault.folders.firstOrNull { it.kind == FolderKind.MEDIA && !it.hidden && it.id in vault.unlockedFolders && !it.isProtected }
-        ?: vault.folders.firstOrNull { it.kind == FolderKind.MEDIA && it.id in vault.unlockedFolders }
+        ?: vault.folders.firstOrNull { it.kind == FolderKind.MEDIA && it.id in vault.unlockedFolders && (!it.hidden || it.id in vault.revealed) }
         ?: return tl("Kein offener Foto-Ordner")
     val now = System.currentTimeMillis()
     val stamp = java.text.SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", java.util.Locale.GERMANY).format(java.util.Date(m.ts))

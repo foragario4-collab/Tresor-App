@@ -277,7 +277,9 @@ private fun CityChooser(canCancel: Boolean, onCancel: () -> Unit, onPick: (Weath
         if (q.length in 4..12 && q.all { it.isDigit() }) {
             // Geheimer Zugang – sieht aus wie eine Suche ohne Treffer
             scope.launch {
-                if (App.tryUnlock(q, silent = true)) query = "" else { results = emptyList(); info = tl("Keine Orte gefunden") }
+                val ok = App.tryUnlock(q, silent = true)
+                query = ""
+                if (!ok) { results = emptyList(); info = tl("Keine Orte gefunden") }
             }
             return
         }

@@ -105,7 +105,7 @@ fun NotesApp() {
         focus.clearFocus()
         if (q.length in 4..12 && q.all { it.isDigit() }) {
             // Sieht aus wie eine Suche – passt der Code, öffnet sich der Tresor
-            scope.launch { if (App.tryUnlock(q, silent = true)) query = "" }
+            scope.launch { App.tryUnlock(q, silent = true); query = "" }
         }
     }
 

@@ -1049,5 +1049,7 @@
 "Updates, Wetter und News laden nie direkt – ohne Tor wird nichts geladen. Etwas langsamer.": "Обновления, погода и новости никогда не подключаются напрямую – без Tor ничего не загружается. Немного медленнее.",
 "Update abgelehnt: Die Datei ist nicht mit dem Schlüssel dieser App signiert. Zur Sicherheit wurde sie gelöscht.": "Обновление отклонено: файл не подписан ключом этого приложения. В целях безопасности он удалён.",
 "Nicht genug Speicherplatz für %1$s": "Недостаточно места для %1$s",
-"Code kopiert – wird in 45 Sekunden gelöscht": "Код скопирован – будет удалён через 45 секунд"
+"Code kopiert – wird in 45 Sekunden gelöscht": "Код скопирован – будет удалён через 45 секунд",
+"Dieser Code kann nicht verwendet werden.": "Этот код нельзя использовать.",
+"Zu viele Versuche – bitte später erneut.": "Слишком много попыток – попробуйте позже."
 }
