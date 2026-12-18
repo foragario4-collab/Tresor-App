@@ -16,6 +16,7 @@ import app.glass.tresor.vault.ItemType
 import app.glass.tresor.vault.ThumbCache
 import app.glass.tresor.vault.Vault
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -216,6 +217,7 @@ object App {
         wipeAfter10 = prefs.getBoolean("wipe10", false) || readCounters().wipe
         disguise = Disguise.entries.firstOrNull { it.name == prefs.getString("disguiseName", null) } ?: Disguise.TRESOR
         clearShareCache(force = true)
+        app.glass.tresor.browser.BrowserData.wipeLeftovers(ctx)
         emptyTrash()
         File(ctx.cacheDir, "update").deleteRecursively()
         if (!vaultA.exists()) nav.reset(Screen.Setup)
@@ -308,36 +310,61 @@ object App {
      */
     suspend fun tryUnlock(pin: String, silent: Boolean): Boolean {
         val chars = pin.toCharArray()
-        // Notfall-Löschcode funktioniert immer – auch während einer Sperrzeit
-        val panic = panicEnabled() && withContext(Dispatchers.Default) {
-            if (isPanicCode(chars)) { panicWipe(chars); true } else false
+        // Gleich lange Prüfung für JEDEN Code: Es werden immer alle Löschcodes und alle Tresore geprüft
+        // und auf eine feste Zahl aufgefüllt. So verrät die Wartezeit nicht, ob es weitere Tresore
+        // oder Löschcodes gibt (Erpressungs-Szenario).
+        class Check(val panic: Boolean, val panicVault: Vault?, val keys: List<Pair<Vault, ByteArray>>)
+        val chk = withContext(Dispatchers.Default) {
+            val list = vaults.toList().filter { it.exists() }
+            val pad = maxOf(0, SLOT_PAD - list.size)
+            // Alle Prüfungen laufen gleichzeitig (mehrere Prozessorkerne) – gleich lang und trotzdem schnell
+            kotlinx.coroutines.coroutineScope {
+                val panicJob = async { if (panicEnabled()) isPanicCode(chars) else { dummyKdf(chars); false } }
+                val vaultPanicJobs = list.map { v ->
+                    async {
+                        val stored = prefs.getString(vaultPanicKey(v.slot), null)
+                        if (stored != null) matchesHash(stored, chars) else { dummyKdf(chars); false }
+                    }
+                }
+                val keyJobs = list.map { v -> async { v.unwrapForUnlock(chars) } }
+                // Auffüllen: so viele Prüfungen, als gäbe es immer [SLOT_PAD] Tresore mit Löschcode
+                val padJobs = (0 until pad).flatMap { listOf(async { dummyKdf(chars) }, async { dummyKdf(chars); dummyPepper() }) }
+                val panic = panicJob.await()
+                val pv = vaultPanicJobs.map { it.await() }
+                val ks = keyJobs.map { it.await() }
+                padJobs.forEach { it.await() }
+                val panicVault = list.indices.firstOrNull { pv[it] }?.let { list[it] }
+                val keys = list.indices.mapNotNull { i -> ks[i]?.let { list[i] to it } }
+                Check(panic, panicVault, keys)
+            }
         }
-        if (panic) {
+        // Notfall-Löschcode funktioniert immer – auch während einer Sperrzeit
+        if (chk.panic) {
+            chk.keys.forEach { Crypto.wipe(it.second) }
+            withContext(Dispatchers.Default) { panicWipe(chars) }
             Crypto.wipe(chars)
             vault = vaultA
             nav.openVault()
             return true
         }
         // Löschcode eines einzelnen Tresors
-        val target = withContext(Dispatchers.Default) {
-            vaultPanicTarget(chars)?.also { panicWipeVault(it, chars) }
-        }
-        if (target != null) {
+        chk.panicVault?.let { target ->
+            chk.keys.forEach { Crypto.wipe(it.second) }
+            withContext(Dispatchers.Default) { panicWipeVault(target, chars) }
             Crypto.wipe(chars)
             vault = target
             nav.openVault()
             return true
         }
+        Crypto.wipe(chars)
         if (lockoutRemainingMs() > 0) {
-            Crypto.wipe(chars)
+            chk.keys.forEach { Crypto.wipe(it.second) }
             return false
         }
         val ok = withContext(Dispatchers.Default) {
-            try {
-                vaults.toList().firstOrNull { it.exists() && it.tryUnlock(chars) }
-            } finally {
-                Crypto.wipe(chars)
-            }
+            val first = chk.keys.firstOrNull()
+            chk.keys.drop(1).forEach { Crypto.wipe(it.second) }
+            if (first != null && first.first.openUnwrapped(first.second)) first.first else null
         }
         return if (ok != null) {
             resetFailures()
@@ -489,6 +516,19 @@ object App {
         val e = prefs.edit()
         prefs.all.keys.filter { it.startsWith("panic_") }.forEach { e.remove(it) }
         e.apply()
+    }
+
+    /** Auf so viele Tresore wird jede Entsperr-Prüfung zeitlich aufgefüllt. */
+    private const val SLOT_PAD = 5
+
+    /** Rechnet eine Schlüsselableitung, deren Ergebnis verworfen wird – nur damit alle Versuche gleich lange dauern. */
+    private fun dummyKdf(code: CharArray) {
+        try { Crypto.wipe(Crypto.deriveKey(code, Crypto.random(16))) } catch (_: Exception) {}
+    }
+
+    /** Ein Hardware-Schlüssel-Zugriff mit Zufallsdaten (scheitert immer) – gleiche Dauer wie ein echter Tresor. */
+    private fun dummyPepper() {
+        try { HwKeys.pepperOpen(Crypto.random(64)) } catch (_: Exception) {}
     }
 
     private fun matchesHash(stored: String?, code: CharArray): Boolean {

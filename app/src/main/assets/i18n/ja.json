@@ -1051,5 +1051,6 @@
 "Nicht genug Speicherplatz für %1$s": "%1$s を保存する空き容量がありません",
 "Code kopiert – wird in 45 Sekunden gelöscht": "コードをコピーしました – 45 秒後に消去されます",
 "Dieser Code kann nicht verwendet werden.": "このコードは使用できません。",
-"Zu viele Versuche – bitte später erneut.": "試行回数が多すぎます – しばらくしてからもう一度お試しください。"
+"Zu viele Versuche – bitte später erneut.": "試行回数が多すぎます – しばらくしてからもう一度お試しください。",
+"Löscht alle Tresore unwiderruflich. Zählt nur Eingaben am Sperrbildschirm – Zahlen in der Tarnung lösen nur die Sperrzeit aus, damit normales Benutzen der Tarn-App nie etwas löscht.": "すべての金庫を完全に削除します。ロック画面での入力のみ数えます – 偽装アプリで入力した数字は待ち時間を発生させるだけなので、偽装アプリを普通に使っても何も削除されません。"
 }

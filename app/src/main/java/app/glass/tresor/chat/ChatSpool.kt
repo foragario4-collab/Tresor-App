@@ -78,18 +78,36 @@ object ChatSpool {
         Crypto.writeAtomic(File(dir(ctx, slot, "inbox"), "${System.currentTimeMillis()}_${Crypto.b64(Crypto.random(6)).replace('/', '_')}.bin"), seal(frame))
     }
 
-    /** Liest und entfernt alle empfangenen Pakete. */
+    /** Obergrenzen für den Posteingang (Schutz gegen Paket-Fluten). */
+    private const val INBOX_MAX_FILES = 1000
+    private const val INBOX_MAX_BYTES = 200L * 1024 * 1024
+    /** Pro Durchgang höchstens so viel in den Arbeitsspeicher laden – der Rest folgt beim nächsten Mal. */
+    private const val DRAIN_MAX_BYTES = 32L * 1024 * 1024
+
+    fun inboxFull(ctx: Context, slot: String): Boolean {
+        val files = File(slotDir(ctx, slot), "inbox").listFiles() ?: return false
+        if (files.size >= INBOX_MAX_FILES) return true
+        var total = 0L
+        for (f in files) { total += f.length(); if (total >= INBOX_MAX_BYTES) return true }
+        return false
+    }
+
+    /** Liest und entfernt empfangene Pakete (in Portionen, nie alles auf einmal). */
     fun drainInbox(ctx: Context, slot: String): List<ByteArray> {
         val files = File(slotDir(ctx, slot), "inbox").listFiles()?.sortedBy { it.name } ?: return emptyList()
-        return files.mapNotNull { f ->
+        val out = ArrayList<ByteArray>()
+        var loaded = 0L
+        for (f in files) {
+            if (loaded > 0 && loaded + f.length() > DRAIN_MAX_BYTES) break
+            loaded += f.length()
             try {
-                open(f.readBytes())
-            } catch (e: Exception) {
-                null
+                out.add(open(f.readBytes()))
+            } catch (_: Exception) {
             } finally {
                 f.delete()
             }
         }
+        return out
     }
 
     data class Outgoing(val file: File, val slot: String, val id: String, val to: String, val frame: ByteArray)

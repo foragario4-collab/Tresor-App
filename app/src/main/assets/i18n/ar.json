@@ -1051,5 +1051,6 @@
 "Nicht genug Speicherplatz für %1$s": "لا توجد مساحة كافية لـ %1$s",
 "Code kopiert – wird in 45 Sekunden gelöscht": "تم نسخ الرمز – سيُحذف خلال 45 ثانية",
 "Dieser Code kann nicht verwendet werden.": "لا يمكن استخدام هذا الرمز.",
-"Zu viele Versuche – bitte später erneut.": "محاولات كثيرة جدًا – حاول مرة أخرى لاحقًا."
+"Zu viele Versuche – bitte später erneut.": "محاولات كثيرة جدًا – حاول مرة أخرى لاحقًا.",
+"Löscht alle Tresore unwiderruflich. Zählt nur Eingaben am Sperrbildschirm – Zahlen in der Tarnung lösen nur die Sperrzeit aus, damit normales Benutzen der Tarn-App nie etwas löscht.": "يحذف كل الخزائن نهائيًا. تُحتسب فقط الإدخالات على شاشة القفل – الأرقام المكتوبة في التمويه تفعّل فترة الانتظار فقط، حتى لا يحذف الاستخدام العادي لتطبيق التمويه أي شيء."
 }

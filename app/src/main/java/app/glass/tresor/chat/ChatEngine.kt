@@ -178,11 +178,14 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
 
         /** Konten, deren Ordner wieder gesperrt wurde, aus dem Speicher werfen. */
         fun prune(v: Vault) {
+            var any = false
             engines.entries.removeIf { (_, e) ->
                 val gone = e.vault.slot == v.slot && (e.vault !== v || !e.available())
-                if (gone) e.wipeKeys()
+                if (gone) { e.wipeKeys(); any = true }
                 gone
             }
+            // Wurde ein Konto gesperrt: seine entschlüsselten Bilder nicht im Speicher lassen
+            if (any) app.glass.tresor.ui.screens.ChatMediaCache.clear()
         }
 
         /** Beim Sperren: Schlüssel aller Konten aus dem Speicher löschen. */
@@ -460,6 +463,8 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                         val card = Card.decode(p.getString("card")) ?: continue
                         if (!card.pub.contentEquals(opened.senderPub)) continue
                         if (from == null) {
+                            // Höchstens 20 offene Kontaktanfragen – sonst ließe sich der Chat mit Anfragen fluten
+                            if (contacts.count { !it.accepted } >= 20) continue
                             contacts.add(Contact(newId(), card.name.ifBlank { tl("Unbekannt") }, card.onion, card.pub, accepted = false, added = System.currentTimeMillis()))
                             contacts.lastOrNull()?.let { takePre(it, p.optJSONObject("pk")) }
                             changed = true
@@ -530,6 +535,8 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                     "msg" -> {
                         if (from == null) continue
                         val id = p.getString("id")
+                        // Unbestätigte Kontakte: höchstens 20 Nachrichten, bis man sie annimmt
+                        if (!from.accepted && messages.count { it.contact == from.id } >= 20) continue
                         if (messages.none { it.id == id }) {
                             val m = Msg(id, from.id, false, p.getString("body").take(20_000), safeTs(p.optLong("ts", System.currentTimeMillis())), 2)
                             messages.add(m); newest = m

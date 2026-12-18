@@ -1051,5 +1051,6 @@
 "Nicht genug Speicherplatz für %1$s": "Not enough storage for %1$s",
 "Code kopiert – wird in 45 Sekunden gelöscht": "Code copied – will be cleared in 45 seconds",
 "Dieser Code kann nicht verwendet werden.": "This code can’t be used.",
-"Zu viele Versuche – bitte später erneut.": "Too many attempts – please try again later."
+"Zu viele Versuche – bitte später erneut.": "Too many attempts – please try again later.",
+"Löscht alle Tresore unwiderruflich. Zählt nur Eingaben am Sperrbildschirm – Zahlen in der Tarnung lösen nur die Sperrzeit aus, damit normales Benutzen der Tarn-App nie etwas löscht.": "Deletes all vaults permanently. Only counts entries on the lock screen – numbers typed in the disguise only trigger the waiting time, so normal use of the disguise app never deletes anything."
 }

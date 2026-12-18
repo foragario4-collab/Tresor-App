@@ -116,6 +116,22 @@ class Vault(val slot: String, val dir: File) {
         saveRoot()
     }
 
+    /** Nur den Hauptschlüssel prüfen/auspacken, ohne den Tresor zu öffnen (für gleich lange Entsperr-Versuche). */
+    fun unwrapForUnlock(pin: CharArray): ByteArray? {
+        if (!exists()) return null
+        return unwrapSecret(header().getString("pin"), pin, aadVault)
+    }
+
+    /** Mit einem schon ausgepackten Hauptschlüssel öffnen. */
+    fun openUnwrapped(key: ByteArray): Boolean = try {
+        openWith(key)
+        true
+    } catch (e: Exception) {
+        mk = null
+        Crypto.wipe(key)
+        false
+    }
+
     fun tryUnlock(pin: CharArray): Boolean {
         if (!exists()) return false
         val key = unwrapSecret(header().getString("pin"), pin, aadVault) ?: return false
@@ -481,7 +497,31 @@ class Vault(val slot: String, val dir: File) {
 
     fun isFolderUnlocked(id: String) = fkeys.containsKey(id)
 
+    // ── Bremse für Codes innerhalb des offenen Tresors (Ordner, Kategorien, Chat-Konten) ──
+    // Nach 5 falschen Codes: Wartezeit 30 s, verdoppelt sich bis höchstens 15 Minuten.
+    private var innerFails = 0
+    private var innerLockUntil = 0L
+
+    /** Restliche Wartezeit für Ordner-/Kategorie-Codes in ms (0 = darf probieren). */
+    fun innerLockoutMs(): Long = (innerLockUntil - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L)
+
+    @Synchronized
+    private fun innerResult(ok: Boolean): Boolean {
+        if (ok) { innerFails = 0; innerLockUntil = 0L; return true }
+        innerFails++
+        if (innerFails >= 5) {
+            val ms = (30_000L shl (innerFails - 5).coerceAtMost(5)).coerceAtMost(15 * 60_000L)
+            innerLockUntil = android.os.SystemClock.elapsedRealtime() + ms
+        }
+        return false
+    }
+
     fun unlockFolderSecret(id: String, secret: CharArray): Boolean {
+        if (innerLockoutMs() > 0) return false
+        return innerResult(unlockFolderSecretRaw(id, secret))
+    }
+
+    private fun unlockFolderSecretRaw(id: String, secret: CharArray): Boolean {
         val f = folder(id) ?: return false
         val w = f.wrapPw ?: return false
         val fk = unwrapSecret(w, secret, faad(id)) ?: return false
@@ -621,6 +661,7 @@ class Vault(val slot: String, val dir: File) {
             Crypto.wipe(gk)
         }
         markRevealed(opened)
+        innerResult(opened.isNotEmpty())
         return opened
     }
 
@@ -631,6 +672,7 @@ class Vault(val slot: String, val dir: File) {
      */
     fun unlockByCode(code: CharArray, kind: FolderKind): List<String> {
         if (!isCategoryOpen(kind)) return emptyList() // gesperrter Container verrät nichts
+        if (innerLockoutMs() > 0) return emptyList()
         val isVaultCode = verifyPin(code)
         val sysWorks = sysGroupUsable()
         val opened = mutableListOf<String>()
@@ -639,14 +681,14 @@ class Vault(val slot: String, val dir: File) {
             when (f.protection) {
                 Protection.NONE -> if (isVaultCode && f.hidden) opened += f.id
                 Protection.PIN -> if (isVaultCode) {
-                    if (isFolderUnlocked(f.id) || unlockFolderSecret(f.id, code)) opened += f.id
+                    if (isFolderUnlocked(f.id) || unlockFolderSecretRaw(f.id, code)) opened += f.id
                 }
                 Protection.SYSTEM -> if (isVaultCode && !(sysWorks && inCurrentGroup(f))) {
-                    if (isFolderUnlocked(f.id) || unlockFolderSecret(f.id, code)) opened += f.id
+                    if (isFolderUnlocked(f.id) || unlockFolderSecretRaw(f.id, code)) opened += f.id
                 }
                 Protection.PASSWORD -> {
                     // Jeder Ordner hat sein eigenes Salz → jeder wird einzeln geprüft
-                    val ok = if (isFolderUnlocked(f.id)) checkSecret(f, code) else unlockFolderSecret(f.id, code)
+                    val ok = if (isFolderUnlocked(f.id)) checkSecret(f, code) else unlockFolderSecretRaw(f.id, code)
                     if (ok) opened += f.id
                 }
             }
@@ -759,9 +801,11 @@ class Vault(val slot: String, val dir: File) {
     }
 
     fun unlockCategory(kind: FolderKind, secret: CharArray): Boolean {
+        if (innerLockoutMs() > 0) return false
         val w = cats[kind]?.optString("wPw")?.ifEmpty { null } ?: return false
-        val kc = unwrapSecret(w, secret, catSecretAad(kind)) ?: return false
-        openCategory(kind, kc)
+        val kc = unwrapSecret(w, secret, catSecretAad(kind))
+        if (!innerResult(kc != null)) return false
+        openCategory(kind, kc!!)
         return true
     }
 

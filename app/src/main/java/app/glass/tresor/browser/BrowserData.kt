@@ -70,6 +70,29 @@ object BrowserData {
         write(v, area, read(v, area).put("noab", arr))
     }
 
+    /** In welchem Zusammenhang (Tarnung/Tresor/Bereich/Tor) der Browser zuletzt lief. */
+    @Volatile
+    private var lastContext: String? = null
+
+    /** Beim Öffnen des Browsers: Ist es ein anderer Zusammenhang als zuletzt, erst alles löschen. */
+    fun enterContext(key: String) {
+        if (lastContext != null && lastContext != key) { used = true; clearAll() }
+        lastContext = key
+    }
+
+    /**
+     * Beim App-Start: Reste einer unsauber beendeten Sitzung (Absturz, Neustart) löschen.
+     * Läuft, bevor WebView geladen ist – daher direkt über die Dateien.
+     */
+    fun wipeLeftovers(ctx: android.content.Context) {
+        try {
+            File(ctx.dataDir, "app_webview").deleteRecursively()
+            File(ctx.cacheDir, "WebView").deleteRecursively()
+            File(ctx.cacheDir, "org.chromium.android_webview").deleteRecursively()
+        } catch (_: Exception) {
+        }
+    }
+
     /** Alles löschen, was der Browser hinterlassen hat. */
     fun clearAll() {
         if (!used) return

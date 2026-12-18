@@ -1051,5 +1051,6 @@
 "Nicht genug Speicherplatz für %1$s": "Nema dovoljno prostora za %1$s",
 "Code kopiert – wird in 45 Sekunden gelöscht": "Kod kopiran – briše se za 45 sekundi",
 "Dieser Code kann nicht verwendet werden.": "Ovaj kod se ne može koristiti.",
-"Zu viele Versuche – bitte später erneut.": "Previše pokušaja – pokušaj ponovo kasnije."
+"Zu viele Versuche – bitte später erneut.": "Previše pokušaja – pokušaj ponovo kasnije.",
+"Löscht alle Tresore unwiderruflich. Zählt nur Eingaben am Sperrbildschirm – Zahlen in der Tarnung lösen nur die Sperrzeit aus, damit normales Benutzen der Tarn-App nie etwas löscht.": "Trajno briše sve trezore. Broje se samo unosi na zaključanom ekranu – brojevi u kamuflaži pokreću samo vrijeme čekanja, tako da normalna upotreba kamuflažne aplikacije nikad ništa ne briše."
 }

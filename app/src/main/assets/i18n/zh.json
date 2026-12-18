@@ -1051,5 +1051,6 @@
 "Nicht genug Speicherplatz für %1$s": "存储空间不足，无法保存 %1$s",
 "Code kopiert – wird in 45 Sekunden gelöscht": "代码已复制 – 将在 45 秒后清除",
 "Dieser Code kann nicht verwendet werden.": "此代码无法使用。",
-"Zu viele Versuche – bitte später erneut.": "尝试次数过多 – 请稍后再试。"
+"Zu viele Versuche – bitte später erneut.": "尝试次数过多 – 请稍后再试。",
+"Löscht alle Tresore unwiderruflich. Zählt nur Eingaben am Sperrbildschirm – Zahlen in der Tarnung lösen nur die Sperrzeit aus, damit normales Benutzen der Tarn-App nie etwas löscht.": "永久删除所有保险库。只计算锁屏上的输入 – 在伪装应用中输入的数字只会触发等待时间，因此正常使用伪装应用绝不会删除任何内容。"
 }

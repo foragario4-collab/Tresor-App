@@ -128,6 +128,8 @@ class ChatService : Service() {
     private var bound = false
     private val listeners = ConcurrentHashMap<String, ServerSocket>()
     private val exec = Executors.newCachedThreadPool()
+    /** Gleichzeitige eingehende Verbindungen begrenzen (Schutz gegen Überlastung von außen). */
+    private val incomingSlots = java.util.concurrent.Semaphore(6)
     @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
     private val signal: java.lang.Object = java.lang.Object()
     private var loop: Thread? = null
@@ -285,7 +287,11 @@ class ChatService : Service() {
                     while (running && !ss.isClosed) {
                         try {
                             val s = ss.accept()
-                            exec.execute { receive(s, e.slot) }
+                            // Höchstens ein paar Verbindungen gleichzeitig – sonst könnte eine Flut den Speicher füllen
+                            if (!incomingSlots.tryAcquire()) { try { s.close() } catch (_: Exception) {}; continue }
+                            exec.execute {
+                                try { receive(s, e.slot) } finally { incomingSlots.release() }
+                            }
                         } catch (_: Exception) {
                         }
                     }
@@ -324,6 +330,8 @@ class ChatService : Service() {
             }
             val len = first
             if (len <= 0 || len > MAX_FRAME) return
+            // Posteingang voll (z. B. Flut von Paketen) → nicht annehmen; echte Absender versuchen es später erneut
+            if (ChatSpool.inboxFull(this, slot)) return
             val frame = ByteArray(len)
             inp.readFully(frame)
             val blocked = ChatSpool.isBlocked(this, slot, frame)
@@ -342,8 +350,10 @@ class ChatService : Service() {
     private fun notifyNew(slot: String) {
         if (!app.glass.tresor.App.prefs.getBoolean("chatNotify", true)) return
         // Ist genau dieser Tresor offen, zeigt die App selbst ein Banner – keine zusätzliche Mitteilung
+        // Ist ein ANDERER Tresor offen (z. B. der Schein-Tresor), ebenfalls nichts zeigen – sonst verrät die
+        // Mitteilung, dass es noch einen Tresor mit Chat gibt.
         val open = app.glass.tresor.App.vault?.slot
-        if (open != null && (slot == open || slot.startsWith("$open-"))) return
+        if (open != null) return
         try {
             val launch = packageManager.getLaunchIntentForPackage(packageName)
             val pi = launch?.let {

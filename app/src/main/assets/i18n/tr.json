@@ -1051,5 +1051,6 @@
 "Nicht genug Speicherplatz für %1$s": "%1$s için yeterli depolama alanı yok",
 "Code kopiert – wird in 45 Sekunden gelöscht": "Kod kopyalandı – 45 saniye içinde silinecek",
 "Dieser Code kann nicht verwendet werden.": "Bu kod kullanılamaz.",
-"Zu viele Versuche – bitte später erneut.": "Çok fazla deneme – lütfen daha sonra tekrar deneyin."
+"Zu viele Versuche – bitte später erneut.": "Çok fazla deneme – lütfen daha sonra tekrar deneyin.",
+"Löscht alle Tresore unwiderruflich. Zählt nur Eingaben am Sperrbildschirm – Zahlen in der Tarnung lösen nur die Sperrzeit aus, damit normales Benutzen der Tarn-App nie etwas löscht.": "Tüm kasaları kalıcı olarak siler. Yalnızca kilit ekranındaki girişler sayılır – kamuflajda yazılan sayılar yalnızca bekleme süresini başlatır, böylece kamuflaj uygulamasının normal kullanımı hiçbir şeyi silmez."
 }

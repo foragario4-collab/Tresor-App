@@ -307,7 +307,7 @@ fun SettingsScreen() {
                     SettingRow(tl("Originale nach Import löschen"), tl("Android fragt nach, bevor Fotos aus der Galerie gelöscht werden"), showDivider = true) {
                         GlassSwitch(delOrig, tl("Originale löschen")) { delOrig = it; App.prefs.edit().putBoolean("deleteOriginals", it).apply() }
                     }
-                    SettingRow(tl("Nach 10 Fehlversuchen löschen"), tl("Löscht alle Tresore unwiderruflich"), showDivider = true) {
+                    SettingRow(tl("Nach 10 Fehlversuchen löschen"), tl("Löscht alle Tresore unwiderruflich. Zählt nur Eingaben am Sperrbildschirm – Zahlen in der Tarnung lösen nur die Sperrzeit aus, damit normales Benutzen der Tarn-App nie etwas löscht."), showDivider = true) {
                         GlassSwitch(App.wipeAfter10, tl("Selbstlöschung")) { App.setWipe(it) }
                     }
                 }

@@ -1051,5 +1051,6 @@
 "Nicht genug Speicherplatz für %1$s": "%1$s-на меттиг тоьаш яц",
 "Code kopiert – wird in 45 Sekunden gelöscht": "Код копи йина – 45 секундехь дӀаяккха йогӀу",
 "Dieser Code kann nicht verwendet werden.": "Этот код нельзя использовать.",
-"Zu viele Versuche – bitte später erneut.": "Слишком много попыток – попробуйте позже."
+"Zu viele Versuche – bitte später erneut.": "Слишком много попыток – попробуйте позже.",
+"Löscht alle Tresore unwiderruflich. Zählt nur Eingaben am Sperrbildschirm – Zahlen in der Tarnung lösen nur die Sperrzeit aus, damit normales Benutzen der Tarn-App nie etwas löscht.": "Безвозвратно удаляет все сейфы. Учитываются только вводы на экране блокировки – числа в маскировке включают только время ожидания, чтобы обычное использование маскировочного приложения ничего не удаляло."
 }

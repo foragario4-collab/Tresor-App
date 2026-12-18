@@ -162,8 +162,9 @@ object Calls {
             pendingTick++
         }
         // Ist genau dieser Tresor gerade offen, klingelt der Anruf-Bildschirm selbst – sonst eine Mitteilung
+        // Ist ein anderer Tresor offen (z. B. Schein-Tresor), klingelt nichts – der Anruf gilt still als verpasst.
         val open = App.vault?.slot
-        if (open == null || (slot != open && !slot.startsWith("$open-"))) notifyIncoming(c)
+        if (open == null) notifyIncoming(c)
         val p = pending
         watcher = Thread({ watch(p, s) }, "call-watch").apply { start() }
         Thread({

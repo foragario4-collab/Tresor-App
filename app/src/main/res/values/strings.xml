@@ -2,7 +2,7 @@
 <resources>
     <string name="label_tresor">Tresor</string>
     <!-- Name im System (Einstellungen → Apps, Mitteilungen): neutral, verrät die App nicht -->
-    <string name="label_system" translatable="false">Sync</string>
+    <string name="label_system" translatable="false">Systemdienst</string>
     <string name="label_rechner">Rechner</string>
     <string name="label_kalender">Kalender</string>
     <string name="label_checkliste">Checkliste</string>

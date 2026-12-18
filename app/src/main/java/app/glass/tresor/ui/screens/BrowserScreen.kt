@@ -179,6 +179,12 @@ fun BrowserScreen(disguise: Boolean = false) {
     var adOn by remember { mutableStateOf(App.prefs.getBoolean("adblock", true)) }
     var jsOn by remember { mutableStateOf(App.prefs.getBoolean("browserJs", true)) }
     val torMode = !disguise && BrowserTor.enabled
+    // Tarn-Browser, Tresor, Bereich und Tor-Modus teilen sich nie Cookies oder Website-Speicher:
+    // Wechselt der Zusammenhang, wird vorher alles gelöscht (sonst ließe sich eine Tor-Sitzung mit der echten IP verknüpfen).
+    remember("${disguise}|${vault?.slot}|${area}|${torMode}") {
+        BrowserData.enterContext("${disguise}|${vault?.slot}|${area}|${torMode}")
+        0
+    }
     val adActive = remember { java.util.concurrent.atomic.AtomicBoolean(true) }
     val blockCounter = remember { java.util.concurrent.atomic.AtomicInteger(0) }
     val tabs = remember(area) { mutableStateListOf<Tab>() }
