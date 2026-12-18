@@ -11,9 +11,35 @@ import java.net.URL
  * Kleine Internet-Verbindungen der App (Update-Prüfung, Wetter, News, Bilder):
  * Läuft Tor gerade, gehen sie über Tor – auch die Namensauflösung (DNS).
  * So sieht der Anbieter nicht einmal, dass die App z. B. GitHub oder einen Wetterdienst fragt.
- * Läuft Tor nicht, geht es direkt (die Inhalte sind trotzdem per HTTPS verschlüsselt).
+ * Läuft Tor nicht, geht es direkt (die Inhalte sind trotzdem per HTTPS verschlüsselt) –
+ * außer „Internet nur über Tor“ ist eingeschaltet: dann wird Tor gestartet und ohne Tor nichts geladen.
  */
 object TorNet {
+    /** Einstellung „Internet nur über Tor“: nie direkt verbinden. */
+    var strict: Boolean
+        get() = try { app.glass.tresor.App.prefs.getBoolean("torStrict", false) } catch (e: Exception) { false }
+        set(v) {
+            app.glass.tresor.App.prefs.edit().putBoolean("torStrict", v).apply()
+            if (!v) {
+                ChatService.forApp = false
+                val ctx = app.glass.tresor.App.ctx
+                if (ChatService.running && !ChatService.forBrowser && app.glass.tresor.chat.ChatSpool.registry(ctx).isEmpty()) ChatService.stop(ctx)
+            }
+        }
+
+    /** Wartet (höchstens [maxMs]) bis Tor bereit ist und startet es dafür bei Bedarf. */
+    private fun waitForTor(maxMs: Long): Proxy? {
+        ChatService.forApp = true
+        if (!ChatService.running) ChatService.start(app.glass.tresor.App.ctx)
+        val end = System.currentTimeMillis() + maxMs
+        while (System.currentTimeMillis() < end) {
+            val p = proxy()
+            if (p != Proxy.NO_PROXY) return p
+            try { Thread.sleep(1000) } catch (e: InterruptedException) { return null }
+        }
+        return null
+    }
+
     /** Proxy zu Tor, wenn Tor erreichbar ist, sonst direkt. */
     fun proxy(): Proxy {
         val port = ChatService.socksPort
@@ -30,7 +56,12 @@ object TorNet {
 
     /** Verbindung öffnen – über Tor, wenn möglich. Über Tor etwas längere Zeitlimits. */
     fun open(url: String): HttpURLConnection {
-        val p = proxy()
+        // Nur verschlüsselte Verbindungen
+        require(url.startsWith("https://")) { "Nur HTTPS erlaubt" }
+        var p = proxy()
+        if (p == Proxy.NO_PROXY && strict) {
+            p = waitForTor(90_000) ?: throw java.io.IOException(app.glass.tresor.ui.tl("Tor ist nicht bereit – ohne Tor wird nichts geladen."))
+        }
         val c = URL(url).openConnection(p) as HttpURLConnection
         if (p != Proxy.NO_PROXY) {
             c.connectTimeout = 30_000

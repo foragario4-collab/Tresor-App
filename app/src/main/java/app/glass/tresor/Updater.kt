@@ -88,12 +88,16 @@ object Updater {
         val out = File(dir, "Tresor-${r.build}.apk")
         var url = r.assetUrl
         var auth = true
-        repeat(5) {
+        if (!trustedHost(url)) throw IllegalStateException(tl("Download fehlgeschlagen."))
+        repeat(4) {
             val c = open(url, auth, "application/octet-stream")
             try {
                 val code = c.responseCode
                 if (code in 300..399) {
-                    url = c.getHeaderField("Location") ?: throw IllegalStateException(tl("Download fehlgeschlagen."))
+                    val loc = c.getHeaderField("Location") ?: throw IllegalStateException(tl("Download fehlgeschlagen."))
+                    url = URL(URL(url), loc).toString()
+                    // Nur zu GitHub weiterleiten lassen – nie zu fremden Servern
+                    if (!trustedHost(url)) throw IllegalStateException(tl("Download fehlgeschlagen."))
                     auth = false // Weiterleitung zum Speicher von GitHub: ohne Token
                     return@repeat
                 }
@@ -118,6 +122,15 @@ object Updater {
             }
         }
         throw IllegalStateException(tl("Zu viele Weiterleitungen."))
+    }
+
+    /** Erlaubte Download-Server: nur GitHub (API und dessen Datei-Speicher), nur HTTPS. */
+    private fun trustedHost(url: String): Boolean = try {
+        val u = URL(url)
+        val h = u.host.lowercase()
+        u.protocol == "https" && (h == "api.github.com" || h == "github.com" || h == "codeload.github.com" || h.endsWith(".githubusercontent.com"))
+    } catch (e: Exception) {
+        false
     }
 
     /** Laufnummer aus "1.<n>" bzw. "Tresor 1.<n>". */
@@ -145,9 +158,10 @@ object Updater {
      */
     fun apkIsNewer(ctx: Context, apk: File): Boolean = try {
         val info = ctx.packageManager.getPackageArchiveInfo(apk.absolutePath, 0)
-        info == null || (info.packageName == ctx.packageName && info.longVersionCode > currentBuild.toLong())
+        // Unlesbare oder fremde APK gilt nie als Update
+        info != null && info.packageName == ctx.packageName && info.longVersionCode > currentBuild.toLong()
     } catch (e: Exception) {
-        true
+        false
     }
 
     fun canInstall(ctx: Context) = ctx.packageManager.canRequestPackageInstalls()
@@ -167,13 +181,19 @@ object Updater {
     fun sameSigner(ctx: Context, apk: File): Boolean = try {
         val pm = ctx.packageManager
         val flags = android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
-        val newInfo = pm.getPackageArchiveInfo(apk.absolutePath, flags)?.signingInfo
+        val newPkg = pm.getPackageArchiveInfo(apk.absolutePath, flags)
+        val newInfo = newPkg?.signingInfo
         val curInfo = pm.getPackageInfo(ctx.packageName, flags).signingInfo
         val a = newInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet()
         val b = curInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet()
-        a == null || b == null || a == b
+        // Streng: Signatur muss lesbar sein und genau übereinstimmen – im Zweifel kein Update
+        val expected = BuildConfig.CERT_SHA256
+        val pinned = expected.isEmpty() || (newInfo?.apkContentsSigners?.any { s ->
+            java.security.MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) } == expected
+        } == true)
+        newPkg?.packageName == ctx.packageName && !a.isNullOrEmpty() && !b.isNullOrEmpty() && a == b && pinned
     } catch (e: Exception) {
-        true
+        false
     }
 
     fun install(ctx: Context, apk: File) {

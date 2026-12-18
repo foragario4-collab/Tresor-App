@@ -1043,5 +1043,11 @@
 "Letzte Aufnahme": "最近拍摄",
 "%1$s von %2$s": "第 %1$s / %2$s 张",
 "Nur Aufnahmen von jetzt – der Rest bleibt gesperrt": "仅显示刚才的拍摄 – 其余仍保持锁定",
-"Aufnahmen von jetzt – verschlüsselt gespeichert": "刚才的拍摄 – 已加密保存"
+"Aufnahmen von jetzt – verschlüsselt gespeichert": "刚才的拍摄 – 已加密保存",
+"Code kopiert – wird in 60 Sekunden gelöscht": "代码已复制 – 将在 60 秒后清除",
+"Tor ist nicht bereit – ohne Tor wird nichts geladen.": "Tor 未就绪 – 没有 Tor 不会加载任何内容。",
+"Internet nur über Tor": "仅通过 Tor 上网",
+"Updates, Wetter und News laden nie direkt – ohne Tor wird nichts geladen. Etwas langsamer.": "更新、天气和新闻从不直接连接 – 没有 Tor 就不加载。稍慢一些。",
+"Update abgelehnt: Die Datei ist nicht mit dem Schlüssel dieser App signiert. Zur Sicherheit wurde sie gelöscht.": "更新已拒绝：该文件未使用此应用的密钥签名。为安全起见已删除。",
+"Nicht genug Speicherplatz für %1$s": "存储空间不足，无法保存 %1$s"
 }

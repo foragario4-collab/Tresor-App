@@ -44,6 +44,30 @@ object ThumbCache {
 object Media {
     data class Meta(val name: String, val mime: String, val size: Long)
 
+    /**
+     * Dateiname bereinigen: keine Pfadzeichen, Steuer- oder Richtungszeichen (z. B. Rechts-nach-links-Trick
+     * „Rechnung‮fdp.exe“), kein „..“, höchstens 120 Zeichen, Endung bleibt erhalten.
+     */
+    fun safeName(n: String): String {
+        var s = n.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}\\u200B-\\u200F\\u202A-\\u202E\\u2066-\\u2069\\uFEFF]"), "_").trim()
+        while (s.startsWith(".")) s = s.substring(1)
+        if (s.isBlank()) s = "Datei"
+        if (s.length > 120) {
+            val ext = s.substringAfterLast('.', "").take(10)
+            s = if (ext.isNotEmpty() && ext.length < s.length) s.take(110 - ext.length) + "." + ext else s.take(120)
+        }
+        return s
+    }
+
+    /** Mime passend zur Endung: Bei Widerspruch gewinnt die Endung (nie ein unerwarteter Installer o. Ä.). */
+    fun mimeFor(name: String, mime: String): String {
+        val ext = name.substringAfterLast('.', "").lowercase()
+        val byExt = if (ext.isEmpty()) null else MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
+        if (byExt != null) return byExt
+        if (mime == "application/vnd.android.package-archive") return "application/octet-stream"
+        return mime.ifBlank { "application/octet-stream" }
+    }
+
     fun meta(ctx: Context, uri: Uri): Meta {
         var name = tl("Datei")
         var size = -1L
@@ -59,11 +83,8 @@ object Media {
                 }
         } catch (_: Exception) {
         }
-        var mime = ctx.contentResolver.getType(uri)
-        if (mime == null || mime == "application/octet-stream") {
-            val ext = name.substringAfterLast('.', "").lowercase()
-            mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: mime ?: "application/octet-stream"
-        }
+        name = safeName(name)
+        val mime = mimeFor(name, ctx.contentResolver.getType(uri) ?: "application/octet-stream")
         return Meta(name, mime, size)
     }
 
@@ -186,8 +207,34 @@ object Media {
         }
     }
 
+    /** Mindestens so viel Platz bleibt immer frei, damit der Tresor selbst noch speichern kann. */
+    private const val RESERVE = 300L * 1024 * 1024
+
+    /** Passt eine Datei dieser Größe noch in den Speicher? (unbekannte Größe: wird beim Lesen geprüft) */
+    fun hasSpaceFor(ctx: Context, size: Long): Boolean = size <= 0 || ctx.filesDir.usableSpace - RESERVE > size
+
+    /** Bricht das Einlesen ab, sobald der freie Speicher knapp wird (für Dateien ohne bekannte Größe). */
+    private class SpaceGuard(private val ctx: Context, private val inp: InputStream) : InputStream() {
+        private var sinceCheck = 0L
+        private fun count(n: Int) {
+            if (n <= 0) return
+            sinceCheck += n
+            if (sinceCheck >= 32L * 1024 * 1024) {
+                sinceCheck = 0
+                if (ctx.filesDir.usableSpace < RESERVE) throw java.io.IOException("Speicher voll")
+            }
+        }
+        override fun read(): Int = inp.read().also { if (it >= 0) count(1) }
+        override fun read(b: ByteArray, off: Int, len: Int): Int = inp.read(b, off, len).also { count(it) }
+        override fun close() = inp.close()
+    }
+
     fun importUri(ctx: Context, vault: Vault, fid: String, uri: Uri, forcedName: String? = null): Item? {
         val m = meta(ctx, uri)
+        if (!hasSpaceFor(ctx, m.size)) {
+            app.glass.tresor.App.toast(tl("Nicht genug Speicherplatz für %1\$s", m.name))
+            return null
+        }
         val type = typeOf(m.mime)
         val name = forcedName ?: m.name
         var w = 0
@@ -235,7 +282,7 @@ object Media {
             durationMs = dur, artist = artist
         )
         return try {
-            open().use { input -> vault.importStream(fid, input, meta, thumb) }
+            SpaceGuard(ctx, open()).use { input -> vault.importStream(fid, input, meta, thumb) }
         } catch (e: Exception) {
             vault.dataFile(fid, meta.id).delete()
             null

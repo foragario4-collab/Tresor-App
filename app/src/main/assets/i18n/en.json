@@ -1043,5 +1043,11 @@
 "Letzte Aufnahme": "Last capture",
 "%1$s von %2$s": "%1$s of %2$s",
 "Nur Aufnahmen von jetzt – der Rest bleibt gesperrt": "Only captures from now – the rest stays locked",
-"Aufnahmen von jetzt – verschlüsselt gespeichert": "Captures from now – saved encrypted"
+"Aufnahmen von jetzt – verschlüsselt gespeichert": "Captures from now – saved encrypted",
+"Code kopiert – wird in 60 Sekunden gelöscht": "Code copied – will be cleared in 60 seconds",
+"Tor ist nicht bereit – ohne Tor wird nichts geladen.": "Tor is not ready – nothing is loaded without Tor.",
+"Internet nur über Tor": "Internet only via Tor",
+"Updates, Wetter und News laden nie direkt – ohne Tor wird nichts geladen. Etwas langsamer.": "Updates, weather and news never connect directly – without Tor nothing loads. A bit slower.",
+"Update abgelehnt: Die Datei ist nicht mit dem Schlüssel dieser App signiert. Zur Sicherheit wurde sie gelöscht.": "Update rejected: the file is not signed with this app’s key. It was deleted for safety.",
+"Nicht genug Speicherplatz für %1$s": "Not enough storage for %1$s"
 }

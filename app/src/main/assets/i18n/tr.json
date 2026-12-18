@@ -1043,5 +1043,11 @@
 "Letzte Aufnahme": "Son çekim",
 "%1$s von %2$s": "%1$s / %2$s",
 "Nur Aufnahmen von jetzt – der Rest bleibt gesperrt": "Yalnızca şimdiki çekimler – geri kalanı kilitli kalır",
-"Aufnahmen von jetzt – verschlüsselt gespeichert": "Şimdiki çekimler – şifreli kaydedildi"
+"Aufnahmen von jetzt – verschlüsselt gespeichert": "Şimdiki çekimler – şifreli kaydedildi",
+"Code kopiert – wird in 60 Sekunden gelöscht": "Kod kopyalandı – 60 saniye içinde silinecek",
+"Tor ist nicht bereit – ohne Tor wird nichts geladen.": "Tor hazır değil – Tor olmadan hiçbir şey yüklenmez.",
+"Internet nur über Tor": "İnternet yalnızca Tor üzerinden",
+"Updates, Wetter und News laden nie direkt – ohne Tor wird nichts geladen. Etwas langsamer.": "Güncellemeler, hava durumu ve haberler asla doğrudan bağlanmaz – Tor olmadan hiçbir şey yüklenmez. Biraz daha yavaş.",
+"Update abgelehnt: Die Datei ist nicht mit dem Schlüssel dieser App signiert. Zur Sicherheit wurde sie gelöscht.": "Güncelleme reddedildi: Dosya bu uygulamanın anahtarıyla imzalanmamış. Güvenlik için silindi.",
+"Nicht genug Speicherplatz für %1$s": "%1$s için yeterli depolama alanı yok"
 }

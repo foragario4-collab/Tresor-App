@@ -1043,5 +1043,11 @@
 "Letzte Aufnahme": "最後の撮影",
 "%1$s von %2$s": "%1$s / %2$s",
 "Nur Aufnahmen von jetzt – der Rest bleibt gesperrt": "今の撮影のみ – 他はロックされたまま",
-"Aufnahmen von jetzt – verschlüsselt gespeichert": "今の撮影 – 暗号化して保存済み"
+"Aufnahmen von jetzt – verschlüsselt gespeichert": "今の撮影 – 暗号化して保存済み",
+"Code kopiert – wird in 60 Sekunden gelöscht": "コードをコピーしました – 60 秒後に消去されます",
+"Tor ist nicht bereit – ohne Tor wird nichts geladen.": "Tor の準備ができていません – Tor なしでは何も読み込みません。",
+"Internet nur über Tor": "インターネットは Tor 経由のみ",
+"Updates, Wetter und News laden nie direkt – ohne Tor wird nichts geladen. Etwas langsamer.": "アップデート・天気・ニュースは直接接続しません – Tor なしでは読み込みません。少し遅くなります。",
+"Update abgelehnt: Die Datei ist nicht mit dem Schlüssel dieser App signiert. Zur Sicherheit wurde sie gelöscht.": "アップデートを拒否しました：このアプリの鍵で署名されていません。安全のため削除しました。",
+"Nicht genug Speicherplatz für %1$s": "%1$s を保存する空き容量がありません"
 }

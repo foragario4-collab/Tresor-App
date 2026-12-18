@@ -1147,9 +1147,8 @@ fun ChatAddScreen() {
                     if (code != null) {
                         Spacer(Modifier.height(10.dp))
                         PillButton(tl("Kopieren"), icon = Ic.copy, height = 38.dp) {
-                            val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            cm.setPrimaryClip(ClipData.newPlainText(tl("Tresor-Code"), code))
-                            App.toast(tl("Code kopiert"))
+                            app.glass.tresor.ui.Clip.copySensitive(ctx, tl("Tresor-Code"), code, 60)
+                            App.toast(tl("Code kopiert – wird in 60 Sekunden gelöscht"))
                         }
                     }
                 }
@@ -1161,9 +1160,8 @@ fun ChatAddScreen() {
                 Spacer(Modifier.height(8.dp))
                 Column(
                     Modifier.fillMaxWidth().pressable(sq(18)) {
-                        val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        cm.setPrimaryClip(ClipData.newPlainText(tl("Tresor-Code"), code))
-                        App.toast(tl("Code kopiert"))
+                        app.glass.tresor.ui.Clip.copySensitive(ctx, tl("Tresor-Code"), code, 60)
+                        App.toast(tl("Code kopiert – wird in 60 Sekunden gelöscht"))
                     }.glass(sq(18)).padding(14.dp)
                 ) {
                     Text(code, style = G.footnote.copy(color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 12.sp), maxLines = 4, overflow = TextOverflow.Ellipsis)
@@ -1281,9 +1279,8 @@ fun ChatCodeScreen() {
             Spacer(Modifier.height(18.dp))
             if (code != null) {
                 PillButton(tl("Code als Text kopieren"), icon = Ic.copy, modifier = Modifier.fillMaxWidth()) {
-                    val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    cm.setPrimaryClip(ClipData.newPlainText(tl("Tresor-Code"), code))
-                    App.toast(tl("Code kopiert"))
+                    app.glass.tresor.ui.Clip.copySensitive(ctx, tl("Tresor-Code"), code, 60)
+                    App.toast(tl("Code kopiert – wird in 60 Sekunden gelöscht"))
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(

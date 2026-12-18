@@ -1043,5 +1043,11 @@
 "Letzte Aufnahme": "Posljednji snimak",
 "%1$s von %2$s": "%1$s od %2$s",
 "Nur Aufnahmen von jetzt – der Rest bleibt gesperrt": "Samo snimci od sada – ostalo ostaje zaključano",
-"Aufnahmen von jetzt – verschlüsselt gespeichert": "Snimci od sada – sačuvani šifrovano"
+"Aufnahmen von jetzt – verschlüsselt gespeichert": "Snimci od sada – sačuvani šifrovano",
+"Code kopiert – wird in 60 Sekunden gelöscht": "Kod kopiran – briše se za 60 sekundi",
+"Tor ist nicht bereit – ohne Tor wird nichts geladen.": "Tor nije spreman – bez Tora se ništa ne učitava.",
+"Internet nur über Tor": "Internet samo preko Tora",
+"Updates, Wetter und News laden nie direkt – ohne Tor wird nichts geladen. Etwas langsamer.": "Ažuriranja, vrijeme i vijesti se nikad ne povezuju direktno – bez Tora se ništa ne učitava. Malo sporije.",
+"Update abgelehnt: Die Datei ist nicht mit dem Schlüssel dieser App signiert. Zur Sicherheit wurde sie gelöscht.": "Ažuriranje odbijeno: datoteka nije potpisana ključem ove aplikacije. Iz sigurnosnih razloga je obrisana.",
+"Nicht genug Speicherplatz für %1$s": "Nema dovoljno prostora za %1$s"
 }

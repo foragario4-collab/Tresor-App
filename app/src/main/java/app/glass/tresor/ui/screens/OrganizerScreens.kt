@@ -128,19 +128,8 @@ private fun TextAction(text: String, bold: Boolean = false, onClick: () -> Unit)
 /** Geheimes in die Zwischenablage: als „sensibel“ markiert und nach 45 Sekunden wieder gelöscht. */
 private fun copySecret(ctx: Context, label: String, text: String) {
     if (text.isEmpty()) return
-    val cm = ctx.getSystemService(ClipboardManager::class.java) ?: return
-    val clip = ClipData.newPlainText(label, text)
-    clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
-    cm.setPrimaryClip(clip)
+    app.glass.tresor.ui.Clip.copySensitive(ctx, label, text, 45)
     App.toast(tl("%1\$s kopiert – wird in 45 Sekunden gelöscht", label))
-    Handler(Looper.getMainLooper()).postDelayed({
-        try {
-            val cur = try { cm.primaryClip } catch (e: Exception) { null }
-            val same = cur == null || (cur.itemCount > 0 && cur.getItemAt(0).text?.toString() == text)
-            if (same) cm.clearPrimaryClip()
-        } catch (_: Exception) {
-        }
-    }, 45_000)
 }
 
 // ───────────────────────── Passwörter ─────────────────────────

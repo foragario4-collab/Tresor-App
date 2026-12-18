@@ -241,6 +241,29 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
     val messages = mutableStateListOf<Msg>()
     /** Öffentliche Schlüssel entfernter Kontakte – deren Pakete werden schon im Hintergrund verworfen. */
     private val blocked = mutableSetOf<String>()
+
+    /**
+     * Schutz gegen wieder eingespielte Pakete: Fingerabdrücke der zuletzt empfangenen Pakete.
+     * Bleibt erhalten, auch wenn der Verlauf gelöscht wird – ein altes Paket erscheint nie wieder.
+     */
+    private val seen = LinkedHashSet<String>()
+    private val SEEN_MAX = 5000
+
+    private fun frameId(frame: ByteArray): String {
+        val d = java.security.MessageDigest.getInstance("SHA-256").digest(frame)
+        return Base64.encodeToString(d, 0, 12, Base64.NO_WRAP)
+    }
+
+    private fun markSeen(fid: String) {
+        seen.add(fid)
+        while (seen.size > SEEN_MAX) seen.remove(seen.first())
+    }
+
+    /** Zeitstempel des Absenders: nie in der Zukunft (max. 5 Min. Uhren-Abweichung), sonst jetzt. */
+    private fun safeTs(ts: Long): Long {
+        val now = System.currentTimeMillis()
+        return if (ts <= 0L || ts > now + 5 * 60_000L) now else ts
+    }
     /** Eigene wechselnde Empfangsschlüssel (neuester = aktuell). */
     private val myPres = mutableListOf<MyPre>()
     val isReady get() = keys != null
@@ -298,6 +321,8 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
             }
             blocked.clear()
             o.optJSONArray("blocked")?.let { a -> for (i in 0 until a.length()) blocked.add(a.getString(i)) }
+            seen.clear()
+            o.optJSONArray("seen")?.let { a -> for (i in 0 until a.length()) seen.add(a.getString(i)) }
             myPres.clear()
             o.optJSONArray("pres")?.let { a ->
                 for (i in 0 until a.length()) a.getJSONObject(i).let { q ->
@@ -348,7 +373,9 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
         blocked.forEach { bl.put(it) }
         val pr = JSONArray()
         myPres.forEach { q -> pr.put(JSONObject().put("i", q.id).put("s", Crypto.b64(q.priv)).put("p", Crypto.b64(q.pub)).put("c", q.created).put("r", q.retired)) }
-        o.put("contacts", cs).put("msgs", ms).put("blocked", bl).put("pres", pr).put("parts", pa)
+        val sn = JSONArray()
+        seen.forEach { sn.put(it) }
+        o.put("contacts", cs).put("msgs", ms).put("blocked", bl).put("pres", pr).put("parts", pa).put("seen", sn)
         writeData("chat", o.toString().toByteArray())
         // Für den Hintergrund-Dienst: wessen Pakete sofort verworfen werden (ohne Vibration)
         ChatSpool.setBlocked(ctx, spool, blocked.toSet())
@@ -411,7 +438,10 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
         // Empfangene Pakete entschlüsseln
         for (frame in ChatSpool.drainInbox(ctx, spool)) {
             try {
+                val fid = frameId(frame)
+                if (fid in seen) continue   // schon einmal empfangen → wieder eingespielt, verwerfen
                 val opened = ChatCrypto.openAny(k, frame) { id -> myPres.firstOrNull { it.id == id }?.priv }
+                markSeen(fid); changed = true
                 val p = JSONObject(String(opened.plain))
                 val senderB64 = Crypto.b64(opened.senderPub)
                 if (senderB64 in blocked) continue
@@ -441,7 +471,7 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                             val audio = Crypto.unb64(p.getString("a"))
                             if (audio.isEmpty() || audio.size > MAX_VOICE_BYTES) continue
                             writeData(voiceBlob(id), audio)
-                            val m = Msg(id, from.id, false, tl("Sprachnachricht"), p.optLong("ts", System.currentTimeMillis()), 2, Msg.KIND_VOICE, p.optLong("dur").coerceIn(0, MAX_VOICE_MS))
+                            val m = Msg(id, from.id, false, tl("Sprachnachricht"), safeTs(p.optLong("ts", System.currentTimeMillis())), 2, Msg.KIND_VOICE, p.optLong("dur").coerceIn(0, MAX_VOICE_MS))
                             messages.add(m); newest = m
                             changed = true
                         }
@@ -459,7 +489,7 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                         val q = partials.getOrPut(id) {
                             Partial(
                                 id, from.id, of, HashSet(), kind, p.optInt("w", 0).coerceIn(0, 20000), p.optInt("h", 0).coerceIn(0, 20000),
-                                p.optLong("d").coerceIn(0L, 24 * 3600_000L), p.optLong("ts", System.currentTimeMillis()), System.currentTimeMillis(),
+                                p.optLong("d").coerceIn(0L, 24 * 3600_000L), safeTs(p.optLong("ts", System.currentTimeMillis())), System.currentTimeMillis(),
                                 p.optLong("sz").coerceIn(0L, MAX_MEDIA_BYTES.toLong())
                             )
                         }
@@ -495,7 +525,7 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                         if (from == null) continue
                         val id = p.getString("id")
                         if (messages.none { it.id == id }) {
-                            val m = Msg(id, from.id, false, p.getString("body").take(20_000), p.optLong("ts", System.currentTimeMillis()), 2)
+                            val m = Msg(id, from.id, false, p.getString("body").take(20_000), safeTs(p.optLong("ts", System.currentTimeMillis())), 2)
                             messages.add(m); newest = m
                             changed = true
                         }

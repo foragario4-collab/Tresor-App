@@ -1043,5 +1043,11 @@
 "Letzte Aufnahme": "آخر لقطة",
 "%1$s von %2$s": "%1$s من %2$s",
 "Nur Aufnahmen von jetzt – der Rest bleibt gesperrt": "لقطات الآن فقط – يبقى الباقي مقفلاً",
-"Aufnahmen von jetzt – verschlüsselt gespeichert": "لقطات الآن – محفوظة مشفّرة"
+"Aufnahmen von jetzt – verschlüsselt gespeichert": "لقطات الآن – محفوظة مشفّرة",
+"Code kopiert – wird in 60 Sekunden gelöscht": "تم نسخ الرمز – سيُحذف خلال 60 ثانية",
+"Tor ist nicht bereit – ohne Tor wird nichts geladen.": "Tor غير جاهز – لا يتم تحميل أي شيء بدون Tor.",
+"Internet nur über Tor": "الإنترنت عبر Tor فقط",
+"Updates, Wetter und News laden nie direkt – ohne Tor wird nichts geladen. Etwas langsamer.": "التحديثات والطقس والأخبار لا تتصل مباشرة أبدًا – بدون Tor لا يتم تحميل أي شيء. أبطأ قليلًا.",
+"Update abgelehnt: Die Datei ist nicht mit dem Schlüssel dieser App signiert. Zur Sicherheit wurde sie gelöscht.": "تم رفض التحديث: الملف غير موقّع بمفتاح هذا التطبيق. تم حذفه حفاظًا على الأمان.",
+"Nicht genug Speicherplatz für %1$s": "لا توجد مساحة كافية لـ %1$s"
 }

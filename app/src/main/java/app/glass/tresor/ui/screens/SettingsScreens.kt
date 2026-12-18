@@ -314,6 +314,13 @@ fun SettingsScreen() {
 
                 SectionLabel("Tor-Verbindung")
                 BridgeSection()
+                Spacer(Modifier.height(10.dp))
+                GlassGroup {
+                    var torStrict by remember { mutableStateOf(app.glass.tresor.net.TorNet.strict) }
+                    SettingRow(tl("Internet nur über Tor"), tl("Updates, Wetter und News laden nie direkt – ohne Tor wird nichts geladen. Etwas langsamer."), showDivider = false) {
+                        GlassSwitch(torStrict, tl("Internet nur über Tor")) { torStrict = it; app.glass.tresor.net.TorNet.strict = it }
+                    }
+                }
 
                 SectionLabel(tl("Updates"))
                 UpdateSection()
@@ -732,7 +739,8 @@ private fun UpdateSection() {
                 } else if (up.sameSigner(ctx, apk)) up.install(ctx, apk)
                 else {
                     release = null
-                    status = tl("Diese Version ist mit einem anderen Schlüssel signiert (seit dem Sicherheits-Update). Android kann sie nicht drüber installieren: Tresor-Inhalt sichern, App einmal deinstallieren und die neue APK von GitHub installieren. Danach klappen Updates wieder.")
+                    apk.delete()
+                    status = tl("Update abgelehnt: Die Datei ist nicht mit dem Schlüssel dieser App signiert. Zur Sicherheit wurde sie gelöscht.")
                 }
             }.onFailure { status = it.message ?: tl("Download fehlgeschlagen.") }
         }

@@ -86,7 +86,9 @@ class Vault(val slot: String, val dir: File) {
 
     private fun unwrapSecret(json: String, secret: CharArray, aad: ByteArray): ByteArray? = try {
         val o = JSONObject(json)
-        val kek = Crypto.deriveKey(secret, Crypto.unb64(o.getString("salt")), o.getInt("iter"))
+        // Nie weniger Runden als beim Anlegen – ein manipulierter Kopf („iter=1“) wird abgewiesen
+        val iter = o.getInt("iter").coerceAtLeast(Crypto.PBKDF2_ITERATIONS)
+        val kek = Crypto.deriveKey(secret, Crypto.unb64(o.getString("salt")), iter)
         try {
             Crypto.open(kek, HwKeys.pepperOpen(Crypto.unb64(o.getString("blob"))), aad)
         } finally {

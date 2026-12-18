@@ -64,7 +64,7 @@ object BrowserTor {
             ProxyController.getInstance().clearProxyOverride(ContextCompat.getMainExecutor(App.ctx)) {}
         } catch (_: Exception) {
         }
-        if (ChatSpool.registry(App.ctx).isEmpty()) ChatService.stop(App.ctx)
+        if (ChatSpool.registry(App.ctx).isEmpty() && !ChatService.forApp) ChatService.stop(App.ctx)
     }
 
     /** Läuft gerade ein VPN (z. B. Proton VPN) für das ganze Handy? */

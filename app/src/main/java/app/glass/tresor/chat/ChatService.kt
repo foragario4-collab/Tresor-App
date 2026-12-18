@@ -66,6 +66,9 @@ class ChatService : Service() {
         /** Tor auch ohne Chat laufen lassen (Browser im Tor-Modus). */
         @Volatile
         var forBrowser = false
+        /** Tor wird für „Internet nur über Tor“ gebraucht (Updates, Wetter, News). */
+        @Volatile
+        var forApp = false
 
         @Volatile
         private var instance: ChatService? = null
@@ -229,7 +232,7 @@ class ChatService : Service() {
     @Synchronized
     private fun startTor() {
         val reg = ChatSpool.registry(this)
-        if (reg.isEmpty() && !forBrowser) {
+        if (reg.isEmpty() && !forBrowser && !forApp) {
             stopSelf(); return
         }
         // Onion-Dienste in die Tor-Konfiguration schreiben (eine Adresse pro Tresor)

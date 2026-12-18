@@ -213,7 +213,7 @@ object App {
         app.glass.tresor.browser.BrowserTor.init()
         app.glass.tresor.ui.TresorKb.init()
         app.glass.tresor.ui.I18n.init(ctx)
-        wipeAfter10 = prefs.getBoolean("wipe10", false)
+        wipeAfter10 = prefs.getBoolean("wipe10", false) || readCounters().wipe
         disguise = Disguise.entries.firstOrNull { it.name == prefs.getString("disguiseName", null) } ?: Disguise.TRESOR
         clearShareCache(force = true)
         emptyTrash()
@@ -227,26 +227,76 @@ object App {
     fun changeFlipLock(v: Boolean) { flipLock = v; prefs.edit().putBoolean("flipLock", v).apply() }
     /** Schwelle in m/s²: weniger empfindlich = höhere Schwelle. */
     fun motionThreshold() = 12f - motionSens * 9.5f
-    fun setWipe(v: Boolean) { wipeAfter10 = v; prefs.edit().putBoolean("wipe10", v).apply() }
+    fun setWipe(v: Boolean) {
+        wipeAfter10 = v
+        prefs.edit().putBoolean("wipe10", v).apply()
+        writeCounters(failedCount(), v)
+    }
 
-    fun lockoutRemainingMs(): Long =
-        (prefs.getLong("lockout", 0L) - System.currentTimeMillis()).coerceAtLeast(0L)
+    // ── Fehlversuche: doppelt gespeichert (Einstellungen + mit dem Hardware-Schlüssel versiegelt) ──
+    // Wer nur die Einstellungsdatei zurücksetzt (Root), setzt damit den Zähler nicht zurück.
+    private val countersFile get() = File(ctx.filesDir, "counters.bin")
 
-    fun failedCount() = prefs.getInt("failed", 0)
+    private data class Counters(val failed: Int, val wipe: Boolean)
+
+    private fun readCounters(): Counters = try {
+        val o = org.json.JSONObject(String(HwKeys.pepperOpen(countersFile.readBytes())))
+        Counters(o.optInt("f", 0), o.optBoolean("w", false))
+    } catch (e: Exception) {
+        Counters(0, false)
+    }
+
+    private fun writeCounters(failed: Int, wipe: Boolean) {
+        try {
+            val o = org.json.JSONObject().put("f", failed).put("w", wipe)
+            Crypto.writeAtomic(countersFile, HwKeys.pepperSeal(o.toString().toByteArray()))
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun bootCount(): Int = try {
+        android.provider.Settings.Global.getInt(ctx.contentResolver, android.provider.Settings.Global.BOOT_COUNT, -1)
+    } catch (e: Exception) {
+        -1
+    }
+
+    /**
+     * Restliche Sperrzeit. Zählt zusätzlich mit der Laufzeit-Uhr seit dem Einschalten –
+     * Uhrzeit verstellen verkürzt die Sperre also nicht.
+     */
+    fun lockoutRemainingMs(): Long {
+        val total = prefs.getLong("lockMs", 0L)
+        val wall = prefs.getLong("lockout", 0L) - System.currentTimeMillis()
+        if (total <= 0L) return wall.coerceAtLeast(0L)
+        var remain = wall
+        if (prefs.getInt("lockBoot", -2) == bootCount()) {
+            val sinceStart = android.os.SystemClock.elapsedRealtime() - prefs.getLong("lockAt", 0L)
+            remain = maxOf(remain, total - sinceStart)
+        }
+        return remain.coerceIn(0L, total)
+    }
+
+    fun failedCount() = maxOf(prefs.getInt("failed", 0), readCounters().failed)
 
     private fun registerFailure(countForWipe: Boolean) {
-        val n = prefs.getInt("failed", 0) + 1
+        val n = failedCount() + 1
+        val wipe = wipeAfter10 || readCounters().wipe
+        writeCounters(n, wipe)
         val e = prefs.edit().putInt("failed", n)
         if (n >= 5) {
             val ms = (30_000L shl (n - 5).coerceAtMost(5)).coerceAtMost(15 * 60_000L)
             e.putLong("lockout", System.currentTimeMillis() + ms)
+                .putLong("lockMs", ms)
+                .putLong("lockAt", android.os.SystemClock.elapsedRealtime())
+                .putInt("lockBoot", bootCount())
         }
         e.apply()
-        if (countForWipe && wipeAfter10 && n >= 10) wipeEverything()
+        if (countForWipe && wipe && n >= 10) wipeEverything()
     }
 
     private fun resetFailures() {
-        prefs.edit().putInt("failed", 0).putLong("lockout", 0L).apply()
+        prefs.edit().putInt("failed", 0).putLong("lockout", 0L).putLong("lockMs", 0L).apply()
+        writeCounters(0, wipeAfter10)
     }
 
     /**
@@ -466,7 +516,7 @@ object App {
         v.wipeAll()
         removeVaultPanicCode(v)
         if (prefs.getString("bioSlot", null) == v.slot) prefs.edit().remove("bioSlot").apply()
-        prefs.edit().putInt("failed", 0).putLong("lockout", 0L).apply()
+        resetFailures()
         v.create(code)
     }
 
@@ -497,7 +547,7 @@ object App {
         loadVaults()
         removePanicCode()
         removeAllVaultPanicCodes()
-        prefs.edit().remove("wipe10").putInt("failed", 0).putLong("lockout", 0L).apply()
+        prefs.edit().remove("wipe10").apply(); resetFailures(); writeCounters(0, false)
         wipeAfter10 = false
         vaultA.create(code)
     }
@@ -534,7 +584,7 @@ object App {
         ThumbCache.clearAll()
         app.glass.tresor.ui.screens.ChatMediaCache.clear()
         clearShareCache(force = true)
-        prefs.edit().putInt("failed", 0).putLong("lockout", 0L).apply()
+        resetFailures()
         vault = null
         nav.reset(Screen.Setup)
     }

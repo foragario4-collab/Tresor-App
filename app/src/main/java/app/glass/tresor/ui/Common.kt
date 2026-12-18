@@ -483,15 +483,22 @@ fun rememberExport(vault: Vault): (List<Pair<String, Item>>) -> Unit {
 
 /** Datei entschlüsselt an eine andere App übergeben (z. B. PDF-Viewer). */
 suspend fun openWith(ctx: android.content.Context, vault: Vault, fid: String, item: Item) {
+    val name = app.glass.tresor.vault.Media.safeName(item.name)
     val f = withContext(Dispatchers.IO) {
-        val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
-        val out = File(dir, item.name.replace("/", "_"))
+        // Eigener Unterordner pro Freigabe: nie fremde Dateien überschreiben
+        val dir = File(File(ctx.cacheDir, "share"), System.nanoTime().toString(36)).apply { mkdirs() }
+        val out = File(dir, name)
         out.outputStream().use { vault.exportTo(fid, item.id, it) }
         out
     }
     App.lastShare = System.currentTimeMillis()
+    // Klartext-Kopie spätestens nach 60 Sekunden löschen. Eine App, die die Datei schon geöffnet hat,
+    // liest trotzdem weiter (offene Dateien bleiben gültig) – aber danach liegt nichts mehr herum.
+    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+        try { f.parentFile?.deleteRecursively() } catch (_: Exception) {}
+    }, 60_000)
     val i = Intent(Intent.ACTION_VIEW)
-        .setDataAndType(fileUri(ctx, f), item.mime)
+        .setDataAndType(fileUri(ctx, f), app.glass.tresor.vault.Media.mimeFor(name, item.mime))
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     try {
         ctx.startActivity(Intent.createChooser(i, tl("Öffnen mit")))
