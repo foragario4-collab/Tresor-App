@@ -452,6 +452,9 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
                 val senderB64 = Crypto.b64(opened.senderPub)
                 if (senderB64 in blocked) continue
                 val from = contacts.firstOrNull { it.pub.contentEquals(opened.senderPub) }
+                // Schutz gegen Herabstufung: Wer schon wechselnde Schlüssel benutzt, darf nicht mehr im alten,
+                // schwächeren Format (Version 1) senden – solche Pakete werden verworfen.
+                if (from != null && from.peerPre != null && (try { JSONObject(String(frame)).optInt("v") } catch (e: Exception) { 0 }) == 1) continue
                 // Neuer wechselnder Empfangsschlüssel des anderen (steckt in jeder Nachricht)
                 if (from != null && takePre(from, p.optJSONObject("pk"))) changed = true
                 // Kennungen werden zu Dateinamen – nur einfache Zeichen zulassen (kein „/“, kein „..“)
@@ -657,15 +660,16 @@ class ChatEngine private constructor(val vault: Vault, val account: String) {
 
     /**
      * Paket für einen Kontakt verschlüsseln. Unser aktueller Empfangsschlüssel reist immer mit.
-     * Kennt der Kontakt Version 2 (er hat uns schon einen Empfangsschlüssel geschickt), wird mit
-     * seinem wechselnden Schlüssel und aufgefüllter Größe verschlüsselt, sonst wie bisher.
+     * Immer Version 2; mit dem wechselnden Schlüssel des Kontakts, sobald er ihn geschickt hat.
      */
     private fun sealFor(pub: ByteArray, j: JSONObject): ByteArray {
         val k = keys ?: throw IllegalStateException("Chat nicht bereit")
         currentPre()?.let { q -> j.put("pk", JSONObject().put("i", q.id).put("k", Crypto.b64(q.pub))) }
         val plain = j.toString().toByteArray()
         val pre = contacts.firstOrNull { it.pub.contentEquals(pub) }?.peerPre
-        return if (pre != null) ChatCrypto.seal2(k, pub, pre, plain) else ChatCrypto.seal(k, pub, plain)
+        // Immer Version 2 (aufgefüllte Größe). Mit wechselndem Schlüssel, sobald der Kontakt einen geschickt hat –
+        // das ist schon nach der Kontaktanfrage der Fall. Version 1 wird nicht mehr gesendet.
+        return ChatCrypto.seal2(k, pub, pre, plain)
     }
 
     /** Eigene Angaben zum Kontakt (Spitzname, Geburtstag, Notiz) – bleiben nur verschlüsselt im Tresor. */
