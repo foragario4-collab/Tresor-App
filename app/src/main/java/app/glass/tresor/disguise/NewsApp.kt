@@ -266,7 +266,11 @@ fun NewsApp() {
             Spacer(Modifier.height(18.dp))
             if (a.link.isNotBlank()) {
                 PillButton(tl("Ganzen Artikel lesen"), primary = true, modifier = Modifier.fillMaxWidth()) {
-                    try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(a.link))) } catch (_: Exception) {}
+                    // Nur echte Webadressen öffnen – nie intent:// o. Ä. aus einem fremden Nachrichten-Feed
+                    val u = Uri.parse(a.link.trim())
+                    if (u.scheme == "https" || u.scheme == "http") try {
+                        ctx.startActivity(Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE).setSelector(null))
+                    } catch (_: Exception) {}
                 }
             }
         }
