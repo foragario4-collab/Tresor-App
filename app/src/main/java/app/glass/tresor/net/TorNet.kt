@@ -27,10 +27,60 @@ object TorNet {
             }
         }
 
-    /** Wartet (höchstens [maxMs]) bis Tor bereit ist und startet es dafür bei Bedarf. */
+    /** Letzte Nutzung von Tor für App-Abrufe – danach wird Tor nach [IDLE_MS] ohne Nutzung wieder beendet. */
+    @Volatile
+    private var lastUse = 0L
+    private const val IDLE_MS = 5 * 60_000L
+    @Volatile
+    private var idleWatch: Thread? = null
+
+    /** Ist die App gerade sichtbar? Nur dann darf Android den Tor-Dienst starten (seit Android 12). */
+    private fun appVisible(): Boolean = try {
+        val info = android.app.ActivityManager.RunningAppProcessInfo()
+        android.app.ActivityManager.getMyMemoryState(info)
+        info.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
+    } catch (e: Exception) {
+        false
+    }
+
+    /** Beendet Tor, sobald es 5 Minuten lang nur für App-Abrufe lief und niemand es mehr braucht. */
+    @Synchronized
+    private fun watchIdle() {
+        if (idleWatch?.isAlive == true) return
+        idleWatch = Thread {
+            while (true) {
+                try { Thread.sleep(30_000) } catch (e: InterruptedException) { return@Thread }
+                if (!ChatService.forApp) return@Thread
+                if (System.currentTimeMillis() - lastUse < IDLE_MS) continue
+                ChatService.forApp = false
+                val ctx = app.glass.tresor.App.ctx
+                if (ChatService.running && !ChatService.forBrowser && app.glass.tresor.chat.ChatSpool.registry(ctx).isEmpty()) ChatService.stop(ctx)
+                return@Thread
+            }
+        }.apply { isDaemon = true; start() }
+    }
+
+    /**
+     * Wartet (höchstens [maxMs]) bis Tor bereit ist und startet es dafür bei Bedarf.
+     * Blockiert – nur aus einem Hintergrund-Thread aufrufen.
+     * Im Hintergrund (z. B. Widget) kann Android den Dienst nicht starten: dann sofort aufgeben statt zu warten.
+     */
     private fun waitForTor(maxMs: Long): Proxy? {
-        ChatService.forApp = true
-        if (!ChatService.running) ChatService.start(app.glass.tresor.App.ctx)
+        lastUse = System.currentTimeMillis()
+        if (!ChatService.running) {
+            if (!appVisible()) return null
+            ChatService.forApp = true
+            ChatService.start(app.glass.tresor.App.ctx)
+            // Startet der Dienst nicht binnen 5 Sekunden, wird er auch nicht mehr starten
+            val startEnd = System.currentTimeMillis() + 5_000
+            while (!ChatService.running && System.currentTimeMillis() < startEnd) {
+                try { Thread.sleep(250) } catch (e: InterruptedException) { return null }
+            }
+            if (!ChatService.running) return null
+        } else {
+            ChatService.forApp = true
+        }
+        watchIdle()
         val end = System.currentTimeMillis() + maxMs
         while (System.currentTimeMillis() < end) {
             val p = proxy()
@@ -54,11 +104,15 @@ object TorNet {
 
     fun viaTor(): Boolean = proxy() != Proxy.NO_PROXY
 
-    /** Verbindung öffnen – über Tor, wenn möglich. Über Tor etwas längere Zeitlimits. */
+    /**
+     * Verbindung öffnen – über Tor, wenn möglich. Über Tor etwas längere Zeitlimits.
+     * Achtung: kann im Modus „nur über Tor“ bis zu 90 Sekunden warten – nie vom Haupt-Thread aufrufen.
+     */
     fun open(url: String): HttpURLConnection {
         // Nur verschlüsselte Verbindungen
         require(url.startsWith("https://")) { "Nur HTTPS erlaubt" }
         var p = proxy()
+        if (p != Proxy.NO_PROXY && ChatService.forApp) lastUse = System.currentTimeMillis()
         if (p == Proxy.NO_PROXY && strict) {
             p = waitForTor(90_000) ?: throw java.io.IOException(app.glass.tresor.ui.tl("Tor ist nicht bereit – ohne Tor wird nichts geladen."))
         }

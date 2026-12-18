@@ -492,11 +492,11 @@ suspend fun openWith(ctx: android.content.Context, vault: Vault, fid: String, it
         out
     }
     App.lastShare = System.currentTimeMillis()
-    // Klartext-Kopie spätestens nach 60 Sekunden löschen. Eine App, die die Datei schon geöffnet hat,
+    // Klartext-Kopie nach 2 Minuten löschen (Zeit genug, im „Öffnen mit“-Dialog zu wählen). Eine App, die die Datei schon geöffnet hat,
     // liest trotzdem weiter (offene Dateien bleiben gültig) – aber danach liegt nichts mehr herum.
     android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
         try { f.parentFile?.deleteRecursively() } catch (_: Exception) {}
-    }, 60_000)
+    }, 120_000)
     val i = Intent(Intent.ACTION_VIEW)
         .setDataAndType(fileUri(ctx, f), app.glass.tresor.vault.Media.mimeFor(name, item.mime))
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

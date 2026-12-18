@@ -1044,10 +1044,10 @@
 "%1$s von %2$s": "%1$s из %2$s",
 "Nur Aufnahmen von jetzt – der Rest bleibt gesperrt": "Только снимки сейчас – остальное заблокировано",
 "Aufnahmen von jetzt – verschlüsselt gespeichert": "Снимки сейчас – сохранены зашифрованно",
-"Code kopiert – wird in 60 Sekunden gelöscht": "Код скопирован – будет удалён через 60 секунд",
 "Tor ist nicht bereit – ohne Tor wird nichts geladen.": "Tor не готов – без Tor ничего не загружается.",
 "Internet nur über Tor": "Интернет только через Tor",
 "Updates, Wetter und News laden nie direkt – ohne Tor wird nichts geladen. Etwas langsamer.": "Обновления, погода и новости никогда не подключаются напрямую – без Tor ничего не загружается. Немного медленнее.",
 "Update abgelehnt: Die Datei ist nicht mit dem Schlüssel dieser App signiert. Zur Sicherheit wurde sie gelöscht.": "Обновление отклонено: файл не подписан ключом этого приложения. В целях безопасности он удалён.",
-"Nicht genug Speicherplatz für %1$s": "Недостаточно места для %1$s"
+"Nicht genug Speicherplatz für %1$s": "Недостаточно места для %1$s",
+"Code kopiert – wird in 45 Sekunden gelöscht": "Код скопирован – будет удалён через 45 секунд"
 }
