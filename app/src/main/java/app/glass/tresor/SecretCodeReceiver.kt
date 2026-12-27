@@ -23,7 +23,19 @@ class SecretCodeReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent?) {
         // Jeder Geheimcode kommt hier an – nur der eigene öffnet die App
         val code = intent?.data?.host ?: return
-        if (!DialCode.matches(ctx, code)) return
+        // Schutz gegen Durchprobieren durch andere Apps: nach 5 falschen Codes Wartezeit
+        // (30 s, verdoppelt bis 15 Min.) – in der Zeit öffnet auch der richtige Code nicht.
+        val p = ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        if (now < p.getLong("dcLock", 0L)) return
+        if (!DialCode.matches(ctx, code)) {
+            val n = p.getInt("dcFail", 0) + 1
+            val e = p.edit().putInt("dcFail", n)
+            if (n >= 5) e.putLong("dcLock", now + (30_000L shl (n - 5).coerceAtMost(5)).coerceAtMost(15 * 60_000L))
+            e.apply()
+            return
+        }
+        p.edit().putInt("dcFail", 0).putLong("dcLock", 0L).apply()
         App.init(ctx)
         val open = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         try {

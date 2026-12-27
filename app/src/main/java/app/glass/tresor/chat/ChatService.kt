@@ -193,6 +193,9 @@ class ChatService : Service() {
         }
     }
 
+    @Volatile
+    private var lastPingRetry = 0L
+
     /** Alle Wartezeiten zurücksetzen und den Postausgang sofort abarbeiten. */
     private fun retryAllNow() {
         nextTry.clear()
@@ -304,13 +307,17 @@ class ChatService : Service() {
     private fun receive(s: Socket, slot: String) {
         var handedOver = false
         try {
-            s.soTimeout = 120_000
+            // Wer sich verbindet, muss sofort etwas schicken – sonst blockiert er nur einen Platz
+            s.soTimeout = 10_000
             val inp = DataInputStream(s.getInputStream())
             val first = inp.readInt()
+            s.soTimeout = 120_000   // Danach dürfen große Pakete über Tor länger dauern
             if (first == PING) {
                 // Ein Kontakt ist wieder online → wartende Nachrichten jetzt sofort schicken
+                // (höchstens alle 30 Sekunden – eine PING-Flut darf keine Sende-Lawine auslösen)
                 s.getOutputStream().apply { write(1); flush() }
-                retryAllNow()
+                val now = System.currentTimeMillis()
+                if (now - lastPingRetry > 30_000) { lastPingRetry = now; retryAllNow() }
                 return
             }
             if (first == CallProto.MAGIC) {
